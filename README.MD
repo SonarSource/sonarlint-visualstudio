@@ -21,16 +21,14 @@ Connect to [SonarQube Server](https://www.sonarsource.com/products/sonarqube/) o
 
 SonarQube for IDE is the only extension you need in Visual Studio (2022 and 2026) for ensuring both code quality and security. It supports C#, VB.NET, C/C++, JavaScript, TypeScript, HTML and CSS. Refer to our [documentation](https://docs.sonarsource.com/) for the complete list of supported languages, rules, and secret detection capabilities.
 
+Get started for free. Check the [Requirements](https://docs.sonarsource.com/sonarqube-for-ide/visual-studio/getting-started/requirements/) and [Installation](https://docs.sonarsource.com/sonarqube-for-ide/visual-studio/getting-started/installation/) pages — download SonarQube for IDE in the Extension Marketplace and enjoy safe coding!
+
 Choose the supported extension below, or learn more about [SonarQube for IDE](https://www.sonarsource.com/products/sonarqube/ide/).
 
 <!-- sonar-marketing:end -->
 
 SonarQube for Visual Studio is free, open source, and available in the Visual Studio Marketplace:
 * [SonarQube for Visual Studio 2022 & 2026](https://marketplace.visualstudio.com/items?itemName=SonarSource.SonarLintforVisualStudio2022)
-* [SonarQube for Visual Studio 2019 (out of support)](https://marketplace.visualstudio.com/items?itemName=SonarSource.SonarLintforVisualStudio2019)
-* [SonarQube for Visual Studio 2017 (out of support)](https://marketplace.visualstudio.com/items?itemName=SonarSource.SonarLintforVisualStudio2017)
-
-Note: SonarQube for Visual Studio 2017 and 2019 has been deprecated. New versions of SonarQube for Visual Studio 2017 and 2019 will not be shipped after March 1, 2022 and April 2, 2024 respectively. 
 
 
 ## Features
