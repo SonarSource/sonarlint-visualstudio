@@ -828,6 +828,24 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Disabled.
+        /// </summary>
+        public static string PluginStatuses_StatusDisabled {
+            get {
+                return ResourceManager.GetString("PluginStatuses_StatusDisabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ENABLED.
+        /// </summary>
+        public static string PluginStatuses_ColumnEnabled {
+            get {
+                return ResourceManager.GetString("PluginStatuses_ColumnEnabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to C# Unused pragma suppression analysis severity:.
         /// </summary>
         public static string PragmaAnalysisSeverityLabel {

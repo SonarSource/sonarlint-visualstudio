@@ -1,0 +1,111 @@
+<UserControl x:Class="SonarLint.VisualStudio.Integration.Vsix.Settings.EnabledLanguagesDialogControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:settings="clr-namespace:SonarLint.VisualStudio.Integration.Vsix.Settings"
+             xmlns:vsShell="clr-namespace:Microsoft.VisualStudio.Shell;assembly=Microsoft.VisualStudio.Shell.15.0"
+             xmlns:wpf="clr-namespace:SonarLint.VisualStudio.Core.WPF;assembly=SonarLint.VisualStudio.Core"
+             mc:Ignorable="d"
+             d:DesignHeight="420"
+             d:DesignWidth="640"
+             x:ClassModifier="internal">
+    <UserControl.Resources>
+        <wpf:BoolToVisibilityConverter x:Key="TrueToVisibleConverter" FalseValue="Collapsed" TrueValue="Visible" />
+        <SolidColorBrush x:Key="ActiveBrush" Color="#228B22" />
+        <SolidColorBrush x:Key="FailedBrush" Color="#B41E1E" />
+        <SolidColorBrush x:Key="WarningBrush" Color="#996E00" />
+
+        <Style x:Key="LanguageRowStyle" TargetType="DataGridRow">
+            <Setter Property="Background" Value="Transparent" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsConnectedOnly}" Value="True">
+                    <Setter Property="Foreground" Value="Gray" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <DataTemplate x:Key="StatusCellTemplate">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse x:Name="Chip" Width="8" Height="8" Margin="0,0,10,0" VerticalAlignment="Center" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridRow}}" />
+                <TextBlock x:Name="StatusText" Text="{Binding StatusLabel}" VerticalAlignment="Center" />
+                <TextBlock x:Name="PendingText" Text="{Binding PendingText}" Margin="6,0,0,0" VerticalAlignment="Center"
+                           Visibility="{Binding HasPending, Converter={StaticResource TrueToVisibleConverter}}" />
+                <TextBlock Margin="8,0,0,0" VerticalAlignment="Center"
+                           Visibility="{Binding CanRetry, Converter={StaticResource TrueToVisibleConverter}}">
+                    <Hyperlink Command="{Binding RetryCommand}"
+                               Foreground="{DynamicResource {x:Static vsShell:VsBrushes.ControlLinkTextKey}}">
+                        <Run Text="Retry" />
+                    </Hyperlink>
+                </TextBlock>
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Tone}" Value="{x:Static settings:EnabledLanguageTone.Active}">
+                    <Setter TargetName="Chip" Property="Fill" Value="{StaticResource ActiveBrush}" />
+                    <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource ActiveBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="{x:Static settings:EnabledLanguageTone.Failed}">
+                    <Setter TargetName="Chip" Property="Fill" Value="{StaticResource FailedBrush}" />
+                    <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource FailedBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="{x:Static settings:EnabledLanguageTone.Warning}">
+                    <Setter TargetName="Chip" Property="Fill" Value="{StaticResource WarningBrush}" />
+                    <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource WarningBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="{x:Static settings:EnabledLanguageTone.Muted}">
+                    <Setter TargetName="Chip" Property="Fill" Value="Gray" />
+                    <Setter TargetName="StatusText" Property="Foreground" Value="Gray" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Pending}" Value="{x:Static settings:EnabledLanguagePending.WillEnable}">
+                    <Setter TargetName="PendingText" Property="Foreground" Value="{StaticResource ActiveBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Pending}" Value="{x:Static settings:EnabledLanguagePending.WillDisable}">
+                    <Setter TargetName="PendingText" Property="Foreground" Value="{StaticResource FailedBrush}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="0,8,0,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="{x:Static settings:EnabledLanguagesViewModel.Disclaimer}" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <TextBlock Grid.Row="1"
+                   Text="Check a language to analyze it. The status changes after you apply the page. Retry downloads an analyzer again when installation failed."
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,12" />
+
+        <DataGrid Grid.Row="2"
+                  ItemsSource="{Binding Rows}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  CanUserReorderColumns="False"
+                  CanUserResizeRows="False"
+                  HeadersVisibility="Column"
+                  IsReadOnly="False"
+                  SelectionMode="Single"
+                  GridLinesVisibility="Horizontal"
+                  MinHeight="260"
+                  RowStyle="{StaticResource LanguageRowStyle}">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Enabled" Width="90">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"
+                                      IsEnabled="{Binding IsEditable}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Analysis Type" Binding="{Binding Name}" Width="*" IsReadOnly="True" />
+                <DataGridTemplateColumn Header="Status" Width="2*" CellTemplate="{StaticResource StatusCellTemplate}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

@@ -29,7 +29,9 @@ using SonarLint.VisualStudio.Core.WPF;
 using SonarLint.VisualStudio.Integration.SupportedLanguages;
 using SonarLint.VisualStudio.Integration.Vsix.Resources;
 using SonarLint.VisualStudio.SLCore;
+using SonarLint.VisualStudio.SLCore.Configuration;
 using SonarLint.VisualStudio.SLCore.Service.Plugin.Models;
+using Language = SonarLint.VisualStudio.SLCore.Common.Models.Language;
 
 namespace SonarLint.VisualStudio.Integration.Vsix.SupportedLanguages;
 
@@ -48,7 +50,8 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
         PluginStateDto.ACTIVE,
         PluginStateDto.SYNCED,
         PluginStateDto.DOWNLOADING,
-        PluginStateDto.FAILED
+        PluginStateDto.FAILED,
+        PluginStateDto.DISABLED
     ];
 
     private readonly IPluginStatusesStore pluginStatusesStore;
@@ -58,10 +61,13 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
     private readonly IConnectedModeUIManager connectedModeUiManager;
     private readonly IThreadHandling threadHandling;
     private readonly ITelemetryManager telemetryManager;
+    private readonly HashSet<Language> standaloneLanguages;
 
     public ObservableCollection<PluginStatusDisplay> AllPlugins { get; } = new ();
 
     public ObservableCollection<PluginStatusDisplay> DisplayedPlugins { get; } = new ();
+
+    public ObservableCollection<SupportedLanguageRowViewModel> LanguageRows { get; } = new ();
 
     public string PremiumPluginsTooltip
     {
@@ -89,22 +95,16 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
             _ => string.Empty
         };
 
-    public SupportedLanguagesDialogViewModel(
-        IPluginStatusesStore pluginStatusesStore,
-        IActiveConfigScopeTracker activeConfigScopeTracker,
-        ISLCoreHandler slCoreHandler,
-        IServerConnectionsRepository serverConnectionsRepository,
-        IConnectedModeUIManager connectedModeUiManager,
-        IThreadHandling threadHandling,
-        ITelemetryManager telemetryManager)
+    public SupportedLanguagesDialogViewModel(SupportedLanguagesDialogDependencies dependencies, ISLCoreLanguageProvider languageProvider)
     {
-        this.pluginStatusesStore = pluginStatusesStore;
-        this.activeConfigScopeTracker = activeConfigScopeTracker;
-        this.slCoreHandler = slCoreHandler;
-        this.serverConnectionsRepository = serverConnectionsRepository;
-        this.connectedModeUiManager = connectedModeUiManager;
-        this.threadHandling = threadHandling;
-        this.telemetryManager = telemetryManager;
+        pluginStatusesStore = dependencies.PluginStatusesStore;
+        activeConfigScopeTracker = dependencies.ActiveConfigScopeTracker;
+        slCoreHandler = dependencies.SlCoreHandler;
+        serverConnectionsRepository = dependencies.ServerConnectionsRepository;
+        connectedModeUiManager = dependencies.ConnectedModeUiManager;
+        threadHandling = dependencies.ThreadHandling;
+        telemetryManager = dependencies.TelemetryManager;
+        standaloneLanguages = languageProvider.LanguagesInStandaloneMode.ToHashSet();
 
         pluginStatusesStore.PluginStatusesChanged += PluginStatusesStore_PluginStatusesChanged;
         serverConnectionsRepository.ConnectionChanged += ServerConnectionsRepository_ConnectionChanged;
@@ -173,9 +173,14 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
         }
 
         DisplayedPlugins.Clear();
+        LanguageRows.Clear();
         foreach (var plugin in AllPlugins.Where(p => DisplayedStates.Contains(p.State)))
         {
             DisplayedPlugins.Add(plugin);
+            LanguageRows.Add(new SupportedLanguageRowViewModel(
+                plugin,
+                pluginStatusesStore.SetLanguageEnabled,
+                plugin.Language is { } language && standaloneLanguages.Contains(language)));
         }
 
         RaisePropertyChanged(nameof(PremiumPluginsTooltip));
@@ -199,4 +204,22 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
         }
         return ConnectionBannerState.NoConnection;
     }
+}
+
+internal sealed class SupportedLanguagesDialogDependencies(
+    IPluginStatusesStore pluginStatusesStore,
+    IActiveConfigScopeTracker activeConfigScopeTracker,
+    ISLCoreHandler slCoreHandler,
+    IServerConnectionsRepository serverConnectionsRepository,
+    IConnectedModeUIManager connectedModeUiManager,
+    IThreadHandling threadHandling,
+    ITelemetryManager telemetryManager)
+{
+    public IPluginStatusesStore PluginStatusesStore => pluginStatusesStore;
+    public IActiveConfigScopeTracker ActiveConfigScopeTracker => activeConfigScopeTracker;
+    public ISLCoreHandler SlCoreHandler => slCoreHandler;
+    public IServerConnectionsRepository ServerConnectionsRepository => serverConnectionsRepository;
+    public IConnectedModeUIManager ConnectedModeUiManager => connectedModeUiManager;
+    public IThreadHandling ThreadHandling => threadHandling;
+    public ITelemetryManager TelemetryManager => telemetryManager;
 }

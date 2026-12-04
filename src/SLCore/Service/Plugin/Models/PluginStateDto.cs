@@ -53,5 +53,10 @@ public enum PluginStateDto
     /// <summary>
     /// The plugin is not supported in the current IDE or platform.
     /// </summary>
-    UNSUPPORTED
+    UNSUPPORTED,
+
+    /// <summary>
+    /// The IDE supports this language, and the user has not enabled it.
+    /// </summary>
+    DISABLED
 }

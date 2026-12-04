@@ -26,6 +26,7 @@ using SonarLint.VisualStudio.Core.Telemetry;
 using SonarLint.VisualStudio.Integration.SupportedLanguages;
 using SonarLint.VisualStudio.Integration.Vsix.SupportedLanguages;
 using SonarLint.VisualStudio.SLCore;
+using SonarLint.VisualStudio.SLCore.Configuration;
 
 namespace SonarLint.VisualStudio.Integration.Vsix.UnitTests.SupportedLanguages;
 
@@ -41,7 +42,8 @@ public class SupportedLanguagesWindowServiceTests
             MefTestHelpers.CreateExport<IServerConnectionsRepository>(),
             MefTestHelpers.CreateExport<IConnectedModeUIManager>(),
             MefTestHelpers.CreateExport<IThreadHandling>(),
-            MefTestHelpers.CreateExport<ITelemetryManager>());
+            MefTestHelpers.CreateExport<ITelemetryManager>(),
+            MefTestHelpers.CreateExport<ISLCoreLanguageProvider>());
 
     [TestMethod]
     public void MefCtor_CheckIsSingleton() =>

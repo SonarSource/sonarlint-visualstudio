@@ -36,8 +36,8 @@ namespace SonarLint.VisualStudio.SLCore.Service.Lifecycle
         string? workDir,
         List<string>? embeddedPluginPaths,
         Dictionary<string, string>? connectedModeEmbeddedPluginPathsByKey,
-        IReadOnlyCollection<Language>? enabledLanguagesInStandaloneMode,
-        IReadOnlyCollection<Language>? extraEnabledLanguagesInConnectedMode,
+        IReadOnlyCollection<Language>? supportedLanguagesInStandaloneMode,
+        IReadOnlyCollection<Language>? extraSupportedLanguagesInConnectedMode,
         IReadOnlyCollection<string>? disabledPluginKeysForAnalysis,
         List<SonarQubeConnectionConfigurationDto>? sonarQubeConnections,
         List<SonarCloudConnectionConfigurationDto>? sonarCloudConnections,
@@ -48,7 +48,8 @@ namespace SonarLint.VisualStudio.SLCore.Service.Lifecycle
         TelemetryMigrationDto? telemetryMigration,
         LanguageSpecificRequirements? languageSpecificRequirements,
         bool automaticAnalysisEnabled,
-        string logLevel)
+        string logLevel,
+        IReadOnlyCollection<Language>? enabledLanguages = null)
     {
     }
 }

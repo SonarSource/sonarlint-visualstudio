@@ -156,6 +156,11 @@
                         <Setter TargetName="StatusDot" Property="Visibility" Value="Visible" />
                         <Setter TargetName="StatusText" Property="Text" Value="{x:Static res:Strings.PluginStatuses_StatusActive}" />
                     </DataTrigger>
+                    <DataTrigger Binding="{Binding State}" Value="{x:Static models:PluginStateDto.DISABLED}">
+                        <Setter TargetName="StatusDot" Property="Fill" Value="Gray" />
+                        <Setter TargetName="StatusDot" Property="Visibility" Value="Visible" />
+                        <Setter TargetName="StatusText" Property="Text" Value="{x:Static res:Strings.PluginStatuses_StatusDisabled}" />
+                    </DataTrigger>
                 </DataTemplate.Triggers>
             </DataTemplate>
 
@@ -258,22 +263,35 @@
                 CornerRadius="4"
                 ClipToBounds="True">
             <Grid>
-                <DataGrid ItemsSource="{Binding DisplayedPlugins}"
+                <DataGrid ItemsSource="{Binding LanguageRows}"
                           Style="{StaticResource PluginDataGridStyle}"
                           RowStyle="{StaticResource PluginDataGridRowStyle}"
                           CellStyle="{StaticResource PluginDataGridCellStyle}"
                           ColumnHeaderStyle="{StaticResource PluginDataGridColumnHeaderStyle}"
                           AutoGenerateColumns="False"
-                          IsReadOnly="True"
+                          IsReadOnly="False"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
                           CanUserReorderColumns="False"
                           CanUserResizeColumns="False"
                           CanUserResizeRows="False"
                           CanUserSortColumns="False"
                           SelectionMode="Single">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{x:Static res:Strings.PluginStatuses_ColumnLanguage}" Binding="{Binding PluginName}" Width="*" />
-                        <DataGridTemplateColumn Header="{x:Static res:Strings.PluginStatuses_ColumnStatus}" CellTemplate="{StaticResource StatusCellTemplate}" Width="*" />
-                        <DataGridTemplateColumn Header="{x:Static res:Strings.PluginStatuses_ColumnSource}" CellTemplate="{StaticResource SourceCellTemplate}" Width="1.5*" />
+                        <DataGridTemplateColumn Header="{x:Static res:Strings.PluginStatuses_ColumnEnabled}" Width="Auto">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsLanguageEnabled, UpdateSourceTrigger=PropertyChanged}"
+                                              IsEnabled="{Binding IsToggleable}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              PreviewMouseLeftButtonDown="LanguageEnabledCheckBox_PreviewMouseLeftButtonDown" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{x:Static res:Strings.PluginStatuses_ColumnLanguage}" Binding="{Binding PluginName}" Width="*" IsReadOnly="True" />
+                        <DataGridTemplateColumn Header="{x:Static res:Strings.PluginStatuses_ColumnStatus}" CellTemplate="{StaticResource StatusCellTemplate}" Width="*" IsReadOnly="True" />
+                        <DataGridTemplateColumn Header="{x:Static res:Strings.PluginStatuses_ColumnSource}" CellTemplate="{StaticResource SourceCellTemplate}" Width="1.5*" IsReadOnly="True" />
                     </DataGrid.Columns>
                 </DataGrid>
 

@@ -1,0 +1,152 @@
+/*
+ * SonarLint for Visual Studio
+ * Copyright (C) SonarSource Sàrl
+ * mailto:info AT sonarsource DOT com
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this program; if not, write to the Free Software Foundation,
+ * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ */
+
+using SonarLint.VisualStudio.Core;
+using SonarLint.VisualStudio.Integration;
+using SonarLint.VisualStudio.Integration.SupportedLanguages;
+using SonarLint.VisualStudio.SLCore.Configuration;
+using SonarLint.VisualStudio.SLCore.Core;
+using SonarLint.VisualStudio.SLCore.Service.Plugin;
+using SonarLint.VisualStudio.TestInfrastructure;
+using Language = SonarLint.VisualStudio.SLCore.Common.Models.Language;
+
+namespace SonarLint.VisualStudio.Integration.UnitTests.SupportedLanguages;
+
+[TestClass]
+public class EnabledLanguagesServiceTests
+{
+    private ISonarLintSettings settings;
+    private IPluginSLCoreService pluginService;
+    private EnabledLanguagesService testSubject;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        settings = Substitute.For<ISonarLintSettings>();
+        var languageProvider = Substitute.For<ISLCoreLanguageProvider>();
+        var serviceProvider = Substitute.For<ISLCoreServiceProvider>();
+        pluginService = Substitute.For<IPluginSLCoreService>();
+        var logger = Substitute.For<ILogger>();
+        languageProvider.LanguagesInStandaloneMode.Returns(new[] { Language.CS, Language.JS, Language.CSS });
+        languageProvider.ExtraLanguagesInConnectedMode.Returns(new[] { Language.TSQL });
+        serviceProvider.TryGetTransientService(out Arg.Any<IPluginSLCoreService>()).Returns(info =>
+        {
+            info[0] = pluginService;
+            return true;
+        });
+
+        testSubject = new EnabledLanguagesService(settings, languageProvider, serviceProvider, new NoOpThreadHandler(), logger);
+    }
+
+    [TestMethod]
+    public void MefCtor_CheckIsExported() =>
+        MefTestHelpers.CheckTypeCanBeImported<EnabledLanguagesService, IEnabledLanguagesService>(
+            MefTestHelpers.CreateExport<ISonarLintSettings>(),
+            MefTestHelpers.CreateExport<ISLCoreLanguageProvider>(),
+            MefTestHelpers.CreateExport<ISLCoreServiceProvider>(),
+            MefTestHelpers.CreateExport<IThreadHandling>(),
+            MefTestHelpers.CreateExport<ILogger>());
+
+    [TestMethod]
+    public void MefCtor_CheckIsSingleton() => MefTestHelpers.CheckIsSingletonMefComponent<EnabledLanguagesService>();
+
+    [TestMethod]
+    public void EffectiveEnabledLanguages_WhenNothingIsSaved_ReturnsTheStandaloneCatalog()
+    {
+        settings.EnabledLanguages.Returns((string)null);
+
+        testSubject.EffectiveEnabledLanguages().Should().BeEquivalentTo(new[] { Language.CS, Language.JS, Language.CSS });
+    }
+
+    [TestMethod]
+    public void SetLanguageEnabled_WhenNothingIsSaved_StoresTheStandaloneCatalogWithoutTheDisabledLanguage()
+    {
+        settings.EnabledLanguages.Returns((string)null);
+
+        testSubject.SetLanguageEnabled(Language.JS, false);
+
+        settings.Received(1).EnabledLanguages = "CS,CSS";
+        pluginService.Received(1).SetEnabledLanguages(Arg.Is<SetEnabledLanguagesParams>(parameters =>
+            parameters.enabledLanguages.SequenceEqual(new[] { Language.CS, Language.CSS })));
+    }
+
+    [TestMethod]
+    public void SetLanguageEnabled_ConnectedOnlyLanguageIsNotStored()
+    {
+        settings.EnabledLanguages.Returns("CS");
+
+        testSubject.SetLanguageEnabled(Language.TSQL, true);
+
+        settings.Received(1).EnabledLanguages = "CS";
+        pluginService.Received(1).SetEnabledLanguages(Arg.Is<SetEnabledLanguagesParams>(parameters =>
+            parameters.enabledLanguages.SequenceEqual(new[] { Language.CS })));
+    }
+
+    [TestMethod]
+    public void EnableLanguages_UnionsStandaloneLanguages()
+    {
+        settings.EnabledLanguages.Returns("CS");
+
+        testSubject.EnableLanguages(new[] { Language.JAVA, Language.JS });
+
+        settings.Received(1).EnabledLanguages = "CS,JS";
+        pluginService.Received(1).SetEnabledLanguages(Arg.Is<SetEnabledLanguagesParams>(parameters =>
+            parameters.enabledLanguages.SequenceEqual(new[] { Language.CS, Language.JS })));
+    }
+
+    [TestMethod]
+    public void SaveSelection_WhenEveryStandaloneLanguageIsChecked_ClearsThePreference()
+    {
+        testSubject.SaveSelection(new[] { Language.CSS, Language.CS, Language.JS, Language.TSQL });
+
+        settings.Received(1).EnabledLanguages = null;
+        pluginService.Received(1).SetEnabledLanguages(Arg.Is<SetEnabledLanguagesParams>(parameters => parameters.enabledLanguages == null));
+    }
+
+    [TestMethod]
+    public void SetLanguageEnabled_EmptySelection_SendsEmptySet()
+    {
+        settings.EnabledLanguages.Returns("CS");
+
+        testSubject.SetLanguageEnabled(Language.CS, false);
+
+        settings.Received(1).EnabledLanguages = string.Empty;
+        pluginService.Received(1).SetEnabledLanguages(Arg.Is<SetEnabledLanguagesParams>(parameters => parameters.enabledLanguages.Count == 0));
+    }
+
+    [TestMethod]
+    public void Dismiss_PersistsLanguageNames()
+    {
+        settings.DismissedLanguageSuggestions.Returns("JAVA");
+
+        testSubject.Dismiss(new[] { Language.JS });
+
+        settings.Received(1).DismissedLanguageSuggestions = "JAVA,JS";
+    }
+
+    [TestMethod]
+    public void IsDismissed_ReadsPersistedLanguageNames()
+    {
+        settings.DismissedLanguageSuggestions.Returns("JAVA");
+
+        testSubject.IsDismissed(Language.JAVA).Should().BeTrue();
+        testSubject.IsDismissed(Language.JS).Should().BeFalse();
+    }
+}

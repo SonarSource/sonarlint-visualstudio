@@ -80,8 +80,8 @@ internal sealed class SLCoreInstanceHandle(
             workDir,
             embeddedPluginPaths: slCoreEmbeddedPluginJarProvider.ListJarFiles(),
             connectedModeEmbeddedPluginPathsByKey: slCoreEmbeddedPluginJarProvider.ListConnectedModeEmbeddedPluginPathsByKey(),
-            enabledLanguagesInStandaloneMode: slCoreLanguageProvider.LanguagesInStandaloneMode,
-            extraEnabledLanguagesInConnectedMode: slCoreLanguageProvider.ExtraLanguagesInConnectedMode,
+            supportedLanguagesInStandaloneMode: slCoreLanguageProvider.LanguagesInStandaloneMode,
+            extraSupportedLanguagesInConnectedMode: slCoreLanguageProvider.ExtraLanguagesInConnectedMode,
             disabledPluginKeysForAnalysis: slCoreEmbeddedPluginJarProvider.ListDisabledPluginKeysForAnalysis(),
             serverConnectionConfigurations.Values.OfType<SonarQubeConnectionConfigurationDto>().ToList(),
             serverConnectionConfigurations.Values.OfType<SonarCloudConnectionConfigurationDto>().ToList(),
@@ -92,7 +92,8 @@ internal sealed class SLCoreInstanceHandle(
             telemetryMigrationProvider.Get(),
             new LanguageSpecificRequirements(new JsTsRequirementsDto(nodeLocator.Get(), esLintBridgeLocator.Get())),
             automaticAnalysisEnabled: true,
-            SlCoreBackendLogLevel.FromDaemonLogLevel(sonarLintSettings.DaemonLogLevel));
+            SlCoreBackendLogLevel.FromDaemonLogLevel(sonarLintSettings.DaemonLogLevel),
+            enabledLanguages: EnabledLanguagesSerializer.Deserialize(sonarLintSettings.EnabledLanguages));
 
         slCoreRpcManager.Initialize(initializationParams);
 

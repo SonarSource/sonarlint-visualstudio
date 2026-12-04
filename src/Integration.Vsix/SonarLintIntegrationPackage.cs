@@ -25,6 +25,7 @@ using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Integration.Vsix.Resources;
+using SonarLint.VisualStudio.Integration.Vsix.Settings;
 using SonarLint.VisualStudio.Integration.Vsix.Settings.FileExclusions;
 using ErrorHandler = Microsoft.VisualStudio.ErrorHandler;
 
@@ -41,6 +42,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix
     // NB: The version is automatically updated by the ChangeVersion.proj
     [InstalledProductRegistration("#110", "#112", "11.5.0.0", IconResourceID = 400)]
     [ProvideOptionPage(typeof(GeneralOptionsDialogPage), "SonarQube", GeneralOptionsDialogPage.PageName, 901, 902, false, 903)]
+    [ProvideOptionPage(typeof(EnabledLanguagesDialogPage), "SonarQube", EnabledLanguagesDialogPage.PageName, 901, 906, true)]
     [ProvideOptionPage(typeof(FileExclusionsDialogPage), "SonarQube", FileExclusionsDialogPage.PageName, 901, 905, true)]
     [ProvideOptionPage(typeof(OtherOptionsDialogPage), "SonarQube", OtherOptionsDialogPage.PageName, 901, 904, true)]
     [SuppressMessage("Reliability",

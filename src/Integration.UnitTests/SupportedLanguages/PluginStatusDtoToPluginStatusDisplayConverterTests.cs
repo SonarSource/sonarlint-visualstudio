@@ -58,6 +58,7 @@ public class PluginStatusDtoToPluginStatusDisplayConverterTests
         var display = testSubject.Convert(dto);
 
         display.PluginName.Should().Be("C#");
+        display.Language.Should().Be(Language.CS);
         display.State.Should().Be(PluginStateDto.ACTIVE);
         display.Source.Should().Be(ArtifactSourceDto.EMBEDDED);
         display.SourceText.Should().Be(string.Format(Strings.PluginStatuses_SourceIde, VersionHelper.SonarLintVersion));

@@ -101,10 +101,10 @@ public class InitializeParamsTests
                                         "connectedModeEmbeddedPluginPathsByKey": {
                                           "myplugin3": "location"
                                         },
-                                        "enabledLanguagesInStandaloneMode": [
+                                        "supportedLanguagesInStandaloneMode": [
                                           "JS"
                                         ],
-                                        "extraEnabledLanguagesInConnectedMode": [
+                                        "extraSupportedLanguagesInConnectedMode": [
                                           "CPP"
                                         ],
                                         "disabledPluginKeysForAnalysis": [
@@ -168,7 +168,8 @@ public class InitializeParamsTests
                                           }
                                         },
                                         "automaticAnalysisEnabled": true,
-                                        "logLevel": "INFO"
+                                        "logLevel": "INFO",
+                                        "enabledLanguages": null
                                       }
                                       """;
 
