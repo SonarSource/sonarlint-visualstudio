@@ -39,6 +39,18 @@ namespace SonarLint.VisualStudio.Integration
         CredentialStoreType CredentialStoreType { get; set; }
         PragmaRuleSeverity PragmaRuleSeverity { get; set; }
         bool UseAbsoluteFilePaths { get; set; }
+
+        /// <summary>
+        /// Comma-separated SLCore language enum names the user enabled.
+        /// Null when nothing is saved, which leaves every supported language enabled.
+        /// Empty when the user disabled every language.
+        /// </summary>
+        string EnabledLanguages { get; set; }
+
+        /// <summary>
+        /// Comma-separated SLCore language enum names the user dismissed from the enable-language suggestion.
+        /// </summary>
+        string DismissedLanguageSuggestions { get; set; }
     }
 
     public enum CredentialStoreType

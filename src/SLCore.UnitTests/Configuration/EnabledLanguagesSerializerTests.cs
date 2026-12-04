@@ -1,0 +1,44 @@
+/*
+ * SonarLint for Visual Studio
+ * Copyright (C) SonarSource Sàrl
+ * mailto:info AT sonarsource DOT com
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this program; if not, write to the Free Software Foundation,
+ * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ */
+
+using SonarLint.VisualStudio.SLCore.Common.Models;
+using SonarLint.VisualStudio.SLCore.Configuration;
+
+namespace SonarLint.VisualStudio.SLCore.UnitTests.Configuration;
+
+[TestClass]
+public class EnabledLanguagesSerializerTests
+{
+    [TestMethod]
+    public void Deserialize_Null_ReturnsNull() =>
+        EnabledLanguagesSerializer.Deserialize(null).Should().BeNull();
+
+    [TestMethod]
+    public void Deserialize_Empty_ReturnsEmptyCollection() =>
+        EnabledLanguagesSerializer.Deserialize(string.Empty).Should().BeEmpty();
+
+    [TestMethod]
+    public void Deserialize_IgnoresUnknownNames() =>
+        EnabledLanguagesSerializer.Deserialize("JAVA, NOT_A_LANGUAGE, JS").Should().BeEquivalentTo([Language.JAVA, Language.JS]);
+
+    [TestMethod]
+    public void Serialize_OrdersLanguageNames() =>
+        EnabledLanguagesSerializer.Serialize([Language.JS, Language.JAVA, Language.JS]).Should().Be("JAVA,JS");
+}

@@ -18,6 +18,7 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+using SonarLint.VisualStudio.SLCore.Common.Models;
 using SonarLint.VisualStudio.SLCore.Service.Plugin.Models;
 
 namespace SonarLint.VisualStudio.Integration.SupportedLanguages;
@@ -25,8 +26,17 @@ namespace SonarLint.VisualStudio.Integration.SupportedLanguages;
 public interface IPluginStatusesStore
 {
     IReadOnlyCollection<PluginStatusDisplay> GetAll();
+
+    /// <summary>
+    /// Standalone analyzer statuses. Updates for a bound configuration scope are not included.
+    /// </summary>
+    IReadOnlyList<PluginStatusDto> GetStandaloneStatuses();
+
     void Update(string configurationScopeId, IEnumerable<PluginStatusDto> newPluginStatuses);
     void Clear();
+    void SetLanguageEnabled(Language language, bool enabled);
 
     event EventHandler PluginStatusesChanged;
+
+    event EventHandler StandalonePluginStatusesChanged;
 }

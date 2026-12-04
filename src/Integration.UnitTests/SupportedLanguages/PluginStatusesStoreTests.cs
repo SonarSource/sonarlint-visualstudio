@@ -54,7 +54,7 @@ public class PluginStatusesStoreTests
         threadHandling = new NoOpThreadHandler();
         logger = new TestLogger();
 
-        testSubject = new(activeConfigScopeTracker, slCoreServiceProvider, converter, threadHandling, logger);
+        testSubject = new(activeConfigScopeTracker, slCoreServiceProvider, converter, threadHandling, logger, Substitute.For<IEnabledLanguagesService>());
         SetCurrentConfigScope(ConfigScopeId);
         slCoreServiceProvider.TryGetTransientService(out Arg.Any<IPluginSLCoreService>()).Returns(info =>
         {
@@ -71,7 +71,8 @@ public class PluginStatusesStoreTests
             MefTestHelpers.CreateExport<ISLCoreServiceProvider>(),
             MefTestHelpers.CreateExport<IPluginStatusDtoToPluginStatusDisplayConverter>(),
             MefTestHelpers.CreateExport<IThreadHandling>(),
-            MefTestHelpers.CreateExport<ILogger>());
+            MefTestHelpers.CreateExport<ILogger>(),
+            MefTestHelpers.CreateExport<IEnabledLanguagesService>());
     }
 
     [TestMethod]
@@ -125,16 +126,41 @@ public class PluginStatusesStoreTests
     }
 
     [TestMethod]
+    public void Update_WhenScopeIsEmpty_MergesStandaloneStatusesWithoutReplacingTheBoundSnapshot()
+    {
+        testSubject.Update(ConfigScopeId, CreatePluginStatuses());
+        var standaloneHandler = Substitute.For<EventHandler>();
+        testSubject.StandalonePluginStatusesChanged += standaloneHandler;
+
+        testSubject.Update(null, new[]
+        {
+            new PluginStatusDto(Language.PYTHON, "Python", PluginStateDto.FAILED, ArtifactSourceDto.ON_DEMAND, null, null, null)
+        });
+        testSubject.Update(string.Empty, new[]
+        {
+            new PluginStatusDto(Language.CS, "C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, null, null, null)
+        });
+
+        testSubject.GetAll().Select(status => status.PluginName).Should().BeEquivalentTo("Java", "C#");
+        testSubject.GetStandaloneStatuses().Select(status => status.pluginName).Should().Equal("Python", "C#");
+        standaloneHandler.Received(2).Invoke(testSubject, EventArgs.Empty);
+    }
+
+    [TestMethod]
     public void Update_WhenConfigScopeMismatch_DoesNotStoreAndDoesNotRaiseEvent()
     {
         SetCurrentConfigScope("differentScope");
         var eventHandler = Substitute.For<EventHandler>();
+        var standaloneHandler = Substitute.For<EventHandler>();
         testSubject.PluginStatusesChanged += eventHandler;
+        testSubject.StandalonePluginStatusesChanged += standaloneHandler;
 
         testSubject.Update(ConfigScopeId, CreatePluginStatuses());
 
         testSubject.GetAll().Should().BeEmpty();
+        testSubject.GetStandaloneStatuses().Should().BeEmpty();
         eventHandler.DidNotReceive().Invoke(Arg.Any<object>(), Arg.Any<EventArgs>());
+        standaloneHandler.DidNotReceive().Invoke(Arg.Any<object>(), Arg.Any<EventArgs>());
     }
 
     [TestMethod]

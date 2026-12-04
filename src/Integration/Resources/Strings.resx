@@ -255,4 +255,10 @@
   <data name="PluginStatuses_SourceCloud" xml:space="preserve">
     <value>SonarQube Cloud</value>
   </data>
+  <data name="SuggestEnablingLanguages_Message" xml:space="preserve">
+    <value>SonarQube is not analyzing {0}.</value>
+  </data>
+  <data name="SuggestEnablingLanguages_Enable" xml:space="preserve">
+    <value>Enable</value>
+  </data>
 </root>

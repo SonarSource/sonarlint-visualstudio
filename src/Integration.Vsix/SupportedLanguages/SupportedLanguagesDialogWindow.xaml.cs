@@ -20,6 +20,8 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using SonarLint.VisualStudio.ConnectedMode.UI;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Binding;
@@ -64,4 +66,15 @@ internal sealed partial class SupportedLanguagesDialogWindow : Window
     private void SetUpConnection_Click(object sender, RoutedEventArgs e) => ViewModel.SetUpConnection();
 
     private void RestartBackend_Click(object sender, RoutedEventArgs e) => ViewModel.RestartBackend();
+
+    private void LanguageEnabledCheckBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not CheckBox { IsEnabled: true } checkBox)
+        {
+            return;
+        }
+
+        checkBox.IsChecked = checkBox.IsChecked != true;
+        e.Handled = true;
+    }
 }

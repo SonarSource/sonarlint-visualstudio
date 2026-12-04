@@ -454,5 +454,23 @@ namespace SonarLint.VisualStudio.Integration.Resources {
                 return ResourceManager.GetString("SonarLintOutputPaneTitle", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enable.
+        /// </summary>
+        public static string SuggestEnablingLanguages_Enable {
+            get {
+                return ResourceManager.GetString("SuggestEnablingLanguages_Enable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SonarQube is not analyzing {0}.
+        /// </summary>
+        public static string SuggestEnablingLanguages_Message {
+            get {
+                return ResourceManager.GetString("SuggestEnablingLanguages_Message", resourceCulture);
+            }
+        }
     }
 }

@@ -198,6 +198,9 @@
     <Page Include="Settings\FileExclusions\FileExclusionsDialogControl.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Settings\EnabledLanguagesDialogControl.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Settings\GeneralOptionsDialogControl.xaml" />
     <Page Include="Settings\OtherOptionsDialogControl.xaml" />
     <Page Include="Settings\SolutionSettings\AddAnalysisPropertyDialog.xaml">

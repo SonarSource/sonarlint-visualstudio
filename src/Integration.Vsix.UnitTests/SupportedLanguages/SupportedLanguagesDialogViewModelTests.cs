@@ -28,6 +28,7 @@ using SonarLint.VisualStudio.Integration.Vsix.Resources;
 using SonarLint.VisualStudio.Integration.Vsix.SupportedLanguages;
 using SonarLint.VisualStudio.SLCore;
 using SonarLint.VisualStudio.SLCore.Service.Plugin.Models;
+using Language = SonarLint.VisualStudio.SLCore.Common.Models.Language;
 
 namespace SonarLint.VisualStudio.Integration.UnitTests.SupportedLanguages;
 
@@ -243,6 +244,50 @@ public class SupportedLanguagesDialogViewModelTests
 
         slCoreHandler.Received(1).ForceRestartSloop();
         pluginStatusesStore.Received(1).Clear();
+    }
+
+    [TestMethod]
+    public void DisabledLanguages_StayVisible_AndTogglingUpdatesTheEnabledSet()
+    {
+        var plugins = new[]
+        {
+            new PluginStatusDisplay("Java", PluginStateDto.DISABLED, null, string.Empty, Language.JAVA),
+            new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CS),
+            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, null, string.Empty, Language.COBOL),
+            new PluginStatusDisplay("Kotlin", PluginStateDto.UNSUPPORTED, null, string.Empty, Language.KOTLIN)
+        };
+
+        SimulatePluginStatusesChanged(plugins);
+
+        testSubject.DisplayedPlugins.Select(plugin => plugin.PluginName).Should().BeEquivalentTo("Java", "C#");
+        var javaRow = testSubject.LanguageRows.Single(row => row.PluginName == "Java");
+        javaRow.IsToggleable.Should().BeTrue();
+        javaRow.IsLanguageEnabled.Should().BeFalse();
+
+        javaRow.IsLanguageEnabled = true;
+
+        pluginStatusesStore.Received(1).SetLanguageEnabled(Language.JAVA, true);
+        var csharpRow = testSubject.LanguageRows.Single(row => row.PluginName == "C#");
+        csharpRow.IsLanguageEnabled = false;
+        pluginStatusesStore.Received(1).SetLanguageEnabled(Language.CS, false);
+    }
+
+    [TestMethod]
+    public void PremiumAndUnsupportedRows_AreNotToggleable()
+    {
+        var premium = new SupportedLanguageRowViewModel(
+            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, null, string.Empty, Language.COBOL),
+            pluginStatusesStore.SetLanguageEnabled);
+        var unsupported = new SupportedLanguageRowViewModel(
+            new PluginStatusDisplay("Kotlin", PluginStateDto.UNSUPPORTED, null, string.Empty, Language.KOTLIN),
+            pluginStatusesStore.SetLanguageEnabled);
+
+        premium.IsToggleable.Should().BeFalse();
+        unsupported.IsToggleable.Should().BeFalse();
+        premium.IsLanguageEnabled = false;
+        unsupported.IsLanguageEnabled = false;
+
+        pluginStatusesStore.DidNotReceive().SetLanguageEnabled(Arg.Any<Language>(), Arg.Any<bool>());
     }
 
     [TestMethod]

@@ -48,7 +48,8 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
         PluginStateDto.ACTIVE,
         PluginStateDto.SYNCED,
         PluginStateDto.DOWNLOADING,
-        PluginStateDto.FAILED
+        PluginStateDto.FAILED,
+        PluginStateDto.DISABLED
     ];
 
     private readonly IPluginStatusesStore pluginStatusesStore;
@@ -62,6 +63,8 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
     public ObservableCollection<PluginStatusDisplay> AllPlugins { get; } = new ();
 
     public ObservableCollection<PluginStatusDisplay> DisplayedPlugins { get; } = new ();
+
+    public ObservableCollection<SupportedLanguageRowViewModel> LanguageRows { get; } = new ();
 
     public string PremiumPluginsTooltip
     {
@@ -173,9 +176,11 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
         }
 
         DisplayedPlugins.Clear();
+        LanguageRows.Clear();
         foreach (var plugin in AllPlugins.Where(p => DisplayedStates.Contains(p.State)))
         {
             DisplayedPlugins.Add(plugin);
+            LanguageRows.Add(new SupportedLanguageRowViewModel(plugin, pluginStatusesStore.SetLanguageEnabled));
         }
 
         RaisePropertyChanged(nameof(PremiumPluginsTooltip));
