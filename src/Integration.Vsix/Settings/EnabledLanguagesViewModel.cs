@@ -79,7 +79,7 @@ internal sealed class EnabledLanguagesViewModel : ViewModelBase, IDisposable
 
     public void Apply()
     {
-        if (model == null)
+        if (model == null || !model.IsSelectionChanged())
         {
             return;
         }

@@ -91,6 +91,16 @@ public class EnabledLanguagesViewModelTests
     }
 
     [TestMethod]
+    public void Apply_WhenTheSelectionIsUnchanged_DoesNotReloadPlugins()
+    {
+        testSubject.Load();
+
+        testSubject.Apply();
+
+        enabledLanguagesService.DidNotReceive().SaveSelection(Arg.Any<IReadOnlyCollection<Language>>());
+    }
+
+    [TestMethod]
     public void StandaloneStatusChange_UpdatesTheOpenPageWithoutSaving()
     {
         testSubject.Load();

@@ -22,13 +22,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using SonarLint.VisualStudio.ConnectedMode.UI;
-using SonarLint.VisualStudio.Core;
-using SonarLint.VisualStudio.Core.Binding;
-using SonarLint.VisualStudio.Core.ConfigurationScope;
-using SonarLint.VisualStudio.Core.Telemetry;
-using SonarLint.VisualStudio.Integration.SupportedLanguages;
-using SonarLint.VisualStudio.SLCore;
+using SonarLint.VisualStudio.SLCore.Configuration;
 
 namespace SonarLint.VisualStudio.Integration.Vsix.SupportedLanguages;
 
@@ -37,19 +31,11 @@ internal sealed partial class SupportedLanguagesDialogWindow : Window
 {
     public SupportedLanguagesDialogViewModel ViewModel { get; }
 
-    public SupportedLanguagesDialogWindow(
-        IPluginStatusesStore pluginStatusesStore,
-        IActiveConfigScopeTracker activeConfigScopeTracker,
-        ISLCoreHandler slCoreHandler,
-        IServerConnectionsRepository serverConnectionsRepository,
-        IConnectedModeUIManager connectedModeUiManager,
-        IThreadHandling threadHandling,
-        ITelemetryManager telemetryManager)
+    public SupportedLanguagesDialogWindow(SupportedLanguagesDialogDependencies dependencies, ISLCoreLanguageProvider languageProvider)
     {
         try
         {
-            ViewModel = new SupportedLanguagesDialogViewModel(pluginStatusesStore, activeConfigScopeTracker, slCoreHandler, serverConnectionsRepository,
-                connectedModeUiManager, threadHandling, telemetryManager);
+            ViewModel = new SupportedLanguagesDialogViewModel(dependencies, languageProvider);
             Closed += DisposeViewModel;
             InitializeComponent();
         }

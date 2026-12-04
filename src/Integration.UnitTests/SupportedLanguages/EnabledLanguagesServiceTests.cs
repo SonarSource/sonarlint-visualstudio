@@ -123,9 +123,9 @@ public class EnabledLanguagesServiceTests
     [TestMethod]
     public void SetLanguageEnabled_EmptySelection_SendsEmptySet()
     {
-        settings.EnabledLanguages.Returns("JAVA");
+        settings.EnabledLanguages.Returns("CS");
 
-        testSubject.SetLanguageEnabled(Language.JAVA, false);
+        testSubject.SetLanguageEnabled(Language.CS, false);
 
         settings.Received(1).EnabledLanguages = string.Empty;
         pluginService.Received(1).SetEnabledLanguages(Arg.Is<SetEnabledLanguagesParams>(parameters => parameters.enabledLanguages.Count == 0));

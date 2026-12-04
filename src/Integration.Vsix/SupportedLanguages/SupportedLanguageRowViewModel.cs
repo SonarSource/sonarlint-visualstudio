@@ -28,12 +28,14 @@ namespace SonarLint.VisualStudio.Integration.Vsix.SupportedLanguages;
 internal sealed class SupportedLanguageRowViewModel : ViewModelBase
 {
     private readonly Action<Language, bool> setLanguageEnabled;
+    private readonly bool isStandaloneLanguage;
     private bool isLanguageEnabled;
 
-    public SupportedLanguageRowViewModel(PluginStatusDisplay plugin, Action<Language, bool> setLanguageEnabled)
+    public SupportedLanguageRowViewModel(PluginStatusDisplay plugin, Action<Language, bool> setLanguageEnabled, bool isStandaloneLanguage = true)
     {
         Plugin = plugin;
         this.setLanguageEnabled = setLanguageEnabled;
+        this.isStandaloneLanguage = isStandaloneLanguage;
         isLanguageEnabled = plugin.State != PluginStateDto.DISABLED;
     }
 
@@ -48,7 +50,8 @@ internal sealed class SupportedLanguageRowViewModel : ViewModelBase
     public string SourceText => Plugin.SourceText;
 
     public bool IsToggleable =>
-        Plugin.Language is not null
+        isStandaloneLanguage
+        && Plugin.Language is not null
         && Plugin.State is not PluginStateDto.PREMIUM and not PluginStateDto.UNSUPPORTED;
 
     public bool IsLanguageEnabled

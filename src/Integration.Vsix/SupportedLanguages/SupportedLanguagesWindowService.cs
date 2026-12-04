@@ -28,6 +28,7 @@ using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.Core.Telemetry;
 using SonarLint.VisualStudio.Integration.SupportedLanguages;
 using SonarLint.VisualStudio.SLCore;
+using SonarLint.VisualStudio.SLCore.Configuration;
 
 namespace SonarLint.VisualStudio.Integration.Vsix.SupportedLanguages;
 
@@ -43,10 +44,20 @@ public class SupportedLanguagesWindowService(
     IThreadHandling threadHandling,
     ITelemetryManager telemetryManager) : ISupportedLanguagesWindowService
 {
+    [Import]
+    internal ISLCoreLanguageProvider LanguageProvider { get; set; }
+
     [ExcludeFromCodeCoverage]
     public void Show()
     {
-        var supportedLanguagesWindow = new SupportedLanguagesDialogWindow(pluginStatusesStore, activeConfigScopeTracker, slCoreHandler, serverConnectionsRepository, connectedModeUiManager, threadHandling, telemetryManager);
+        var supportedLanguagesWindow = new SupportedLanguagesDialogWindow(new SupportedLanguagesDialogDependencies(
+            pluginStatusesStore,
+            activeConfigScopeTracker,
+            slCoreHandler,
+            serverConnectionsRepository,
+            connectedModeUiManager,
+            threadHandling,
+            telemetryManager), LanguageProvider);
         telemetryManager.SupportedLanguagesPanelOpened();
         supportedLanguagesWindow.ShowDialog(Application.Current.MainWindow);
     }

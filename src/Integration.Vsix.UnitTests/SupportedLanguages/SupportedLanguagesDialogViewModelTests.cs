@@ -27,6 +27,7 @@ using SonarLint.VisualStudio.Integration.SupportedLanguages;
 using SonarLint.VisualStudio.Integration.Vsix.Resources;
 using SonarLint.VisualStudio.Integration.Vsix.SupportedLanguages;
 using SonarLint.VisualStudio.SLCore;
+using SonarLint.VisualStudio.SLCore.Configuration;
 using SonarLint.VisualStudio.SLCore.Service.Plugin.Models;
 using Language = SonarLint.VisualStudio.SLCore.Common.Models.Language;
 
@@ -53,6 +54,7 @@ public class SupportedLanguagesDialogViewModelTests
     private IConnectedModeUIManager connectedModeUiManager;
     private IThreadHandling threadHandling;
     private ITelemetryManager telemetryManager;
+    private ISLCoreLanguageProvider languageProvider;
     private SupportedLanguagesDialogViewModel testSubject;
 
     [TestInitialize]
@@ -65,13 +67,15 @@ public class SupportedLanguagesDialogViewModelTests
         connectedModeUiManager = Substitute.For<IConnectedModeUIManager>();
         threadHandling = Substitute.ForPartsOf<NoOpThreadHandler>();
         telemetryManager = Substitute.For<ITelemetryManager>();
+        languageProvider = Substitute.For<ISLCoreLanguageProvider>();
+        languageProvider.LanguagesInStandaloneMode.Returns(new[] { Language.CS, Language.JAVA });
 
         pluginStatusesStore.GetAll().Returns(DefaultPluginStatuses);
         activeConfigScopeTracker.Current.Returns(new ConfigurationScope("MySolution"));
         serverConnectionsRepository.TryGetAll(out Arg.Any<IReadOnlyList<ServerConnection>>()).Returns(false);
         connectedModeUiManager.ShowManageBindingDialogAsync().Returns(Task.FromResult(true));
 
-        testSubject = new SupportedLanguagesDialogViewModel(pluginStatusesStore, activeConfigScopeTracker, slCoreHandler, serverConnectionsRepository, connectedModeUiManager, threadHandling, telemetryManager);
+        testSubject = CreateViewModel();
     }
 
     [TestMethod]
@@ -88,7 +92,7 @@ public class SupportedLanguagesDialogViewModelTests
     {
         pluginStatusesStore.GetAll().Returns(Array.Empty<PluginStatusDisplay>());
 
-        var emptyTestSubject = new SupportedLanguagesDialogViewModel(pluginStatusesStore, activeConfigScopeTracker, slCoreHandler, serverConnectionsRepository, connectedModeUiManager, threadHandling, telemetryManager);
+        var emptyTestSubject = CreateViewModel();
 
         emptyTestSubject.AllPlugins.Should().BeEmpty();
         emptyTestSubject.DisplayedPlugins.Should().BeEmpty();
@@ -273,6 +277,18 @@ public class SupportedLanguagesDialogViewModelTests
     }
 
     [TestMethod]
+    public void ConnectedOnlyLanguages_AreNotToggleable()
+    {
+        SimulatePluginStatusesChanged(new PluginStatusDisplay("T-SQL", PluginStateDto.SYNCED, null, string.Empty, Language.TSQL));
+
+        var row = testSubject.LanguageRows.Single();
+        row.IsToggleable.Should().BeFalse();
+        row.IsLanguageEnabled = false;
+
+        pluginStatusesStore.DidNotReceive().SetLanguageEnabled(Arg.Any<Language>(), Arg.Any<bool>());
+    }
+
+    [TestMethod]
     public void PremiumAndUnsupportedRows_AreNotToggleable()
     {
         var premium = new SupportedLanguageRowViewModel(
@@ -299,6 +315,16 @@ public class SupportedLanguagesDialogViewModelTests
         serverConnectionsRepository.Received(1).ConnectionChanged -= Arg.Any<EventHandler>();
         activeConfigScopeTracker.ReceivedWithAnyArgs(1).CurrentConfigurationScopeChanged -= Arg.Any<EventHandler<ConfigurationScopeChangedEventArgs>>();
     }
+
+    private SupportedLanguagesDialogViewModel CreateViewModel() =>
+        new(new SupportedLanguagesDialogDependencies(
+            pluginStatusesStore,
+            activeConfigScopeTracker,
+            slCoreHandler,
+            serverConnectionsRepository,
+            connectedModeUiManager,
+            threadHandling,
+            telemetryManager), languageProvider);
 
     private void SimulatePluginStatusesChanged(params PluginStatusDisplay[] plugins)
     {

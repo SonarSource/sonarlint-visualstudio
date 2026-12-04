@@ -63,27 +63,16 @@ internal sealed class SuggestEnablingLanguagesNotification(
             return;
         }
 
-        var enabled = false;
         var notification = new Notification(
             id: $"SuggestEnablingLanguages.{configurationScopeId}.{trigger}.{string.Join(".", pending)}",
             message: string.Format(Strings.SuggestEnablingLanguages_Message, string.Join(", ", pending.Select(DisplayName))),
             actions:
             [
-                new NotificationAction(Strings.SuggestEnablingLanguages_Enable, _ =>
-                {
-                    enabled = true;
-                    enabledLanguagesService.EnableLanguages(pending);
-                }, true)
+                new NotificationAction(Strings.SuggestEnablingLanguages_Enable, _ => enabledLanguagesService.EnableLanguages(pending), true),
+                new NotificationAction(Strings.SuggestEnablingLanguages_DontShowAgain, _ => enabledLanguagesService.Dismiss(pending), true)
             ],
             showOncePerSession: false,
-            closeOnSolutionClose: false,
-            onClose: () =>
-            {
-                if (!enabled)
-                {
-                    enabledLanguagesService.Dismiss(pending);
-                }
-            });
+            closeOnSolutionClose: false);
 
         notificationService.ShowNotification(notification);
     }

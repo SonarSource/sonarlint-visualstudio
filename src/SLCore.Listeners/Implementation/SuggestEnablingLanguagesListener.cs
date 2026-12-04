@@ -27,7 +27,7 @@ namespace SonarLint.VisualStudio.SLCore.Listeners.Implementation;
 [Export(typeof(ISLCoreListener))]
 [PartCreationPolicy(CreationPolicy.Shared)]
 [method: ImportingConstructor]
-public class SuggestEnablingLanguagesListener(ISuggestEnablingLanguagesNotification suggestEnablingLanguagesNotification) : ISuggestEnablingLanguagesListener
+internal class SuggestEnablingLanguagesListener(ISuggestEnablingLanguagesNotification suggestEnablingLanguagesNotification) : ISuggestEnablingLanguagesListener
 {
     public void SuggestEnablingLanguages(SuggestEnablingLanguagesParams parameters) =>
         suggestEnablingLanguagesNotification.Suggest(parameters.configurationScopeId, parameters.languages, parameters.trigger);

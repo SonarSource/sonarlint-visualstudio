@@ -98,6 +98,7 @@ public class SLCoreInstanceHandleTests
         focusOnNewCodeService.Current.Returns(new FocusOnNewCodeStatus(false));
         sonarLintSettings = Substitute.For<ISonarLintSettings>();
         sonarLintSettings.DaemonLogLevel.Returns(DaemonLogLevel.Minimal);
+        sonarLintSettings.EnabledLanguages.Returns((string)null);
 
         testSubject = new SLCoreInstanceHandle(
             slCoreRpcFactory,

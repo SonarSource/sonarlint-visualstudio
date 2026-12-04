@@ -101,6 +101,8 @@ internal sealed class EnabledLanguagesModel
     public IReadOnlyCollection<Language> SelectedLanguages() =>
         checkedLanguages.Where(pair => pair.Value && standaloneLanguages.Contains(pair.Key)).Select(pair => pair.Key).ToHashSet();
 
+    public bool IsSelectionChanged() => !selectedAtBuild.SetEquals(SelectedLanguages());
+
     public IReadOnlyList<EnabledLanguageRow> Rows() => visible.Select(ToRow).ToList();
 
     public EnabledLanguageRow Row(Language language) => Rows().FirstOrDefault(row => row.Language == language);

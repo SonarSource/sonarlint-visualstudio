@@ -59,7 +59,11 @@ public class SuggestEnablingLanguagesNotificationTests
 
         notificationService.Received(1).ShowNotification(Arg.Is<Notification>(notification =>
             notification.Message == string.Format(Strings.SuggestEnablingLanguages_Message, "JAVA, JavaScript")
-            && notification.Actions.Single().CommandText == Strings.SuggestEnablingLanguages_Enable));
+            && notification.Actions.Select(action => action.CommandText).SequenceEqual(new[]
+            {
+                Strings.SuggestEnablingLanguages_Enable,
+                Strings.SuggestEnablingLanguages_DontShowAgain
+            })));
     }
 
     [TestMethod]
@@ -89,7 +93,7 @@ public class SuggestEnablingLanguagesNotificationTests
         testSubject.Suggest(ConfigurationScopeId, [Language.JAVA], LanguageEnablementTrigger.FILE_OPENED);
         var notification = (Notification)notificationService.ReceivedCalls().Single().GetArguments()[0];
 
-        notification.Actions.Single().Action(notification);
+        notification.Actions.Single(action => action.CommandText == Strings.SuggestEnablingLanguages_Enable).Action(notification);
         notification.OnClose();
 
         enabledLanguagesService.Received(1).EnableLanguages(Arg.Is<IReadOnlyCollection<Language>>(languages => languages.SequenceEqual(new[] { Language.JAVA })));
@@ -97,15 +101,26 @@ public class SuggestEnablingLanguagesNotificationTests
     }
 
     [TestMethod]
-    public void CloseWithoutEnable_PersistsDismissedLanguageNames()
+    public void DontShowAgain_PersistsDismissedLanguageNames()
     {
         testSubject.Suggest(ConfigurationScopeId, [Language.JAVA, Language.JS], LanguageEnablementTrigger.PROJECT_FILES);
         var notification = (Notification)notificationService.ReceivedCalls().Single().GetArguments()[0];
 
-        notification.OnClose();
+        notification.Actions.Single(action => action.CommandText == Strings.SuggestEnablingLanguages_DontShowAgain).Action(notification);
 
         enabledLanguagesService.Received(1).Dismiss(Arg.Is<IReadOnlyCollection<Language>>(languages =>
             languages.SequenceEqual(new[] { Language.JAVA, Language.JS })));
         enabledLanguagesService.DidNotReceive().EnableLanguages(Arg.Any<IReadOnlyCollection<Language>>());
+    }
+
+    [TestMethod]
+    public void ClosingTheBar_DoesNotDismissTheLanguages()
+    {
+        testSubject.Suggest(ConfigurationScopeId, [Language.JAVA], LanguageEnablementTrigger.FILE_OPENED);
+        var notification = (Notification)notificationService.ReceivedCalls().Single().GetArguments()[0];
+
+        notification.OnClose();
+
+        enabledLanguagesService.DidNotReceive().Dismiss(Arg.Any<IReadOnlyCollection<Language>>());
     }
 }
