@@ -43,7 +43,7 @@ jobs:
       extension-e2e-changed: ${{ steps.extension-e2e-changes.outputs.changed }}
       project-version: ${{ steps.prepare.outputs.project-version }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: "0"
 
@@ -127,7 +127,7 @@ jobs:
           ARTIFACTORY_USER: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_USER }}
           ARTIFACTORY_PASSWORD: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_ACCESS_TOKEN }}
         run: dotnet tool install --global sign --version 0.9.1-beta.26127.1
-      - uses: SonarSource/ci-github-actions/get-build-number@v1
+      - uses: SonarSource/ci-github-actions/get-build-number@cc547dd4a957a8ca61723d46274df41a337de55e # v2
 
       - name: Get branch name
         shell: bash
@@ -247,7 +247,7 @@ jobs:
           dotnet sonarscanner end -d:sonar.token="${SONAR_TOKEN}"
 
       - name: Upload binaries artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: binaries
           path: binaries/*
