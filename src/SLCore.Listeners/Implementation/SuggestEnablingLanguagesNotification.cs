@@ -63,7 +63,7 @@ internal sealed class SuggestEnablingLanguagesNotification(
             return;
         }
 
-        var notification = new Notification(
+        var notification = new VisualStudio.Core.Notifications.Notification(
             id: $"SuggestEnablingLanguages.{configurationScopeId}.{trigger}.{string.Join(".", pending)}",
             message: string.Format(Strings.SuggestEnablingLanguages_Message, string.Join(", ", pending.Select(DisplayName))),
             actions:

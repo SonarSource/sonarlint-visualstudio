@@ -57,7 +57,7 @@ public class SuggestEnablingLanguagesNotificationTests
     {
         testSubject.Suggest(ConfigurationScopeId, [Language.JAVA, Language.JS], LanguageEnablementTrigger.FILE_OPENED);
 
-        notificationService.Received(1).ShowNotification(Arg.Is<Notification>(notification =>
+        notificationService.Received(1).ShowNotification(Arg.Is<VisualStudio.Core.Notifications.Notification>(notification =>
             notification.Message == string.Format(Strings.SuggestEnablingLanguages_Message, "JAVA, JavaScript")
             && notification.Actions.Select(action => action.CommandText).SequenceEqual(new[]
             {
@@ -73,7 +73,7 @@ public class SuggestEnablingLanguagesNotificationTests
 
         testSubject.Suggest(ConfigurationScopeId, [Language.JAVA, Language.JS], LanguageEnablementTrigger.PROJECT_FILES);
 
-        notificationService.Received(1).ShowNotification(Arg.Is<Notification>(notification =>
+        notificationService.Received(1).ShowNotification(Arg.Is<VisualStudio.Core.Notifications.Notification>(notification =>
             notification.Message == string.Format(Strings.SuggestEnablingLanguages_Message, "JavaScript")));
     }
 
@@ -91,7 +91,7 @@ public class SuggestEnablingLanguagesNotificationTests
     public void EnableAction_UnionsLanguagesIntoTheSavedSet()
     {
         testSubject.Suggest(ConfigurationScopeId, [Language.JAVA], LanguageEnablementTrigger.FILE_OPENED);
-        var notification = (Notification)notificationService.ReceivedCalls().Single().GetArguments()[0];
+        var notification = (VisualStudio.Core.Notifications.Notification)notificationService.ReceivedCalls().Single().GetArguments()[0];
 
         notification.Actions.Single(action => action.CommandText == Strings.SuggestEnablingLanguages_Enable).Action(notification);
         notification.OnClose();
@@ -104,7 +104,7 @@ public class SuggestEnablingLanguagesNotificationTests
     public void DontShowAgain_PersistsDismissedLanguageNames()
     {
         testSubject.Suggest(ConfigurationScopeId, [Language.JAVA, Language.JS], LanguageEnablementTrigger.PROJECT_FILES);
-        var notification = (Notification)notificationService.ReceivedCalls().Single().GetArguments()[0];
+        var notification = (VisualStudio.Core.Notifications.Notification)notificationService.ReceivedCalls().Single().GetArguments()[0];
 
         notification.Actions.Single(action => action.CommandText == Strings.SuggestEnablingLanguages_DontShowAgain).Action(notification);
 
@@ -117,7 +117,7 @@ public class SuggestEnablingLanguagesNotificationTests
     public void ClosingTheBar_DoesNotDismissTheLanguages()
     {
         testSubject.Suggest(ConfigurationScopeId, [Language.JAVA], LanguageEnablementTrigger.FILE_OPENED);
-        var notification = (Notification)notificationService.ReceivedCalls().Single().GetArguments()[0];
+        var notification = (VisualStudio.Core.Notifications.Notification)notificationService.ReceivedCalls().Single().GetArguments()[0];
 
         notification.OnClose();
 
