@@ -94,7 +94,7 @@ public class SuggestEnablingLanguagesNotificationTests
         var notification = (VisualStudio.Core.Notifications.Notification)notificationService.ReceivedCalls().Single().GetArguments()[0];
 
         notification.Actions.Single(action => action.CommandText == Strings.SuggestEnablingLanguages_Enable).Action(notification);
-        notification.OnClose();
+        notification.OnClose?.Invoke();
 
         enabledLanguagesService.Received(1).EnableLanguages(Arg.Is<IReadOnlyCollection<Language>>(languages => languages.SequenceEqual(new[] { Language.JAVA })));
         enabledLanguagesService.DidNotReceive().Dismiss(Arg.Any<IReadOnlyCollection<Language>>());
@@ -119,7 +119,7 @@ public class SuggestEnablingLanguagesNotificationTests
         testSubject.Suggest(ConfigurationScopeId, [Language.JAVA], LanguageEnablementTrigger.FILE_OPENED);
         var notification = (VisualStudio.Core.Notifications.Notification)notificationService.ReceivedCalls().Single().GetArguments()[0];
 
-        notification.OnClose();
+        notification.OnClose?.Invoke();
 
         enabledLanguagesService.DidNotReceive().Dismiss(Arg.Any<IReadOnlyCollection<Language>>());
     }

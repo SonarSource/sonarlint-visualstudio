@@ -169,7 +169,13 @@ public class InitializeParamsTests
                                         },
                                         "automaticAnalysisEnabled": true,
                                         "logLevel": "INFO",
-                                        "enabledLanguages": null
+                                        "enabledLanguages": null,
+                                        "enabledLanguagesInStandaloneMode": [
+                                          "JS"
+                                        ],
+                                        "extraEnabledLanguagesInConnectedMode": [
+                                          "CPP"
+                                        ]
                                       }
                                       """;
 
