@@ -72,6 +72,32 @@ internal sealed class EnabledLanguagesService : IEnabledLanguagesService
         Send();
     }
 
+    public void EnableLanguages(IReadOnlyCollection<Language> languages)
+    {
+        var next = EffectiveEnabledLanguages().ToHashSet();
+        foreach (var language in languages)
+        {
+            next.Add(language);
+        }
+
+        SaveSelection(next);
+    }
+
+    public bool IsDismissed(Language language) => Dismissed().Contains(language);
+
+    public void Dismiss(IReadOnlyCollection<Language> languages)
+    {
+        var dismissed = Dismissed();
+        foreach (var language in languages)
+        {
+            dismissed.Add(language);
+        }
+
+        settings.DismissedLanguageSuggestions = EnabledLanguagesSerializer.Serialize(dismissed);
+    }
+
+    private HashSet<Language> Dismissed() => EnabledLanguagesSerializer.Deserialize(settings.DismissedLanguageSuggestions)?.ToHashSet() ?? [];
+
     // The only place where languages are checked against the standalone ones, for the defaults, the stored selection and a new selection. Also removes duplicates.
     private HashSet<Language> OnlyStandalone(IEnumerable<Language> languages)
     {

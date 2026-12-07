@@ -46,6 +46,11 @@ namespace SonarLint.VisualStudio.Integration
         /// Empty when the user disabled every language.
         /// </summary>
         string EnabledLanguages { get; set; }
+
+        /// <summary>
+        /// Comma-separated SLCore language enum names the user dismissed from the enable-language suggestion.
+        /// </summary>
+        string DismissedLanguageSuggestions { get; set; }
     }
 
     public enum CredentialStoreType

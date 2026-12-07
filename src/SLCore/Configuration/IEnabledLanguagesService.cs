@@ -40,4 +40,10 @@ public interface IEnabledLanguagesService
     /// The selection is stored even when it covers every standalone language.
     /// </summary>
     void SaveSelection(IReadOnlyCollection<Language> selected);
+
+    void EnableLanguages(IReadOnlyCollection<Language> languages);
+
+    bool IsDismissed(Language language);
+
+    void Dismiss(IReadOnlyCollection<Language> languages);
 }

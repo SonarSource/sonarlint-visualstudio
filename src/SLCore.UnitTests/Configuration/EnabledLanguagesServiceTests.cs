@@ -180,6 +180,35 @@ public class EnabledLanguagesServiceTests
         logger.AssertPartialOutputStringExists("backend failed");
     }
 
+    [TestMethod]
+    public void EnableLanguages_UnionsStandaloneLanguages()
+    {
+        settings.EnabledLanguages.Returns("CS");
+        testSubject.EnableLanguages(new[] { Language.JAVA, Language.JS });
+
+        settings.Received(1).EnabledLanguages = "CS,JS";
+        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters => HasExactly(parameters, new[] { Language.CS, Language.JS })));
+    }
+
+    [TestMethod]
+    public void Dismiss_PersistsLanguageNames()
+    {
+        settings.DismissedLanguageSuggestions.Returns("JAVA");
+
+        testSubject.Dismiss(new[] { Language.JS });
+
+        settings.Received(1).DismissedLanguageSuggestions = "JAVA,JS";
+    }
+
+    [TestMethod]
+    public void IsDismissed_ReadsPersistedLanguageNames()
+    {
+        settings.DismissedLanguageSuggestions.Returns("JAVA");
+
+        testSubject.IsDismissed(Language.JAVA).Should().BeTrue();
+        testSubject.IsDismissed(Language.JS).Should().BeFalse();
+    }
+
     private static bool HasExactly(SetStandaloneEnabledLanguagesParams parameters, Language[] expected) =>
         parameters.standaloneEnabledLanguages.Count == expected.Length && parameters.standaloneEnabledLanguages.ToHashSet().SetEquals(expected);
 }
