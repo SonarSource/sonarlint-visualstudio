@@ -32,7 +32,7 @@ internal sealed class PackagedAssembly(string pathInVsix, AssemblyName name)
 
 internal sealed class VsixPackage : IDisposable
 {
-    private static readonly string[] BundledContentFolders = ["DownloadedJars", "Sloop", "EmbeddedDotnetAnalyzerDLLs", "EmbeddedEsLintBridge"];
+    private static readonly string[] BundledContentFolders = ["DownloadedJars", "Sloop", "EmbeddedDotnetAnalyzerDLLs"];
     private static readonly string[] BinaryExtensions = [".dll", ".exe"];
 
     private readonly string extractionDirectory;
