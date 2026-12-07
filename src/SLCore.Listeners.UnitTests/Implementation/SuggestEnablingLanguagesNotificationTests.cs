@@ -22,6 +22,7 @@ using SonarLint.VisualStudio.Core.Notifications;
 using SonarLint.VisualStudio.Integration.Resources;
 using SonarLint.VisualStudio.Integration.SupportedLanguages;
 using SonarLint.VisualStudio.SLCore.Common.Models;
+using SonarLint.VisualStudio.SLCore.Configuration;
 using SonarLint.VisualStudio.SLCore.Listener.Languages;
 
 namespace SonarLint.VisualStudio.SLCore.Listeners.UnitTests.Implementation;
@@ -33,6 +34,7 @@ public class SuggestEnablingLanguagesNotificationTests
 
     private INotificationService notificationService;
     private IEnabledLanguagesService enabledLanguagesService;
+    private ISLCoreLanguageProvider languageProvider;
     private SuggestEnablingLanguagesNotification testSubject;
 
     [TestInitialize]
@@ -40,14 +42,18 @@ public class SuggestEnablingLanguagesNotificationTests
     {
         notificationService = Substitute.For<INotificationService>();
         enabledLanguagesService = Substitute.For<IEnabledLanguagesService>();
-        testSubject = new SuggestEnablingLanguagesNotification(notificationService, enabledLanguagesService);
+        languageProvider = Substitute.For<ISLCoreLanguageProvider>();
+        languageProvider.LanguagesInStandaloneMode.Returns(new[] { Language.JS, Language.CSS, Language.CS });
+        enabledLanguagesService.EffectiveEnabledLanguages().Returns(Array.Empty<Language>());
+        testSubject = new SuggestEnablingLanguagesNotification(notificationService, enabledLanguagesService, languageProvider);
     }
 
     [TestMethod]
     public void MefCtor_CheckIsExported() =>
         MefTestHelpers.CheckTypeCanBeImported<SuggestEnablingLanguagesNotification, ISuggestEnablingLanguagesNotification>(
             MefTestHelpers.CreateExport<INotificationService>(),
-            MefTestHelpers.CreateExport<IEnabledLanguagesService>());
+            MefTestHelpers.CreateExport<IEnabledLanguagesService>(),
+            MefTestHelpers.CreateExport<ISLCoreLanguageProvider>());
 
     [TestMethod]
     public void MefCtor_CheckIsSingleton() => MefTestHelpers.CheckIsSingletonMefComponent<SuggestEnablingLanguagesNotification>();
@@ -55,10 +61,10 @@ public class SuggestEnablingLanguagesNotificationTests
     [TestMethod]
     public void Suggest_ShowsOneNotificationListingLanguages_WithEnableAction()
     {
-        testSubject.Suggest(ConfigurationScopeId, [Language.JAVA, Language.JS], LanguageEnablementTrigger.FILE_OPENED);
+        testSubject.Suggest(ConfigurationScopeId, [Language.CSS, Language.JS], LanguageEnablementTrigger.FILE_OPENED);
 
         notificationService.Received(1).ShowNotification(Arg.Is<VisualStudio.Core.Notifications.Notification>(notification =>
-            notification.Message == string.Format(Strings.SuggestEnablingLanguages_Message, "JAVA, JavaScript")
+            notification.Message == string.Format(Strings.SuggestEnablingLanguages_Message, "CSS, JavaScript")
             && notification.Actions.Select(action => action.CommandText).SequenceEqual(new[]
             {
                 Strings.SuggestEnablingLanguages_Enable,
@@ -69,9 +75,9 @@ public class SuggestEnablingLanguagesNotificationTests
     [TestMethod]
     public void Suggest_SkipsDismissedLanguages()
     {
-        enabledLanguagesService.IsDismissed(Language.JAVA).Returns(true);
+        enabledLanguagesService.IsDismissed(Language.CSS).Returns(true);
 
-        testSubject.Suggest(ConfigurationScopeId, [Language.JAVA, Language.JS], LanguageEnablementTrigger.PROJECT_FILES);
+        testSubject.Suggest(ConfigurationScopeId, [Language.CSS, Language.JS], LanguageEnablementTrigger.PROJECT_FILES);
 
         notificationService.Received(1).ShowNotification(Arg.Is<VisualStudio.Core.Notifications.Notification>(notification =>
             notification.Message == string.Format(Strings.SuggestEnablingLanguages_Message, "JavaScript")));
@@ -80,9 +86,9 @@ public class SuggestEnablingLanguagesNotificationTests
     [TestMethod]
     public void Suggest_AllLanguagesDismissed_DoesNotShowNotification()
     {
-        enabledLanguagesService.IsDismissed(Language.JAVA).Returns(true);
+        enabledLanguagesService.IsDismissed(Language.JS).Returns(true);
 
-        testSubject.Suggest(ConfigurationScopeId, [Language.JAVA], LanguageEnablementTrigger.PROJECT_FILES);
+        testSubject.Suggest(ConfigurationScopeId, [Language.JS], LanguageEnablementTrigger.PROJECT_FILES);
 
         notificationService.DidNotReceive().ShowNotification(Arg.Any<INotification>());
     }
@@ -90,37 +96,67 @@ public class SuggestEnablingLanguagesNotificationTests
     [TestMethod]
     public void EnableAction_UnionsLanguagesIntoTheSavedSet()
     {
-        testSubject.Suggest(ConfigurationScopeId, [Language.JAVA], LanguageEnablementTrigger.FILE_OPENED);
+        testSubject.Suggest(ConfigurationScopeId, [Language.JAVA, Language.JS], LanguageEnablementTrigger.FILE_OPENED);
         var notification = (VisualStudio.Core.Notifications.Notification)notificationService.ReceivedCalls().Single().GetArguments()[0];
 
         notification.Actions.Single(action => action.CommandText == Strings.SuggestEnablingLanguages_Enable).Action(notification);
         notification.OnClose?.Invoke();
 
-        enabledLanguagesService.Received(1).EnableLanguages(Arg.Is<IReadOnlyCollection<Language>>(languages => languages.SequenceEqual(new[] { Language.JAVA })));
+        enabledLanguagesService.Received(1).EnableLanguages(Arg.Is<IReadOnlyCollection<Language>>(languages => languages.SequenceEqual(new[] { Language.JS })));
         enabledLanguagesService.DidNotReceive().Dismiss(Arg.Any<IReadOnlyCollection<Language>>());
     }
 
     [TestMethod]
     public void DontShowAgain_PersistsDismissedLanguageNames()
     {
-        testSubject.Suggest(ConfigurationScopeId, [Language.JAVA, Language.JS], LanguageEnablementTrigger.PROJECT_FILES);
+        testSubject.Suggest(ConfigurationScopeId, [Language.CSS, Language.JS], LanguageEnablementTrigger.PROJECT_FILES);
         var notification = (VisualStudio.Core.Notifications.Notification)notificationService.ReceivedCalls().Single().GetArguments()[0];
 
         notification.Actions.Single(action => action.CommandText == Strings.SuggestEnablingLanguages_DontShowAgain).Action(notification);
 
         enabledLanguagesService.Received(1).Dismiss(Arg.Is<IReadOnlyCollection<Language>>(languages =>
-            languages.SequenceEqual(new[] { Language.JAVA, Language.JS })));
+            languages.SequenceEqual(new[] { Language.CSS, Language.JS })));
         enabledLanguagesService.DidNotReceive().EnableLanguages(Arg.Any<IReadOnlyCollection<Language>>());
     }
 
     [TestMethod]
     public void ClosingTheBar_DoesNotDismissTheLanguages()
     {
-        testSubject.Suggest(ConfigurationScopeId, [Language.JAVA], LanguageEnablementTrigger.FILE_OPENED);
+        testSubject.Suggest(ConfigurationScopeId, [Language.JS], LanguageEnablementTrigger.FILE_OPENED);
         var notification = (VisualStudio.Core.Notifications.Notification)notificationService.ReceivedCalls().Single().GetArguments()[0];
 
         notification.OnClose?.Invoke();
 
         enabledLanguagesService.DidNotReceive().Dismiss(Arg.Any<IReadOnlyCollection<Language>>());
+    }
+
+    [TestMethod]
+    public void Suggest_SkipsLanguagesThatAreNotStandalone()
+    {
+        testSubject.Suggest(ConfigurationScopeId, [Language.JAVA, Language.JS], LanguageEnablementTrigger.PROJECT_FILES);
+
+        notificationService.Received(1).ShowNotification(Arg.Is<VisualStudio.Core.Notifications.Notification>(notification =>
+            notification.Message == string.Format(Strings.SuggestEnablingLanguages_Message, "JavaScript")));
+    }
+
+    [TestMethod]
+    public void Suggest_SkipsLanguagesThatAreAlreadyEnabled()
+    {
+        enabledLanguagesService.EffectiveEnabledLanguages().Returns(new[] { Language.JS });
+
+        testSubject.Suggest(ConfigurationScopeId, [Language.JS, Language.CSS], LanguageEnablementTrigger.FILE_OPENED);
+
+        notificationService.Received(1).ShowNotification(Arg.Is<VisualStudio.Core.Notifications.Notification>(notification =>
+            notification.Message == string.Format(Strings.SuggestEnablingLanguages_Message, "CSS")));
+    }
+
+    [TestMethod]
+    public void Suggest_WhenNoLanguageWouldBeAdded_DoesNotShowNotification()
+    {
+        enabledLanguagesService.EffectiveEnabledLanguages().Returns(new[] { Language.JS });
+
+        testSubject.Suggest(ConfigurationScopeId, [Language.JAVA, Language.JS, Language.JS], LanguageEnablementTrigger.PROJECT_FILES);
+
+        notificationService.DidNotReceive().ShowNotification(Arg.Any<INotification>());
     }
 }

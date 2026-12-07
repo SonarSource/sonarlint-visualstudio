@@ -24,6 +24,7 @@ using SonarLint.VisualStudio.Integration.Resources;
 using SonarLint.VisualStudio.Integration.SupportedLanguages;
 using SonarLint.VisualStudio.SLCore.Common.Helpers;
 using SonarLint.VisualStudio.SLCore.Common.Models;
+using SonarLint.VisualStudio.SLCore.Configuration;
 using SonarLint.VisualStudio.SLCore.Listener.Languages;
 
 namespace SonarLint.VisualStudio.SLCore.Listeners.Implementation;
@@ -38,7 +39,8 @@ internal interface ISuggestEnablingLanguagesNotification
 [method: ImportingConstructor]
 internal sealed class SuggestEnablingLanguagesNotification(
     INotificationService notificationService,
-    IEnabledLanguagesService enabledLanguagesService) : ISuggestEnablingLanguagesNotification
+    IEnabledLanguagesService enabledLanguagesService,
+    ISLCoreLanguageProvider languageProvider) : ISuggestEnablingLanguagesNotification
 {
     public void Suggest(string configurationScopeId, IReadOnlyCollection<Language> languages, LanguageEnablementTrigger trigger)
     {
@@ -47,16 +49,12 @@ internal sealed class SuggestEnablingLanguagesNotification(
             return;
         }
 
-        var pending = new List<Language>();
-        foreach (var language in languages)
-        {
-            if (pending.Contains(language) || enabledLanguagesService.IsDismissed(language))
-            {
-                continue;
-            }
-
-            pending.Add(language);
-        }
+        var standalone = languageProvider.LanguagesInStandaloneMode.ToHashSet();
+        var enabled = enabledLanguagesService.EffectiveEnabledLanguages().ToHashSet();
+        var pending = languages
+            .Where(language => standalone.Contains(language) && !enabled.Contains(language) && !enabledLanguagesService.IsDismissed(language))
+            .Distinct()
+            .ToList();
 
         if (pending.Count == 0)
         {
