@@ -191,6 +191,18 @@ public class EnabledLanguagesServiceTests
     }
 
     [TestMethod]
+    public void EnableLanguages_WhenNothingIsSaved_AddsTheLanguagesToTheDefaultLanguages()
+    {
+        settings.EnabledLanguages.Returns((string)null);
+
+        testSubject.EnableLanguages(new[] { Language.JS, Language.TSQL });
+
+        settings.Received(1).EnabledLanguages = "CS,JS,SECRETS,VBNET";
+        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters =>
+            parameters.standaloneEnabledLanguages.SequenceEqual(new[] { Language.CS, Language.JS, Language.SECRETS, Language.VBNET })));
+    }
+
+    [TestMethod]
     public void Dismiss_PersistsLanguageNames()
     {
         settings.DismissedLanguageSuggestions.Returns("JAVA");
