@@ -123,8 +123,8 @@ jobs:
         run: |
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -products * -requires Microsoft.Component.MSBuild -property installationPath -latest
           $bin = Join-Path $vs "VSSDK\VisualStudioIntegration\Tools\Bin"
-          Get-ChildItem $bin -Filter "Microsoft.Identity*.dll" | ForEach-Object {
-            "{0}  file={1}  assembly={2}" -f $_.Name, $_.VersionInfo.FileVersion, [Reflection.AssemblyName]::GetAssemblyName($_.FullName).Version
+          Get-ChildItem $bin -Recurse -Filter "Microsoft.Identity*.dll" | ForEach-Object {
+            "{0}  file={1}  assembly={2}" -f $_.FullName, $_.VersionInfo.FileVersion, [Reflection.AssemblyName]::GetAssemblyName($_.FullName).Version
           }
           Get-Content (Join-Path $bin "VsixPublisher.exe.config")
           New-Item -Path HKLM:\SOFTWARE\Microsoft\Fusion -Force | Out-Null
