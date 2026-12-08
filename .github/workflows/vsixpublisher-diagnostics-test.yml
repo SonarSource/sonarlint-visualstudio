@@ -4,65 +4,31 @@ on:
     branches: [test/vsixpublisher-diagnostics]
 
 jobs:
-  diagnose:
+  authenticate-with-pinned-publisher:
     runs-on: github-windows-latest-s
     steps:
-      - name: Log VsixPublisher dependencies and enable assembly binding logs
+      - name: Download VsixPublisher
         shell: pwsh
+        env:
+          VSSDK_BUILDTOOLS_VERSION: 18.11.1098
+          VSSDK_BUILDTOOLS_SHA512: E0266CF45D9C0BF8AFB86303954389CD0D858022B5861CFD447700B7D19CBCD7EBBF5F8169147021F44E9D0A0ED65927DD004852A64A13B4D8B3C76D995811EE
         run: |
-          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -products * -requires Microsoft.Component.MSBuild -property installationPath -latest
-          $bin = Join-Path $vs "VSSDK\VisualStudioIntegration\Tools\Bin"
-          Get-ChildItem $bin -Recurse -Filter "Microsoft.Identity*.dll" | ForEach-Object {
-            "{0}  file={1}  assembly={2}" -f $_.FullName, $_.VersionInfo.FileVersion, [Reflection.AssemblyName]::GetAssemblyName($_.FullName).Version
+          $package = Join-Path $env:RUNNER_TEMP "vssdk-buildtools.zip"
+          Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/microsoft.vssdk.buildtools/$env:VSSDK_BUILDTOOLS_VERSION/microsoft.vssdk.buildtools.$env:VSSDK_BUILDTOOLS_VERSION.nupkg" -OutFile $package
+          $actualHash = (Get-FileHash $package -Algorithm SHA512).Hash
+          if ($actualHash -ne $env:VSSDK_BUILDTOOLS_SHA512) {
+            throw "Unexpected SHA-512 for Microsoft.VSSDK.BuildTools ${env:VSSDK_BUILDTOOLS_VERSION}: $actualHash"
           }
-          Get-Content (Join-Path $bin "VsixPublisher.exe.config")
-          New-Item -Path HKLM:\SOFTWARE\Microsoft\Fusion -Force | Out-Null
-          Set-ItemProperty HKLM:\SOFTWARE\Microsoft\Fusion -Name LogFailures -Value 1 -Type DWord
-          Set-ItemProperty HKLM:\SOFTWARE\Microsoft\Fusion -Name LogPath -Value "C:\fusionlogs\" -Type String
-          New-Item -ItemType Directory -Force C:\fusionlogs | Out-Null
-          "VSSDK_BIN=$bin" >> $env:GITHUB_ENV
+          $extracted = Join-Path $env:RUNNER_TEMP "vssdk-buildtools"
+          Expand-Archive $package $extracted
+          "VSIX_PUBLISHER=$(Join-Path $extracted 'tools\vssdk\bin\VsixPublisher.exe')" >> $env:GITHUB_ENV
 
-      - name: Reproduce authentication with a fake token
-        continue-on-error: true
+      - name: Expect a fake token to be rejected by the Marketplace
         shell: pwsh
         run: |
-          & "$env:VSSDK_BIN\VsixPublisher.exe" login -personalAccessToken fake-token -publisherName SonarSource
-          "exit code: $LASTEXITCODE"
-
-      - name: Add binding redirects for the shipped Microsoft.Identity assemblies
-        shell: pwsh
-        run: |
-          $configPath = Join-Path $env:VSSDK_BIN "VsixPublisher.exe.config"
-          $ns = "urn:schemas-microsoft-com:asm.v1"
-          [xml]$config = Get-Content $configPath
-          $assemblyBinding = $config.configuration.runtime.ChildNodes | Where-Object LocalName -eq "assemblyBinding" | Select-Object -First 1
-          Get-ChildItem (Join-Path $env:VSSDK_BIN "lib") -Filter "Microsoft.Identity*.dll" | ForEach-Object {
-            $name = [Reflection.AssemblyName]::GetAssemblyName($_.FullName)
-            $token = -join ($name.GetPublicKeyToken() | ForEach-Object { $_.ToString("x2") })
-            $dependentAssembly = $config.CreateElement("dependentAssembly", $ns)
-            $identity = $config.CreateElement("assemblyIdentity", $ns)
-            $identity.SetAttribute("name", $name.Name)
-            $identity.SetAttribute("publicKeyToken", $token)
-            $identity.SetAttribute("culture", "neutral")
-            $redirect = $config.CreateElement("bindingRedirect", $ns)
-            $redirect.SetAttribute("oldVersion", "0.0.0.0-$($name.Version)")
-            $redirect.SetAttribute("newVersion", "$($name.Version)")
-            [void]$dependentAssembly.AppendChild($identity)
-            [void]$dependentAssembly.AppendChild($redirect)
-            [void]$assemblyBinding.AppendChild($dependentAssembly)
+          $output = & $env:VSIX_PUBLISHER login -personalAccessToken fake-token -publisherName SonarSource 2>&1 | Out-String
+          $output
+          if ($output -notmatch "VS30063") {
+            throw "VsixPublisher did not reach the Marketplace"
           }
-          $config.Save($configPath)
-          Get-Content $configPath
-
-      - name: Authenticate with a fake token after the redirects
-        shell: pwsh
-        run: |
-          & "$env:VSSDK_BIN\VsixPublisher.exe" login -personalAccessToken fake-token -publisherName SonarSource
-          "exit code: $LASTEXITCODE"
-
-      - name: Upload assembly binding logs
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: fusion-logs
-          path: C:\fusionlogs
+          exit 0
