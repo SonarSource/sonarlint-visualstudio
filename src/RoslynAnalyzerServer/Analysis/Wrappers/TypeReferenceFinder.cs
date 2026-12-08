@@ -141,11 +141,11 @@ internal class TypeReferenceFinder : ITypeReferenceFinder
 
     private static async Task<bool> IsReferringToTargetSymbolAsync(
         ISymbol? symbolToCheck,
-        ISet<ISymbol?> targetSymbols,
+        ISet<ISymbol> targetSymbols,
         IRoslynSolutionWrapper solution,
         CancellationToken token) =>
-        targetSymbols.Contains(symbolToCheck?.OriginalDefinition)
-        || targetSymbols.Contains(await SymbolFinder.FindSourceDefinitionAsync(symbolToCheck, solution.RoslynSolution, token));
+        symbolToCheck?.OriginalDefinition is { } originalDefinition && targetSymbols.Contains(originalDefinition)
+        || await SymbolFinder.FindSourceDefinitionAsync(symbolToCheck, solution.RoslynSolution, token) is { } sourceDefinition && targetSymbols.Contains(sourceDefinition);
 
     private static async Task<(SemanticModel?, SyntaxNode?)> GetModelAndRootAsync(IRoslynDocumentWrapper document, CancellationToken token)
     {
