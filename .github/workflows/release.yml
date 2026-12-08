@@ -118,9 +118,27 @@ jobs:
           flat-download: true
           download-checksums: false
 
+      # The VsixPublisher shipped with VSSDK 18.12 lacks the Microsoft.Identity.Client binding redirect and fails to authenticate
+      - name: Download VsixPublisher
+        shell: pwsh
+        env:
+          VSSDK_BUILDTOOLS_VERSION: 18.11.1098
+          VSSDK_BUILDTOOLS_SHA512: E0266CF45D9C0BF8AFB86303954389CD0D858022B5861CFD447700B7D19CBCD7EBBF5F8169147021F44E9D0A0ED65927DD004852A64A13B4D8B3C76D995811EE
+        run: |
+          $package = Join-Path $env:RUNNER_TEMP "vssdk-buildtools.zip"
+          Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/microsoft.vssdk.buildtools/$env:VSSDK_BUILDTOOLS_VERSION/microsoft.vssdk.buildtools.$env:VSSDK_BUILDTOOLS_VERSION.nupkg" -OutFile $package
+          $actualHash = (Get-FileHash $package -Algorithm SHA512).Hash
+          if ($actualHash -ne $env:VSSDK_BUILDTOOLS_SHA512) {
+            throw "Unexpected SHA-512 for Microsoft.VSSDK.BuildTools ${env:VSSDK_BUILDTOOLS_VERSION}: $actualHash"
+          }
+          $extracted = Join-Path $env:RUNNER_TEMP "vssdk-buildtools"
+          Expand-Archive $package $extracted
+          "VSIX_PUBLISHER=$(Join-Path $extracted 'tools\vssdk\bin\VsixPublisher.exe')" >> $env:GITHUB_ENV
+
       - name: Publish extension to Marketplace
-        uses: cezarypiatek/VsixPublisherAction@1.1
-        with:
-          extension-file: ${{ steps.local_repo.outputs.dir }}\SonarLint.VSIX-${{env.RELEASE_TAG}}-2022.vsix
-          publish-manifest-file: MarketPlaceFiles\VS2022\manifest-2022.json
-          personal-access-code: ${{ fromJSON(steps.secrets.outputs.vault).VCSE_TOKEN }}
+        shell: pwsh
+        env:
+          EXTENSION_FILE: ${{ steps.local_repo.outputs.dir }}\SonarLint.VSIX-${{ env.RELEASE_TAG }}-2022.vsix
+          PERSONAL_ACCESS_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).VCSE_TOKEN }}
+        run: |
+          & $env:VSIX_PUBLISHER publish -personalAccessToken $env:PERSONAL_ACCESS_TOKEN -payload $env:EXTENSION_FILE -publishManifest MarketPlaceFiles\VS2022\manifest-2022.json
