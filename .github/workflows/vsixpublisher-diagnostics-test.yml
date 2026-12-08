@@ -10,36 +10,48 @@ jobs:
       id-token: write
       contents: read
     steps:
+      - uses: actions/checkout@v3
+
       - name: Get vault secrets
         id: secrets
         uses: SonarSource/vault-action-wrapper@v3
         with:
           secrets: |
+            development/artifactory/token/{REPO_OWNER_NAME_DASH}-private-reader username | ARTIFACTORY_USER;
             development/artifactory/token/{REPO_OWNER_NAME_DASH}-private-reader access_token | ARTIFACTORY_ACCESS_TOKEN;
 
-      - name: Download VsixPublisher
+      - name: Restore MarketplacePublish
         shell: pwsh
         env:
-          VSSDK_BUILDTOOLS_VERSION: 18.11.1098
-          VSSDK_BUILDTOOLS_SHA512: E0266CF45D9C0BF8AFB86303954389CD0D858022B5861CFD447700B7D19CBCD7EBBF5F8169147021F44E9D0A0ED65927DD004852A64A13B4D8B3C76D995811EE
-          ARTIFACTORY_ACCESS_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_ACCESS_TOKEN }}
+          ARTIFACTORY_USER: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_USER }}
+          ARTIFACTORY_PASSWORD: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_ACCESS_TOKEN }}
         run: |
-          $package = Join-Path $env:RUNNER_TEMP "vssdk-buildtools.zip"
-          Invoke-WebRequest "https://repox.jfrog.io/artifactory/api/nuget/nuget/Download/microsoft.vssdk.buildtools/$env:VSSDK_BUILDTOOLS_VERSION" -Headers @{ Authorization = "Bearer $env:ARTIFACTORY_ACCESS_TOKEN" } -OutFile $package
-          $actualHash = (Get-FileHash $package -Algorithm SHA512).Hash
-          if ($actualHash -ne $env:VSSDK_BUILDTOOLS_SHA512) {
-            throw "Unexpected SHA-512 for Microsoft.VSSDK.BuildTools ${env:VSSDK_BUILDTOOLS_VERSION}: $actualHash"
+          dotnet restore build/MarketplacePublish/MarketplacePublish.csproj
+          $package = dotnet msbuild build/MarketplacePublish/MarketplacePublish.csproj -getProperty:PkgMicrosoft_VSSDK_BuildTools
+          "Restored $package"
+          if ($package -notmatch "18\.11\.1098$") {
+            throw "Expected Microsoft.VSSDK.BuildTools 18.11.1098"
           }
-          $extracted = Join-Path $env:RUNNER_TEMP "vssdk-buildtools"
-          Expand-Archive $package $extracted
-          "VSIX_PUBLISHER=$(Join-Path $extracted 'tools\vssdk\bin\VsixPublisher.exe')" >> $env:GITHUB_ENV
+          "VSSDK_PACKAGE=$package" >> $env:GITHUB_ENV
 
       - name: Expect a fake token to be rejected by the Marketplace
         shell: pwsh
         run: |
-          $output = & $env:VSIX_PUBLISHER login -personalAccessToken fake-token -publisherName SonarSource 2>&1 | Out-String
+          $output = & "$env:VSSDK_PACKAGE\tools\vssdk\bin\VsixPublisher.exe" login -personalAccessToken fake-token -publisherName SonarSource 2>&1 | Out-String
           $output
           if ($output -notmatch "VS30063") {
             throw "VsixPublisher did not reach the Marketplace"
+          }
+          exit 0
+
+      - name: Expect the PublishToMarketplace target to run VsixPublisher
+        shell: pwsh
+        env:
+          MARKETPLACE_PERSONAL_ACCESS_TOKEN: fake-token
+        run: |
+          $output = dotnet msbuild build/MarketplacePublish/MarketplacePublish.csproj -t:PublishToMarketplace -p:VsixPath=missing.vsix 2>&1 | Out-String
+          $output
+          if ($output -notmatch "VsixPub0001") {
+            throw "PublishToMarketplace did not run VsixPublisher"
           }
           exit 0
