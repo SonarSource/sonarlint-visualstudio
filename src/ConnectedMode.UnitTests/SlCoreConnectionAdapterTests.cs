@@ -103,7 +103,7 @@ public class SlCoreConnectionAdapterTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetSonarCloudConnections), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetSonarCloudConnections))]
     public async Task ValidateConnectionAsync_ConnectionToSonarCloudWithToken_CallsValidateConnectionWithCorrectParams(ServerConnection.SonarCloud serverConnection)
     {
         var token = "myToken";
@@ -179,7 +179,7 @@ public class SlCoreConnectionAdapterTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetSonarCloudConnections), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetSonarCloudConnections))]
     public async Task GetOrganizationsAsync_TokenIsProvided_CallsSlCoreListUserOrganizationsWithToken(ServerConnection.SonarCloud serverConnection)
     {
         var token = "token";
@@ -191,7 +191,7 @@ public class SlCoreConnectionAdapterTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetSonarCloudConnections), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetSonarCloudConnections))]
     public async Task GetOrganizationsAsync_CredentialsIsNull_ReturnsFailedResponseAndShouldLog(ServerConnection.SonarCloud serverConnection)
     {
         var response = await testSubject.GetOrganizationsAsync(null, serverConnection.Region);
@@ -202,7 +202,7 @@ public class SlCoreConnectionAdapterTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetSonarCloudConnections), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetSonarCloudConnections))]
     public async Task GetOrganizationsAsync_NoOrganizationExists_ReturnsSuccessResponseAndEmptyOrganizations(ServerConnection.SonarCloud serverConnection)
     {
         connectionConfigurationSlCoreService
@@ -216,7 +216,7 @@ public class SlCoreConnectionAdapterTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetSonarCloudConnections), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetSonarCloudConnections))]
     public async Task GetOrganizationsAsync_OrganizationExists_ReturnsSuccessResponseAndMappedOrganizations(ServerConnection.SonarCloud serverConnection)
     {
         List<OrganizationDto> serverOrganizations = [new("key", "name", "desc"), new("key2", "name2", "desc2")];
@@ -278,7 +278,7 @@ public class SlCoreConnectionAdapterTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetSonarCloudConnections), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetSonarCloudConnections))]
     public async Task GetAllProjectsAsync_ConnectionToSonarCloudWithToken_CallsGetAllProjectsAsyncWithCorrectParams(ServerConnection.SonarCloud serverConnection)
     {
         connectionConfigurationSlCoreService.GetAllProjectsAsync(Arg.Any<GetAllProjectsParams>()).Returns(new GetAllProjectsResponse([]));
