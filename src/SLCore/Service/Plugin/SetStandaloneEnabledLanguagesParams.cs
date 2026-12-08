@@ -22,5 +22,5 @@ using SonarLint.VisualStudio.SLCore.Common.Models;
 
 namespace SonarLint.VisualStudio.SLCore.Service.Plugin;
 
-/// <param name="enabledLanguages">Languages the user wants analyzed in standalone mode. Null enables every supported standalone language. An empty collection disables every standalone language.</param>
-public record SetEnabledLanguagesParams(IReadOnlyCollection<Language>? enabledLanguages);
+/// <param name="standaloneEnabledLanguages">Languages the user wants analyzed in standalone mode. Null enables every supported standalone language. An empty collection disables every standalone language.</param>
+public record SetStandaloneEnabledLanguagesParams(IReadOnlyCollection<Language>? standaloneEnabledLanguages);

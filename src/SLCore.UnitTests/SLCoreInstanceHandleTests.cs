@@ -169,7 +169,7 @@ public class SLCoreInstanceHandleTests
                 && parameters.telemetryMigration == telemetryMigrationDto
                 && parameters.automaticAnalysisEnabled
                 && parameters.logLevel == SlCoreBackendLogLevel.Info
-                && parameters.enabledLanguages.Count == 0));
+                && parameters.standaloneEnabledLanguages.Count == 0));
             activeSolutionBoundTracker.InitializationProcessor.InitializeAsync();
             configScopeUpdater.UpdateConfigScopeForCurrentSolution(Binding);
         });
@@ -199,7 +199,7 @@ public class SLCoreInstanceHandleTests
         testSubject.InitializeAsync();
 
         var initializeParams = (InitializeParams)rpcManager.ReceivedCalls().Single().GetArguments().Single()!;
-        initializeParams.enabledLanguages.Should().BeEquivalentTo([Language.CS, Language.VBNET, Language.SECRETS]);
+        initializeParams.standaloneEnabledLanguages.Should().BeEquivalentTo([Language.CS, Language.VBNET, Language.SECRETS]);
     }
 
     [TestMethod]
@@ -211,7 +211,7 @@ public class SLCoreInstanceHandleTests
         testSubject.InitializeAsync();
 
         var initializeParams = (InitializeParams)rpcManager.ReceivedCalls().Single().GetArguments().Single()!;
-        initializeParams.enabledLanguages.Should().BeEquivalentTo([Language.CS]);
+        initializeParams.standaloneEnabledLanguages.Should().BeEquivalentTo([Language.CS]);
     }
 
     [TestMethod]
@@ -226,7 +226,7 @@ public class SLCoreInstanceHandleTests
         var initializeParams = (InitializeParams)rpcManager.ReceivedCalls().Single().GetArguments().Single()!;
         initializeParams.supportedLanguagesInStandaloneMode.Should().BeEquivalentTo([Language.CS]);
         initializeParams.extraSupportedLanguagesInConnectedMode.Should().BeEquivalentTo([Language.TSQL]);
-        initializeParams.enabledLanguages.Should().BeEquivalentTo([Language.JAVA, Language.JS]);
+        initializeParams.standaloneEnabledLanguages.Should().BeEquivalentTo([Language.JAVA, Language.JS]);
     }
 
     [TestMethod]
@@ -239,7 +239,7 @@ public class SLCoreInstanceHandleTests
         testSubject.InitializeAsync();
 
         var initializeParams = (InitializeParams)rpcManager.ReceivedCalls().Single().GetArguments().Single()!;
-        initializeParams.enabledLanguages.Should().BeEmpty();
+        initializeParams.standaloneEnabledLanguages.Should().BeEmpty();
     }
 
     [TestMethod]

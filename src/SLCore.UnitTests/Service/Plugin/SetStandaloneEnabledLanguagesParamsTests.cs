@@ -25,18 +25,18 @@ using SonarLint.VisualStudio.SLCore.Service.Plugin;
 namespace SonarLint.VisualStudio.SLCore.UnitTests.Service.Plugin;
 
 [TestClass]
-public class SetEnabledLanguagesParamsTests
+public class SetStandaloneEnabledLanguagesParamsTests
 {
     [TestMethod]
     public void Serialize_AsExpected()
     {
-        var testSubject = new SetEnabledLanguagesParams([Language.JAVA, Language.CS]);
+        var testSubject = new SetStandaloneEnabledLanguagesParams([Language.JAVA, Language.CS]);
 
         var serializedString = JsonConvert.SerializeObject(testSubject, Formatting.Indented);
 
         const string expectedString = """
                                       {
-                                        "enabledLanguages": [
+                                        "standaloneEnabledLanguages": [
                                           "JAVA",
                                           "CS"
                                         ]
@@ -48,8 +48,8 @@ public class SetEnabledLanguagesParamsTests
     [TestMethod]
     public void Serialize_NullSelection_EnablesEverySupportedStandaloneLanguage()
     {
-        var serializedString = JsonConvert.SerializeObject(new SetEnabledLanguagesParams(null));
+        var serializedString = JsonConvert.SerializeObject(new SetStandaloneEnabledLanguagesParams(null));
 
-        serializedString.Should().Be("""{"enabledLanguages":null}""");
+        serializedString.Should().Be("""{"standaloneEnabledLanguages":null}""");
     }
 }

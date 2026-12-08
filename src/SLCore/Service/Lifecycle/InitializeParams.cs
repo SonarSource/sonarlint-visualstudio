@@ -50,7 +50,7 @@ namespace SonarLint.VisualStudio.SLCore.Service.Lifecycle
         LanguageSpecificRequirements? languageSpecificRequirements,
         bool automaticAnalysisEnabled,
         string logLevel,
-        IReadOnlyCollection<Language>? enabledLanguages = null)
+        IReadOnlyCollection<Language>? standaloneEnabledLanguages = null)
     {
         // Backends released before the rename read only these names. Newer backends accept both.
         [JsonProperty("enabledLanguagesInStandaloneMode")]

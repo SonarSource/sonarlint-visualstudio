@@ -35,5 +35,5 @@ public interface IPluginSLCoreService : ISLCoreService
     /// Replaces the languages the user wants analyzed. Languages outside the IDE catalog are ignored.
     /// Plugins are reloaded so the new selection applies without restarting the backend.
     /// </summary>
-    void SetEnabledLanguages(SetEnabledLanguagesParams parameters);
+    void SetStandaloneEnabledLanguages(SetStandaloneEnabledLanguagesParams parameters);
 }

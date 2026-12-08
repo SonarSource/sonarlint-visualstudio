@@ -104,8 +104,8 @@ public class EnabledLanguagesServiceTests
         testSubject.SetLanguageEnabled(Language.VBNET, false);
 
         settings.Received(1).EnabledLanguages = "CS,SECRETS";
-        pluginService.Received(1).SetEnabledLanguages(Arg.Is<SetEnabledLanguagesParams>(parameters =>
-            parameters.enabledLanguages.SequenceEqual(new[] { Language.CS, Language.SECRETS })));
+        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters =>
+            parameters.standaloneEnabledLanguages.SequenceEqual(new[] { Language.CS, Language.SECRETS })));
     }
 
     [TestMethod]
@@ -116,8 +116,8 @@ public class EnabledLanguagesServiceTests
         testSubject.SetLanguageEnabled(Language.JS, true);
 
         settings.Received(1).EnabledLanguages = "CS,JS,SECRETS,VBNET";
-        pluginService.Received(1).SetEnabledLanguages(Arg.Is<SetEnabledLanguagesParams>(parameters =>
-            parameters.enabledLanguages.SequenceEqual(new[] { Language.CS, Language.JS, Language.SECRETS, Language.VBNET })));
+        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters =>
+            parameters.standaloneEnabledLanguages.SequenceEqual(new[] { Language.CS, Language.JS, Language.SECRETS, Language.VBNET })));
     }
 
     [TestMethod]
@@ -128,8 +128,8 @@ public class EnabledLanguagesServiceTests
         testSubject.SetLanguageEnabled(Language.TSQL, true);
 
         settings.Received(1).EnabledLanguages = "CS";
-        pluginService.Received(1).SetEnabledLanguages(Arg.Is<SetEnabledLanguagesParams>(parameters =>
-            parameters.enabledLanguages.SequenceEqual(new[] { Language.CS })));
+        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters =>
+            parameters.standaloneEnabledLanguages.SequenceEqual(new[] { Language.CS })));
     }
 
     [TestMethod]
@@ -138,8 +138,8 @@ public class EnabledLanguagesServiceTests
         testSubject.SaveSelection(new[] { Language.CSS, Language.CS, Language.JS, Language.SECRETS, Language.VBNET, Language.TSQL });
 
         settings.Received(1).EnabledLanguages = "CS,CSS,JS,SECRETS,VBNET";
-        pluginService.Received(1).SetEnabledLanguages(Arg.Is<SetEnabledLanguagesParams>(parameters =>
-            parameters.enabledLanguages.SequenceEqual(new[] { Language.CS, Language.CSS, Language.JS, Language.SECRETS, Language.VBNET })));
+        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters =>
+            parameters.standaloneEnabledLanguages.SequenceEqual(new[] { Language.CS, Language.CSS, Language.JS, Language.SECRETS, Language.VBNET })));
     }
 
     [TestMethod]
@@ -150,7 +150,7 @@ public class EnabledLanguagesServiceTests
         testSubject.SetLanguageEnabled(Language.CS, false);
 
         settings.Received(1).EnabledLanguages = string.Empty;
-        pluginService.Received(1).SetEnabledLanguages(Arg.Is<SetEnabledLanguagesParams>(parameters => parameters.enabledLanguages.Count == 0));
+        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters => parameters.standaloneEnabledLanguages.Count == 0));
     }
 
     [TestMethod]
@@ -165,7 +165,7 @@ public class EnabledLanguagesServiceTests
 
         threads.DidNotReceive().Run(Arg.Any<Func<Task<int>>>());
         threads.Received(1).RunOnBackgroundThread(Arg.Any<Func<Task<int>>>());
-        pluginService.Received(1).SetEnabledLanguages(Arg.Any<SetEnabledLanguagesParams>());
+        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Any<SetStandaloneEnabledLanguagesParams>());
     }
 
     [TestMethod]
@@ -177,14 +177,14 @@ public class EnabledLanguagesServiceTests
         testSubject.SetLanguageEnabled(Language.CS, false);
 
         logger.AssertPartialOutputStringExists(SLCoreStrings.ServiceProviderNotInitialized);
-        pluginService.DidNotReceive().SetEnabledLanguages(Arg.Any<SetEnabledLanguagesParams>());
+        pluginService.DidNotReceive().SetStandaloneEnabledLanguages(Arg.Any<SetStandaloneEnabledLanguagesParams>());
     }
 
     [TestMethod]
     public void SetLanguageEnabled_WhenTheBackendCallFails_LogsTheError()
     {
         pluginService
-            .When(service => service.SetEnabledLanguages(Arg.Any<SetEnabledLanguagesParams>()))
+            .When(service => service.SetStandaloneEnabledLanguages(Arg.Any<SetStandaloneEnabledLanguagesParams>()))
             .Do(_ => throw new InvalidOperationException("backend failed"));
         settings.EnabledLanguages.Returns("CS");
 

@@ -76,7 +76,7 @@ internal sealed class EnabledLanguagesService(
         Send(languages.OrderBy(language => language.ToString(), StringComparer.Ordinal).ToList());
     }
 
-    private void Send(IReadOnlyCollection<Language> enabledLanguages) =>
+    private void Send(IReadOnlyCollection<Language> standaloneEnabledLanguages) =>
         threadHandling.RunOnBackgroundThread(() =>
         {
             try
@@ -87,7 +87,7 @@ internal sealed class EnabledLanguagesService(
                     return;
                 }
 
-                pluginService.SetEnabledLanguages(new SetEnabledLanguagesParams(enabledLanguages));
+                pluginService.SetStandaloneEnabledLanguages(new SetStandaloneEnabledLanguagesParams(standaloneEnabledLanguages));
             }
             catch (Exception e) when (!ErrorHandler.IsCriticalException(e))
             {
