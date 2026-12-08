@@ -124,9 +124,10 @@ jobs:
         env:
           VSSDK_BUILDTOOLS_VERSION: 18.11.1098
           VSSDK_BUILDTOOLS_SHA512: E0266CF45D9C0BF8AFB86303954389CD0D858022B5861CFD447700B7D19CBCD7EBBF5F8169147021F44E9D0A0ED65927DD004852A64A13B4D8B3C76D995811EE
+          ARTIFACTORY_ACCESS_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_ACCESS_TOKEN }}
         run: |
           $package = Join-Path $env:RUNNER_TEMP "vssdk-buildtools.zip"
-          Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/microsoft.vssdk.buildtools/$env:VSSDK_BUILDTOOLS_VERSION/microsoft.vssdk.buildtools.$env:VSSDK_BUILDTOOLS_VERSION.nupkg" -OutFile $package
+          Invoke-WebRequest "https://repox.jfrog.io/artifactory/api/nuget/nuget/Download/microsoft.vssdk.buildtools/$env:VSSDK_BUILDTOOLS_VERSION" -Headers @{ Authorization = "Bearer $env:ARTIFACTORY_ACCESS_TOKEN" } -OutFile $package
           $actualHash = (Get-FileHash $package -Algorithm SHA512).Hash
           if ($actualHash -ne $env:VSSDK_BUILDTOOLS_SHA512) {
             throw "Unexpected SHA-512 for Microsoft.VSSDK.BuildTools ${env:VSSDK_BUILDTOOLS_VERSION}: $actualHash"
