@@ -261,6 +261,7 @@ jobs:
         run: |
           jf config add repox --artifactory-url ${ARTIFACTORY_URL} --access-token "${ARTIFACTORY_DEPLOY_TOKEN}"
           jf rt upload "binaries/*" sonarsource-public-qa/org/sonarsource/sonarlint/visualstudio/${REPO_NAME}/${PROJECT_VERSION}/ --flat --build-name ${REPO_NAME} --build-number ${BUILD_NUMBER} --module="org.sonarsource.sonarlint.visualstudio:${REPO_NAME}:${PROJECT_VERSION}"
+          jf rt bag ${REPO_NAME} ${BUILD_NUMBER}
           jf rt bp ${REPO_NAME} ${BUILD_NUMBER}
 
       - name: Promote Build
