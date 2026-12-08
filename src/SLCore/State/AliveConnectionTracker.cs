@@ -65,7 +65,7 @@ internal sealed class AliveConnectionTracker : IAliveConnectionTracker
     {
         threadHandling.ThrowIfOnUIThread();
 
-        if (!serviceProvider.TryGetTransientService(out IConnectionConfigurationSLCoreService connectionConfigurationService))
+        if (!serviceProvider.TryGetTransientService(out IConnectionConfigurationSLCoreService? connectionConfigurationService))
         {
             throw new InvalidOperationException(SLCoreStrings.ServiceProviderNotInitialized);
         }
@@ -84,7 +84,7 @@ internal sealed class AliveConnectionTracker : IAliveConnectionTracker
     {
         threadHandling.ThrowIfOnUIThread();
 
-        if (!serviceProvider.TryGetTransientService(out IConnectionConfigurationSLCoreService connectionConfigurationService))
+        if (!serviceProvider.TryGetTransientService(out IConnectionConfigurationSLCoreService? connectionConfigurationService))
         {
             throw new InvalidOperationException(SLCoreStrings.ServiceProviderNotInitialized);
         }
