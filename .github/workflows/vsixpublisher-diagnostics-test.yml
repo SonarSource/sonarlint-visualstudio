@@ -12,8 +12,8 @@ jobs:
         run: |
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -products * -requires Microsoft.Component.MSBuild -property installationPath -latest
           $bin = Join-Path $vs "VSSDK\VisualStudioIntegration\Tools\Bin"
-          Get-ChildItem $bin -Filter "Microsoft.Identity*.dll" | ForEach-Object {
-            "{0}  file={1}  assembly={2}" -f $_.Name, $_.VersionInfo.FileVersion, [Reflection.AssemblyName]::GetAssemblyName($_.FullName).Version
+          Get-ChildItem $bin -Recurse -Filter "Microsoft.Identity*.dll" | ForEach-Object {
+            "{0}  file={1}  assembly={2}" -f $_.FullName, $_.VersionInfo.FileVersion, [Reflection.AssemblyName]::GetAssemblyName($_.FullName).Version
           }
           Get-Content (Join-Path $bin "VsixPublisher.exe.config")
           New-Item -Path HKLM:\SOFTWARE\Microsoft\Fusion -Force | Out-Null
@@ -23,6 +23,38 @@ jobs:
           "VSSDK_BIN=$bin" >> $env:GITHUB_ENV
 
       - name: Reproduce authentication with a fake token
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          & "$env:VSSDK_BIN\VsixPublisher.exe" login -personalAccessToken fake-token -publisherName SonarSource
+          "exit code: $LASTEXITCODE"
+
+      - name: Add binding redirects for the shipped Microsoft.Identity assemblies
+        shell: pwsh
+        run: |
+          $configPath = Join-Path $env:VSSDK_BIN "VsixPublisher.exe.config"
+          $ns = "urn:schemas-microsoft-com:asm.v1"
+          [xml]$config = Get-Content $configPath
+          $assemblyBinding = $config.configuration.runtime.ChildNodes | Where-Object LocalName -eq "assemblyBinding" | Select-Object -First 1
+          Get-ChildItem (Join-Path $env:VSSDK_BIN "lib") -Filter "Microsoft.Identity*.dll" | ForEach-Object {
+            $name = [Reflection.AssemblyName]::GetAssemblyName($_.FullName)
+            $token = -join ($name.GetPublicKeyToken() | ForEach-Object { $_.ToString("x2") })
+            $dependentAssembly = $config.CreateElement("dependentAssembly", $ns)
+            $identity = $config.CreateElement("assemblyIdentity", $ns)
+            $identity.SetAttribute("name", $name.Name)
+            $identity.SetAttribute("publicKeyToken", $token)
+            $identity.SetAttribute("culture", "neutral")
+            $redirect = $config.CreateElement("bindingRedirect", $ns)
+            $redirect.SetAttribute("oldVersion", "0.0.0.0-$($name.Version)")
+            $redirect.SetAttribute("newVersion", "$($name.Version)")
+            [void]$dependentAssembly.AppendChild($identity)
+            [void]$dependentAssembly.AppendChild($redirect)
+            [void]$assemblyBinding.AppendChild($dependentAssembly)
+          }
+          $config.Save($configPath)
+          Get-Content $configPath
+
+      - name: Authenticate with a fake token after the redirects
         shell: pwsh
         run: |
           & "$env:VSSDK_BIN\VsixPublisher.exe" login -personalAccessToken fake-token -publisherName SonarSource
