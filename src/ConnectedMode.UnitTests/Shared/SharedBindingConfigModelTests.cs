@@ -77,7 +77,7 @@ namespace SonarLint.VisualStudio.ConnectedMode.UnitTests.Shared
         }
 
         [TestMethod]
-        [DynamicData(nameof(GetCloudServerRegions), DynamicDataSourceType.Method)]
+        [DynamicData(nameof(GetCloudServerRegions))]
         public void CreateConnectionInfo_HasOrganizationAndRegion_ReturnsCloud(CloudServerRegion region)
         {
             sonarCloudModel.Region = region.Name;

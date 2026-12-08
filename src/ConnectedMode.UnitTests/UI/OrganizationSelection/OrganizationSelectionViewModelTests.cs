@@ -245,7 +245,7 @@ public class OrganizationSelectionViewModelTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetCloudServerRegions), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetCloudServerRegions))]
     public async Task ValidateConnectionForOrganizationAsync_CallsExecuteTaskWithProgressAsync(CloudServerRegion region)
     {
         var organizationKey = "key";
@@ -261,7 +261,7 @@ public class OrganizationSelectionViewModelTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetCloudServerRegions), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetCloudServerRegions))]
     public void UpdateFinalConnectionInfo_ValueChanges_UpdatesConnectionInfo(CloudServerRegion serverConnection)
     {
         testSubject.UpdateFinalConnectionInfo("newKey", serverConnection);
