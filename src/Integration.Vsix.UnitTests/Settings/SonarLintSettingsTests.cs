@@ -485,6 +485,41 @@ public class SonarLintSettingsTests
         value.Should().BeFalse();
     }
 
+    [TestMethod]
+    public void EnabledLanguages_WhenUnset_ReturnsNull()
+    {
+        store.PropertyExists(SonarLintSettings.SettingsRoot, nameof(testSubject.EnabledLanguages)).Returns(false);
+
+        testSubject.EnabledLanguages.Should().BeNull();
+    }
+
+    [TestMethod]
+    public void EnabledLanguages_WhenEmpty_ReturnsEmptyString()
+    {
+        store.PropertyExists(SonarLintSettings.SettingsRoot, nameof(testSubject.EnabledLanguages)).Returns(true);
+        store.GetString(SonarLintSettings.SettingsRoot, nameof(testSubject.EnabledLanguages)).Returns(string.Empty);
+
+        testSubject.EnabledLanguages.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public void EnabledLanguages_Set_PersistsLanguageNames()
+    {
+        testSubject.EnabledLanguages = "JAVA,JS";
+
+        store.Received(1).SetString(SonarLintSettings.SettingsRoot, nameof(testSubject.EnabledLanguages), "JAVA,JS");
+    }
+
+    [TestMethod]
+    public void EnabledLanguages_SetNull_DeletesStoredProperty()
+    {
+        store.PropertyExists(SonarLintSettings.SettingsRoot, nameof(testSubject.EnabledLanguages)).Returns(true);
+
+        testSubject.EnabledLanguages = null;
+
+        store.Received(1).DeleteProperty(SonarLintSettings.SettingsRoot, nameof(testSubject.EnabledLanguages));
+    }
+
     private void MockComDetachedTestSubject()
     {
         var comException = new InvalidComObjectException("COM object that has been separated from its underlying RCW cannot be used.");

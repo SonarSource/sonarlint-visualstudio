@@ -89,6 +89,12 @@ internal sealed class SonarLintSettings : ISonarLintSettings, IDisposable
         set => SetValue(nameof(UseAbsoluteFilePaths), value);
     }
 
+    public string EnabledLanguages
+    {
+        get => GetOptionalString(nameof(EnabledLanguages));
+        set => SetOptionalString(nameof(EnabledLanguages), value);
+    }
+
     public void Dispose() => disposed = true;
 
     internal bool GetValueOrDefault(string key, bool defaultValue)
@@ -135,6 +141,45 @@ internal sealed class SonarLintSettings : ISonarLintSettings, IDisposable
     internal void SetValue(string key, string value) => GetWritableSettingsStore()?.SetString(SettingsRoot, key, value ?? string.Empty);
 
     internal void SetValue(string key, int value) => GetWritableSettingsStore()?.SetInt32(SettingsRoot, key, value);
+
+    private string GetOptionalString(string key)
+    {
+        try
+        {
+            var store = GetWritableSettingsStore();
+            if (store == null || !store.PropertyExists(SettingsRoot, key))
+            {
+                return null;
+            }
+
+            return store.GetString(SettingsRoot, key);
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    private void SetOptionalString(string key, string value)
+    {
+        var store = GetWritableSettingsStore();
+        if (store == null)
+        {
+            return;
+        }
+
+        if (value == null)
+        {
+            if (store.PropertyExists(SettingsRoot, key))
+            {
+                store.DeleteProperty(SettingsRoot, key);
+            }
+
+            return;
+        }
+
+        store.SetString(SettingsRoot, key, value);
+    }
 
     private WritableSettingsStore GetWritableSettingsStore() => disposed ? null : writableSettingsStore.Value;
 }

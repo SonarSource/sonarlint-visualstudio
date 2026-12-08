@@ -148,7 +148,7 @@ public sealed class SLCoreTestRunner : IDisposable
                 slCoreRulesSettingsProvider,
                 Substitute.For<ISlCoreTelemetryMigrationProvider>(),
                 focusOnNewCodeService,
-                Substitute.For<ISonarLintSettings>(),
+                CreateSettingsWithAllLanguagesEnabled(),
                 new NoOpThreadHandler());
 
             await InitializeAndWaitForSloopLog(testLogger);
@@ -175,6 +175,14 @@ public sealed class SLCoreTestRunner : IDisposable
         {
             slCoreLogger.LogMessageAdded -= eventHandler;
         }
+    }
+
+    private static ISonarLintSettings CreateSettingsWithAllLanguagesEnabled()
+    {
+        var settings = Substitute.For<ISonarLintSettings>();
+        // A null choice means the user never picked languages, so SLCore enables every supported standalone language.
+        settings.EnabledLanguages.Returns((string)null);
+        return settings;
     }
 
     private static void SetLanguagesConfigurationToDefaults(ISLCoreLanguageProvider languageProvider)

@@ -18,6 +18,7 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+using Newtonsoft.Json;
 using SonarLint.VisualStudio.SLCore.Common.Models;
 using SonarLint.VisualStudio.SLCore.Service.Connection.Models;
 using SonarLint.VisualStudio.SLCore.Service.Lifecycle.Models;
@@ -36,8 +37,8 @@ namespace SonarLint.VisualStudio.SLCore.Service.Lifecycle
         string? workDir,
         List<string>? embeddedPluginPaths,
         Dictionary<string, string>? connectedModeEmbeddedPluginPathsByKey,
-        IReadOnlyCollection<Language>? enabledLanguagesInStandaloneMode,
-        IReadOnlyCollection<Language>? extraEnabledLanguagesInConnectedMode,
+        IReadOnlyCollection<Language>? supportedLanguagesInStandaloneMode,
+        IReadOnlyCollection<Language>? extraSupportedLanguagesInConnectedMode,
         IReadOnlyCollection<string>? disabledPluginKeysForAnalysis,
         List<SonarQubeConnectionConfigurationDto>? sonarQubeConnections,
         List<SonarCloudConnectionConfigurationDto>? sonarCloudConnections,
@@ -48,7 +49,14 @@ namespace SonarLint.VisualStudio.SLCore.Service.Lifecycle
         TelemetryMigrationDto? telemetryMigration,
         LanguageSpecificRequirements? languageSpecificRequirements,
         bool automaticAnalysisEnabled,
-        string logLevel)
+        string logLevel,
+        IReadOnlyCollection<Language>? enabledLanguages = null)
     {
+        // Backends released before the rename read only these names. Newer backends accept both.
+        [JsonProperty("enabledLanguagesInStandaloneMode")]
+        public IReadOnlyCollection<Language>? LegacyEnabledLanguagesInStandaloneMode => supportedLanguagesInStandaloneMode;
+
+        [JsonProperty("extraEnabledLanguagesInConnectedMode")]
+        public IReadOnlyCollection<Language>? LegacyExtraEnabledLanguagesInConnectedMode => extraSupportedLanguagesInConnectedMode;
     }
 }
