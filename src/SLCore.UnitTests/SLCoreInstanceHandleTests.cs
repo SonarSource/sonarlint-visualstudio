@@ -169,7 +169,7 @@ public class SLCoreInstanceHandleTests
                 && parameters.telemetryMigration == telemetryMigrationDto
                 && parameters.automaticAnalysisEnabled
                 && parameters.logLevel == SlCoreBackendLogLevel.Info
-                && parameters.enabledLanguages == null));
+                && parameters.enabledLanguages.Count == 0));
             activeSolutionBoundTracker.InitializationProcessor.InitializeAsync();
             configScopeUpdater.UpdateConfigScopeForCurrentSolution(Binding);
         });
@@ -188,7 +188,30 @@ public class SLCoreInstanceHandleTests
         var initializeParams = (InitializeParams)rpcManager.ReceivedCalls().Single().GetArguments().Single()!;
         initializeParams.supportedLanguagesInStandaloneMode.Should().BeSameAs(standalone);
         initializeParams.extraSupportedLanguagesInConnectedMode.Should().BeSameAs(connected);
-        initializeParams.enabledLanguages.Should().BeNull();
+    }
+
+    [TestMethod]
+    public void Initialize_NothingPersisted_EnablesOnlyTheDefaultLanguages()
+    {
+        SetUpLanguages([Language.JS, Language.SECRETS, Language.CS, Language.VBNET, Language.CSS], [Language.TSQL]);
+        SetUpFullConfiguration(out _);
+
+        testSubject.InitializeAsync();
+
+        var initializeParams = (InitializeParams)rpcManager.ReceivedCalls().Single().GetArguments().Single()!;
+        initializeParams.enabledLanguages.Should().BeEquivalentTo([Language.CS, Language.VBNET, Language.SECRETS]);
+    }
+
+    [TestMethod]
+    public void Initialize_NothingPersisted_EnablesOnlyDefaultLanguagesOfTheStandaloneCatalog()
+    {
+        SetUpLanguages([Language.JS, Language.CS], []);
+        SetUpFullConfiguration(out _);
+
+        testSubject.InitializeAsync();
+
+        var initializeParams = (InitializeParams)rpcManager.ReceivedCalls().Single().GetArguments().Single()!;
+        initializeParams.enabledLanguages.Should().BeEquivalentTo([Language.CS]);
     }
 
     [TestMethod]

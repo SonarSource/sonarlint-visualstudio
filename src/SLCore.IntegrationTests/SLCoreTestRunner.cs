@@ -148,7 +148,7 @@ public sealed class SLCoreTestRunner : IDisposable
                 slCoreRulesSettingsProvider,
                 Substitute.For<ISlCoreTelemetryMigrationProvider>(),
                 focusOnNewCodeService,
-                CreateSettingsWithAllLanguagesEnabled(),
+                CreateSettingsWithAllLanguagesEnabled(sLCoreLanguageProvider),
                 new NoOpThreadHandler());
 
             await InitializeAndWaitForSloopLog(testLogger);
@@ -177,11 +177,13 @@ public sealed class SLCoreTestRunner : IDisposable
         }
     }
 
-    private static ISonarLintSettings CreateSettingsWithAllLanguagesEnabled()
+    private static ISonarLintSettings CreateSettingsWithAllLanguagesEnabled(ISLCoreLanguageProvider languageProvider)
     {
+        // Without a saved choice only the default languages are enabled, so the tests store every standalone language.
+        // The value is computed before configuring the substitute: reading another substitute inside Returns breaks NSubstitute.
+        var allStandaloneLanguages = EnabledLanguagesSerializer.Serialize(languageProvider.LanguagesInStandaloneMode);
         var settings = Substitute.For<ISonarLintSettings>();
-        // A null choice means the user never picked languages, so SLCore enables every supported standalone language.
-        settings.EnabledLanguages.Returns((string)null);
+        settings.EnabledLanguages.Returns(allStandaloneLanguages);
         return settings;
     }
 

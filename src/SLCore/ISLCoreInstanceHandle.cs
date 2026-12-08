@@ -93,7 +93,7 @@ internal sealed class SLCoreInstanceHandle(
             new LanguageSpecificRequirements(new JsTsRequirementsDto(nodeLocator.Get(), esLintBridgeLocator.Get())),
             automaticAnalysisEnabled: true,
             SlCoreBackendLogLevel.FromDaemonLogLevel(sonarLintSettings.DaemonLogLevel),
-            enabledLanguages: EnabledLanguagesSerializer.Deserialize(sonarLintSettings.EnabledLanguages));
+            enabledLanguages: EnabledLanguagesDefaults.StoredOrDefault(sonarLintSettings.EnabledLanguages, slCoreLanguageProvider.LanguagesInStandaloneMode));
 
         slCoreRpcManager.Initialize(initializationParams);
 

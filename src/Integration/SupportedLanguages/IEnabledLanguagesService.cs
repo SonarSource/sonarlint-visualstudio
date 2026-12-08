@@ -25,7 +25,7 @@ namespace SonarLint.VisualStudio.Integration.SupportedLanguages;
 public interface IEnabledLanguagesService
 {
     /// <summary>
-    /// Languages checked when the user has not changed the page. A missing preference is every standalone language.
+    /// Languages checked when the user has not changed the page. A missing preference is the default languages (C#, VB.NET and Secrets) found in the standalone catalog.
     /// Connected-only languages are never included.
     /// </summary>
     IReadOnlyCollection<Language> EffectiveEnabledLanguages();
@@ -34,7 +34,7 @@ public interface IEnabledLanguagesService
 
     /// <summary>
     /// Stores the standalone languages in <paramref name="selected"/>. Connected-only languages are dropped.
-    /// When the selection covers every standalone language the preference is removed.
+    /// The selection is stored even when it covers every standalone language.
     /// </summary>
     void SaveSelection(IReadOnlyCollection<Language> selected);
 }

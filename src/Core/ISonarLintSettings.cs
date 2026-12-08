@@ -42,7 +42,7 @@ namespace SonarLint.VisualStudio.Integration
 
         /// <summary>
         /// Comma-separated SLCore language enum names the user enabled.
-        /// Null when nothing is saved, which leaves every supported language enabled.
+        /// Null when nothing is saved, which enables only C#, VB.NET and Secrets.
         /// Empty when the user disabled every language.
         /// </summary>
         string EnabledLanguages { get; set; }

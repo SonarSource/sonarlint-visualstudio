@@ -48,7 +48,7 @@ public class EnabledLanguagesServiceTests
         serviceProvider = Substitute.For<ISLCoreServiceProvider>();
         pluginService = Substitute.For<IPluginSLCoreService>();
         logger = new TestLogger();
-        languageProvider.LanguagesInStandaloneMode.Returns(new[] { Language.CS, Language.JS, Language.CSS });
+        languageProvider.LanguagesInStandaloneMode.Returns(new[] { Language.CS, Language.VBNET, Language.SECRETS, Language.JS, Language.CSS });
         languageProvider.ExtraLanguagesInConnectedMode.Returns(new[] { Language.TSQL });
         serviceProvider.TryGetTransientService(out Arg.Any<IPluginSLCoreService>()).Returns(info =>
         {
@@ -72,23 +72,52 @@ public class EnabledLanguagesServiceTests
     public void MefCtor_CheckIsSingleton() => MefTestHelpers.CheckIsSingletonMefComponent<EnabledLanguagesService>();
 
     [TestMethod]
-    public void EffectiveEnabledLanguages_WhenNothingIsSaved_ReturnsTheStandaloneCatalog()
+    public void EffectiveEnabledLanguages_WhenNothingIsSaved_ReturnsTheDefaultLanguages()
     {
         settings.EnabledLanguages.Returns((string)null);
 
-        testSubject.EffectiveEnabledLanguages().Should().BeEquivalentTo(new[] { Language.CS, Language.JS, Language.CSS });
+        testSubject.EffectiveEnabledLanguages().Should().BeEquivalentTo(new[] { Language.CS, Language.VBNET, Language.SECRETS });
     }
 
     [TestMethod]
-    public void SetLanguageEnabled_WhenNothingIsSaved_StoresTheStandaloneCatalogWithoutTheDisabledLanguage()
+    public void EffectiveEnabledLanguages_WhenNothingIsSaved_ReturnsOnlyDefaultsOfTheStandaloneCatalog()
+    {
+        languageProvider.LanguagesInStandaloneMode.Returns(new[] { Language.CS, Language.JS });
+        settings.EnabledLanguages.Returns((string)null);
+
+        testSubject.EffectiveEnabledLanguages().Should().BeEquivalentTo(new[] { Language.CS });
+    }
+
+    [TestMethod]
+    public void EffectiveEnabledLanguages_ReturnsTheSavedStandaloneLanguages()
+    {
+        settings.EnabledLanguages.Returns("CSS,JS,TSQL");
+
+        testSubject.EffectiveEnabledLanguages().Should().BeEquivalentTo(new[] { Language.CSS, Language.JS });
+    }
+
+    [TestMethod]
+    public void SetLanguageEnabled_WhenNothingIsSaved_StoresTheDefaultLanguagesWithoutTheDisabledLanguage()
     {
         settings.EnabledLanguages.Returns((string)null);
 
-        testSubject.SetLanguageEnabled(Language.JS, false);
+        testSubject.SetLanguageEnabled(Language.VBNET, false);
 
-        settings.Received(1).EnabledLanguages = "CS,CSS";
+        settings.Received(1).EnabledLanguages = "CS,SECRETS";
         pluginService.Received(1).SetEnabledLanguages(Arg.Is<SetEnabledLanguagesParams>(parameters =>
-            parameters.enabledLanguages.SequenceEqual(new[] { Language.CS, Language.CSS })));
+            parameters.enabledLanguages.SequenceEqual(new[] { Language.CS, Language.SECRETS })));
+    }
+
+    [TestMethod]
+    public void SetLanguageEnabled_WhenNothingIsSaved_StoresTheDefaultLanguagesWithTheEnabledLanguage()
+    {
+        settings.EnabledLanguages.Returns((string)null);
+
+        testSubject.SetLanguageEnabled(Language.JS, true);
+
+        settings.Received(1).EnabledLanguages = "CS,JS,SECRETS,VBNET";
+        pluginService.Received(1).SetEnabledLanguages(Arg.Is<SetEnabledLanguagesParams>(parameters =>
+            parameters.enabledLanguages.SequenceEqual(new[] { Language.CS, Language.JS, Language.SECRETS, Language.VBNET })));
     }
 
     [TestMethod]
@@ -104,12 +133,13 @@ public class EnabledLanguagesServiceTests
     }
 
     [TestMethod]
-    public void SaveSelection_WhenEveryStandaloneLanguageIsChecked_ClearsThePreference()
+    public void SaveSelection_WhenEveryStandaloneLanguageIsChecked_StoresEveryStandaloneLanguage()
     {
-        testSubject.SaveSelection(new[] { Language.CSS, Language.CS, Language.JS, Language.TSQL });
+        testSubject.SaveSelection(new[] { Language.CSS, Language.CS, Language.JS, Language.SECRETS, Language.VBNET, Language.TSQL });
 
-        settings.Received(1).EnabledLanguages = null;
-        pluginService.Received(1).SetEnabledLanguages(Arg.Is<SetEnabledLanguagesParams>(parameters => parameters.enabledLanguages == null));
+        settings.Received(1).EnabledLanguages = "CS,CSS,JS,SECRETS,VBNET";
+        pluginService.Received(1).SetEnabledLanguages(Arg.Is<SetEnabledLanguagesParams>(parameters =>
+            parameters.enabledLanguages.SequenceEqual(new[] { Language.CS, Language.CSS, Language.JS, Language.SECRETS, Language.VBNET })));
     }
 
     [TestMethod]

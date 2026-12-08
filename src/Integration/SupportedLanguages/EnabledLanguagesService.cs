@@ -40,11 +40,11 @@ internal sealed class EnabledLanguagesService(
     IThreadHandling threadHandling,
     ILogger logger) : IEnabledLanguagesService
 {
-    public IReadOnlyCollection<Language> EffectiveEnabledLanguages() => CurrentOrCatalog();
+    public IReadOnlyCollection<Language> EffectiveEnabledLanguages() => CurrentOrDefault();
 
     public void SetLanguageEnabled(Language language, bool enabled)
     {
-        var next = CurrentOrCatalog();
+        var next = CurrentOrDefault();
         if (enabled)
         {
             next.Add(language);
@@ -59,16 +59,10 @@ internal sealed class EnabledLanguagesService(
 
     public void SaveSelection(IReadOnlyCollection<Language> selected) => PersistAndSend(new HashSet<Language>(selected));
 
-    private HashSet<Language> CurrentOrCatalog()
+    private HashSet<Language> CurrentOrDefault()
     {
         var standalone = Standalone();
-        var stored = EnabledLanguagesSerializer.Deserialize(settings.EnabledLanguages);
-        if (stored == null)
-        {
-            return standalone;
-        }
-
-        return stored.Where(standalone.Contains).ToHashSet();
+        return EnabledLanguagesDefaults.StoredOrDefault(settings.EnabledLanguages, standalone).Where(standalone.Contains).ToHashSet();
     }
 
     private HashSet<Language> Standalone() => languageProvider.LanguagesInStandaloneMode.ToHashSet();
@@ -77,13 +71,7 @@ internal sealed class EnabledLanguagesService(
     {
         var standalone = Standalone();
         languages.RemoveWhere(language => !standalone.Contains(language));
-        if (languages.Count == standalone.Count)
-        {
-            settings.EnabledLanguages = null;
-            Send(null);
-            return;
-        }
-
+        // The selection is always stored, even when it covers every standalone language: no stored value means the default languages.
         settings.EnabledLanguages = EnabledLanguagesSerializer.Serialize(languages);
         Send(languages.OrderBy(language => language.ToString(), StringComparer.Ordinal).ToList());
     }
