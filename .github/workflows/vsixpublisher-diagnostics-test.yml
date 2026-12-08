@@ -1,0 +1,36 @@
+name: vsixpublisher-diagnostics-test
+on:
+  push:
+    branches: [test/vsixpublisher-diagnostics]
+
+jobs:
+  diagnose:
+    runs-on: github-windows-latest-s
+    steps:
+      - name: Log VsixPublisher dependencies and enable assembly binding logs
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -products * -requires Microsoft.Component.MSBuild -property installationPath -latest
+          $bin = Join-Path $vs "VSSDK\VisualStudioIntegration\Tools\Bin"
+          Get-ChildItem $bin -Filter "Microsoft.Identity*.dll" | ForEach-Object {
+            "{0}  file={1}  assembly={2}" -f $_.Name, $_.VersionInfo.FileVersion, [Reflection.AssemblyName]::GetAssemblyName($_.FullName).Version
+          }
+          Get-Content (Join-Path $bin "VsixPublisher.exe.config")
+          New-Item -Path HKLM:\SOFTWARE\Microsoft\Fusion -Force | Out-Null
+          Set-ItemProperty HKLM:\SOFTWARE\Microsoft\Fusion -Name LogFailures -Value 1 -Type DWord
+          Set-ItemProperty HKLM:\SOFTWARE\Microsoft\Fusion -Name LogPath -Value "C:\fusionlogs\" -Type String
+          New-Item -ItemType Directory -Force C:\fusionlogs | Out-Null
+          "VSSDK_BIN=$bin" >> $env:GITHUB_ENV
+
+      - name: Reproduce authentication with a fake token
+        shell: pwsh
+        run: |
+          & "$env:VSSDK_BIN\VsixPublisher.exe" login -personalAccessToken fake-token -publisherName SonarSource
+          "exit code: $LASTEXITCODE"
+
+      - name: Upload assembly binding logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fusion-logs
+          path: C:\fusionlogs
