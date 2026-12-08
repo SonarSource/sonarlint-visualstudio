@@ -62,7 +62,7 @@ internal sealed class SlCoreRuleSettings : ISLCoreRuleSettingsUpdater, ISLCoreRu
 
     public void UpdateStandaloneRulesConfiguration()
     {
-        if (!slCoreServiceProvider.TryGetTransientService(out IRulesSLCoreService rulesSlCoreService))
+        if (!slCoreServiceProvider.TryGetTransientService(out IRulesSLCoreService? rulesSlCoreService))
         {
             logger.WriteLine($"[{nameof(SlCoreRuleSettings)}] {SLCoreStrings.ServiceProviderNotInitialized}");
             return;
