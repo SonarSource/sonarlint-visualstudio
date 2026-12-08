@@ -88,6 +88,7 @@ jobs:
         uses: SonarSource/vault-action-wrapper@v3
         with:
           secrets: |
+            development/artifactory/token/{REPO_OWNER_NAME_DASH}-private-reader username | ARTIFACTORY_USER;
             development/artifactory/token/{REPO_OWNER_NAME_DASH}-private-reader access_token | ARTIFACTORY_ACCESS_TOKEN;
             development/kv/data/visualstudio VSCE_TOKEN | VCSE_TOKEN
 
@@ -118,28 +119,12 @@ jobs:
           flat-download: true
           download-checksums: false
 
-      # The VsixPublisher shipped with VSSDK 18.12 lacks the Microsoft.Identity.Client binding redirect and fails to authenticate
-      - name: Download VsixPublisher
-        shell: pwsh
-        env:
-          VSSDK_BUILDTOOLS_VERSION: 18.11.1098
-          VSSDK_BUILDTOOLS_SHA512: E0266CF45D9C0BF8AFB86303954389CD0D858022B5861CFD447700B7D19CBCD7EBBF5F8169147021F44E9D0A0ED65927DD004852A64A13B4D8B3C76D995811EE
-          ARTIFACTORY_ACCESS_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_ACCESS_TOKEN }}
-        run: |
-          $package = Join-Path $env:RUNNER_TEMP "vssdk-buildtools.zip"
-          Invoke-WebRequest "https://repox.jfrog.io/artifactory/api/nuget/nuget/Download/microsoft.vssdk.buildtools/$env:VSSDK_BUILDTOOLS_VERSION" -Headers @{ Authorization = "Bearer $env:ARTIFACTORY_ACCESS_TOKEN" } -OutFile $package
-          $actualHash = (Get-FileHash $package -Algorithm SHA512).Hash
-          if ($actualHash -ne $env:VSSDK_BUILDTOOLS_SHA512) {
-            throw "Unexpected SHA-512 for Microsoft.VSSDK.BuildTools ${env:VSSDK_BUILDTOOLS_VERSION}: $actualHash"
-          }
-          $extracted = Join-Path $env:RUNNER_TEMP "vssdk-buildtools"
-          Expand-Archive $package $extracted
-          "VSIX_PUBLISHER=$(Join-Path $extracted 'tools\vssdk\bin\VsixPublisher.exe')" >> $env:GITHUB_ENV
-
       - name: Publish extension to Marketplace
         shell: pwsh
         env:
           EXTENSION_FILE: ${{ steps.local_repo.outputs.dir }}\SonarLint.VSIX-${{ env.RELEASE_TAG }}-2022.vsix
-          PERSONAL_ACCESS_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).VCSE_TOKEN }}
+          ARTIFACTORY_USER: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_USER }}
+          ARTIFACTORY_PASSWORD: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_ACCESS_TOKEN }}
+          MARKETPLACE_PERSONAL_ACCESS_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).VCSE_TOKEN }}
         run: |
-          & $env:VSIX_PUBLISHER publish -personalAccessToken $env:PERSONAL_ACCESS_TOKEN -payload $env:EXTENSION_FILE -publishManifest MarketPlaceFiles\VS2022\manifest-2022.json
+          dotnet msbuild build/MarketplacePublish/MarketplacePublish.csproj -restore -t:PublishToMarketplace "-p:VsixPath=$(Resolve-Path $env:EXTENSION_FILE)"
