@@ -53,10 +53,10 @@
     <Reference Include="Microsoft.CSharp" />
   </ItemGroup>
 
+  <Import Condition=" $(VsTargetVersion) == '2022' " Project="..\..\build\VsSdkBuildTools.props" />
   <ItemGroup Label="VSSDK Build Tools">
-    <PackageReference Condition=" $(VsTargetVersion) == '2022' " Include="Microsoft.VSSDK.BuildTools" Version="18.12.1606" GeneratePathProperty="true">
+    <PackageReference Update="Microsoft.VSSDK.BuildTools">
       <IncludeAssets>runtime; build; native; contentfiles; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
 
