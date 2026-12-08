@@ -118,9 +118,30 @@ jobs:
           flat-download: true
           download-checksums: false
 
+      - name: Log VsixPublisher dependencies and enable assembly binding logs
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -products * -requires Microsoft.Component.MSBuild -property installationPath -latest
+          $bin = Join-Path $vs "VSSDK\VisualStudioIntegration\Tools\Bin"
+          Get-ChildItem $bin -Filter "Microsoft.Identity*.dll" | ForEach-Object {
+            "{0}  file={1}  assembly={2}" -f $_.Name, $_.VersionInfo.FileVersion, [Reflection.AssemblyName]::GetAssemblyName($_.FullName).Version
+          }
+          Get-Content (Join-Path $bin "VsixPublisher.exe.config")
+          New-Item -Path HKLM:\SOFTWARE\Microsoft\Fusion -Force | Out-Null
+          Set-ItemProperty HKLM:\SOFTWARE\Microsoft\Fusion -Name LogFailures -Value 1 -Type DWord
+          Set-ItemProperty HKLM:\SOFTWARE\Microsoft\Fusion -Name LogPath -Value "C:\fusionlogs\" -Type String
+          New-Item -ItemType Directory -Force C:\fusionlogs | Out-Null
+
       - name: Publish extension to Marketplace
         uses: cezarypiatek/VsixPublisherAction@1.1
         with:
           extension-file: ${{ steps.local_repo.outputs.dir }}\SonarLint.VSIX-${{env.RELEASE_TAG}}-2022.vsix
           publish-manifest-file: MarketPlaceFiles\VS2022\manifest-2022.json
           personal-access-code: ${{ fromJSON(steps.secrets.outputs.vault).VCSE_TOKEN }}
+
+      - name: Upload assembly binding logs
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fusion-logs
+          path: C:\fusionlogs
