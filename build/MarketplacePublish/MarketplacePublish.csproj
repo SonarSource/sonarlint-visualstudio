@@ -8,14 +8,10 @@
     <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
   </PropertyGroup>
 
-  <!-- The VsixPublisher in 18.12 has no binding redirect for the Microsoft.Identity.Client it ships, so it fails to authenticate.
-       Remove this override once a fixed version is released, to publish with the same VSSDK version that builds the VSIX. -->
-  <PropertyGroup>
-    <VsSdkBuildToolsVersion>18.11.1098</VsSdkBuildToolsVersion>
-  </PropertyGroup>
-
+  <!-- The VsixPublisher in 18.12.1606 has no binding redirect for the Microsoft.Identity.Client it ships, so it fails to authenticate.
+       Remove the Version once a fixed version is released, to publish with the same VSSDK version that builds the VSIX. -->
   <ItemGroup>
-    <PackageReference Update="Microsoft.VSSDK.BuildTools" ExcludeAssets="all" />
+    <PackageReference Update="Microsoft.VSSDK.BuildTools" Version="18.11.1098" ExcludeAssets="all" />
   </ItemGroup>
 
   <Target Name="PublishToMarketplace">

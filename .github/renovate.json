@@ -61,6 +61,16 @@
         "MSTest"
       ],
       "allowedVersions": "<4.5"
+    },
+    {
+      "description": "The VsixPublisher in Microsoft.VSSDK.BuildTools 18.12.1606 fails to authenticate (no Microsoft.Identity.Client binding redirect): publish with 18.11.1098 until a fixed version ships",
+      "matchFileNames": [
+        "build/MarketplacePublish/MarketplacePublish.csproj"
+      ],
+      "matchPackageNames": [
+        "Microsoft.VSSDK.BuildTools"
+      ],
+      "allowedVersions": "!/^18\\.12\\.1606$/"
     }
   ]
 }
