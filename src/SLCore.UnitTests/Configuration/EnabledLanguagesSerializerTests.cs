@@ -39,6 +39,10 @@ public class EnabledLanguagesSerializerTests
         EnabledLanguagesSerializer.Deserialize("JAVA, NOT_A_LANGUAGE, JS").Should().BeEquivalentTo([Language.JAVA, Language.JS]);
 
     [TestMethod]
+    public void Deserialize_IgnoresNumericValues() =>
+        EnabledLanguagesSerializer.Deserialize("JAVA,0,42,+1,-1").Should().BeEquivalentTo([Language.JAVA]);
+
+    [TestMethod]
     public void Serialize_OrdersLanguageNames() =>
         EnabledLanguagesSerializer.Serialize([Language.JS, Language.JAVA, Language.JS]).Should().Be("JAVA,JS");
 }

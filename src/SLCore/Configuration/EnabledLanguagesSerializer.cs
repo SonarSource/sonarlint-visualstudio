@@ -52,9 +52,10 @@ public static class EnabledLanguagesSerializer
                 continue;
             }
 
-            if (Enum.TryParse(trimmed, out Language language))
+            // Only exact enum names are accepted: Enum.TryParse alone would also turn numeric strings into undefined values.
+            if (Enum.IsDefined(typeof(Language), trimmed))
             {
-                languages.Add(language);
+                languages.Add((Language)Enum.Parse(typeof(Language), trimmed));
             }
         }
 
