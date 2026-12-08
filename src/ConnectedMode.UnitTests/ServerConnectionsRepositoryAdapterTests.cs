@@ -91,7 +91,7 @@ public class ServerConnectionsRepositoryAdapterTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetBoolWithCloudServerRegion), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetBoolWithCloudServerRegion))]
     public void TryGetAllConnections_HasOneSonarCloudConnection_ReturnsOneMappedConnection(bool isSmartNotificationsEnabled, CloudServerRegion cloudServerRegion)
     {
         var sonarCloud = CreateSonarCloudServerConnection(isSmartNotificationsEnabled, cloudServerRegion);
@@ -116,7 +116,7 @@ public class ServerConnectionsRepositoryAdapterTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetBoolWithCloudServerRegion), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetBoolWithCloudServerRegion))]
     public void TryGetAllConnections_ReturnsStatusFromSlCore(bool expectedStatus, CloudServerRegion cloudServerRegion)
     {
         var sonarCloud = CreateSonarCloudServerConnection(region: cloudServerRegion);
@@ -139,7 +139,7 @@ public class ServerConnectionsRepositoryAdapterTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetBoolWithCloudServerRegion), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetBoolWithCloudServerRegion))]
     public void TryGetAllConnectionsInfo_HasOneSonarCloudConnection_ReturnsOneMappedConnection(bool isSmartNotificationsEnabled, CloudServerRegion cloudServerRegion)
     {
         var sonarCloud = CreateSonarCloudServerConnection(isSmartNotificationsEnabled, cloudServerRegion);
@@ -188,7 +188,7 @@ public class ServerConnectionsRepositoryAdapterTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetBoolWithCloudServerRegion), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetBoolWithCloudServerRegion))]
     public void TryAddConnection_AddsSonarCloudConnection_CallsSlCoreWithMappedConnection(bool enableSmartNotifications, CloudServerRegion cloudServerRegion)
     {
         var sonarCloud = CreateSonarCloudConnection(enableSmartNotifications, cloudServerRegion);
@@ -343,7 +343,7 @@ public class ServerConnectionsRepositoryAdapterTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetBoolWithCloudServerRegion), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetBoolWithCloudServerRegion))]
     public void AddConnectionWithInvalidToken_SonarCloud_AddsConnectionIdToRepository(bool enableSmartNotifications, CloudServerRegion region)
     {
         var sonarCloud = CreateSonarCloudServerConnection(enableSmartNotifications, region);
@@ -364,7 +364,7 @@ public class ServerConnectionsRepositoryAdapterTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetBoolWithCloudServerRegion), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetBoolWithCloudServerRegion))]
     public void HasInvalidToken_SonarCloud_ReturnsResultFromRepository(bool expectedResult, CloudServerRegion region)
     {
         var sonarCloud = CreateSonarCloudServerConnection(region: region);
