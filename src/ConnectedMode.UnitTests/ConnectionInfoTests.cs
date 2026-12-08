@@ -34,7 +34,7 @@ public class ConnectionInfoTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetCloudServerRegions), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetCloudServerRegions))]
     public void Ctor_SonarCloudWithRegion_SetsRegion(CloudServerRegion region)
     {
         var connectionInfo = new ConnectionInfo("myOrg", ConnectionServerType.SonarCloud, region);
@@ -43,7 +43,7 @@ public class ConnectionInfoTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetCloudServerRegions), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetCloudServerRegions))]
     public void Ctor_SonarQubeWithRegion_IgnoresRegion(CloudServerRegion region)
     {
         var connectionInfo = new ConnectionInfo("myOrg", ConnectionServerType.SonarQube, region);
@@ -124,7 +124,7 @@ public class ConnectionInfoTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetCloudServerRegions), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetCloudServerRegions))]
     public void ToServerConnection_SonarCloud_MapsRegionCorrectly(CloudServerRegion region)
     {
         var connectionInfo = new ConnectionInfo("myOrg", ConnectionServerType.SonarCloud, region);
@@ -166,7 +166,7 @@ public class ConnectionInfoTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetCloudServerRegions), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetCloudServerRegions))]
     public void ToConnection_SonarCloud_MapsRegionCorrectly(CloudServerRegion region)
     {
         var serverConnection = new ServerConnection.SonarCloud("myOrg", region: region);
@@ -188,7 +188,7 @@ public class ConnectionInfoTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetCloudServerRegions), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetCloudServerRegions))]
     public void GetServerIdFromConnectionInfo_SonarCloud_ReturnsAsExpected(CloudServerRegion region)
     {
         var connectionInfo = new ConnectionInfo("myOrg", ConnectionServerType.SonarCloud, region);
@@ -209,7 +209,7 @@ public class ConnectionInfoTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetCloudServerRegions), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetCloudServerRegions))]
     public void GetServerServerConnectionFromConnectionInfo_SonarCloud_ReturnsAsExpected(CloudServerRegion region)
     {
         var connectionInfo = new ConnectionInfo("myOrg", ConnectionServerType.SonarCloud, region);
@@ -220,7 +220,7 @@ public class ConnectionInfoTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetCloudServerRegions), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetCloudServerRegions))]
     public void IsSameAs_SonarCloud_SameOrganizationSameRegion_ReturnsTrue(CloudServerRegion region)
     {
         var connectionInfo = new ConnectionInfo("myOrg", ConnectionServerType.SonarCloud, region);
@@ -230,7 +230,7 @@ public class ConnectionInfoTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetCloudServerRegions), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetCloudServerRegions))]
     public void IsSameAs_SonarCloud_SameOrganizationDifferentRegion_ReturnsFalse(CloudServerRegion region)
     {
         var connectionInfo = new ConnectionInfo("myOrg", ConnectionServerType.SonarCloud, region);
@@ -241,7 +241,7 @@ public class ConnectionInfoTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetCloudServerRegions), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetCloudServerRegions))]
     public void IsSameAs_SonarCloud_DifferentOrganizationSameRegion_ReturnsFalse(CloudServerRegion region)
     {
         var connectionInfo = new ConnectionInfo("myOrg", ConnectionServerType.SonarCloud, region);
@@ -264,7 +264,7 @@ public class ConnectionInfoTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(GetDifferentServersWithSameId), DynamicDataSourceType.Method)]
+    [DynamicData(nameof(GetDifferentServersWithSameId))]
     public void IsSameAs_DifferentServers_ReturnsFalse(ServerConnection serverConnection, ConnectionInfo connectionInfo) => connectionInfo.IsSameAs(serverConnection).Should().BeFalse();
 
     public static IEnumerable<object[]> GetCloudServerRegions() => [[CloudServerRegion.Eu], [CloudServerRegion.Us],];
