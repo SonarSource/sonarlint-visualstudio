@@ -1,0 +1,12 @@
+<Project>
+
+  <!-- Shared by Integration.Vsix, which builds the VSIX, and MarketplacePublish, which publishes it. -->
+  <PropertyGroup>
+    <VsSdkBuildToolsVersion>18.12.1606</VsSdkBuildToolsVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VSSDK.BuildTools" Version="$(VsSdkBuildToolsVersion)" GeneratePathProperty="true" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

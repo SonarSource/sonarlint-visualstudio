@@ -88,6 +88,7 @@ jobs:
         uses: SonarSource/vault-action-wrapper@v3
         with:
           secrets: |
+            development/artifactory/token/{REPO_OWNER_NAME_DASH}-private-reader username | ARTIFACTORY_USER;
             development/artifactory/token/{REPO_OWNER_NAME_DASH}-private-reader access_token | ARTIFACTORY_ACCESS_TOKEN;
             development/kv/data/visualstudio VSCE_TOKEN | VCSE_TOKEN
 
@@ -119,8 +120,11 @@ jobs:
           download-checksums: false
 
       - name: Publish extension to Marketplace
-        uses: cezarypiatek/VsixPublisherAction@1.1
-        with:
-          extension-file: ${{ steps.local_repo.outputs.dir }}\SonarLint.VSIX-${{env.RELEASE_TAG}}-2022.vsix
-          publish-manifest-file: MarketPlaceFiles\VS2022\manifest-2022.json
-          personal-access-code: ${{ fromJSON(steps.secrets.outputs.vault).VCSE_TOKEN }}
+        shell: pwsh
+        env:
+          EXTENSION_FILE: ${{ steps.local_repo.outputs.dir }}\SonarLint.VSIX-${{ env.RELEASE_TAG }}-2022.vsix
+          ARTIFACTORY_USER: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_USER }}
+          ARTIFACTORY_PASSWORD: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_ACCESS_TOKEN }}
+          MARKETPLACE_PERSONAL_ACCESS_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).VCSE_TOKEN }}
+        run: |
+          dotnet msbuild build/MarketplacePublish/MarketplacePublish.csproj -restore -t:PublishToMarketplace "-p:VsixPath=$(Resolve-Path $env:EXTENSION_FILE)"

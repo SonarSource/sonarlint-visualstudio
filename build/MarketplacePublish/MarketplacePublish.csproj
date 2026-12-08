@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\VsSdkBuildTools.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <!-- The VsixPublisher in 18.12 has no binding redirect for the Microsoft.Identity.Client it ships, so it fails to authenticate.
+       Remove this override once a fixed version is released, to publish with the same VSSDK version that builds the VSIX. -->
+  <PropertyGroup>
+    <VsSdkBuildToolsVersion>18.11.1098</VsSdkBuildToolsVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Update="Microsoft.VSSDK.BuildTools" ExcludeAssets="all" />
+  </ItemGroup>
+
+  <Target Name="PublishToMarketplace">
+    <Error Condition=" '$(VsixPath)' == '' " Text="VsixPath is required" />
+    <Error Condition=" '$(MARKETPLACE_PERSONAL_ACCESS_TOKEN)' == '' " Text="The MARKETPLACE_PERSONAL_ACCESS_TOKEN environment variable is required" />
+    <Exec EchoOff="true" Command="&quot;$(PkgMicrosoft_VSSDK_BuildTools)\tools\vssdk\bin\VsixPublisher.exe&quot; publish -personalAccessToken &quot;$(MARKETPLACE_PERSONAL_ACCESS_TOKEN)&quot; -payload &quot;$(VsixPath)&quot; -publishManifest &quot;$(MSBuildThisFileDirectory)..\..\MarketPlaceFiles\VS2022\manifest-2022.json&quot;" />
+  </Target>
+
+</Project>
