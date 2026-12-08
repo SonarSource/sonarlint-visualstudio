@@ -24,12 +24,12 @@ namespace SonarLint.VisualStudio.SLCore.Common.Helpers;
 
 internal class MillisecondUnixTimestampDateTimeOffsetConverter : JsonConverter
 {
-    public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+    public override void WriteJson(JsonWriter writer, object? value, JsonSerializer serializer)
     {
         throw new NotSupportedException();
     }
 
-    public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+    public override object? ReadJson(JsonReader reader, Type objectType, object? existingValue, JsonSerializer serializer)
     {
         return reader.Value is long timestamp
             ? DateTimeOffset.FromUnixTimeMilliseconds(timestamp)
