@@ -47,7 +47,7 @@ public class SuggestEnablingLanguagesNotificationTests
         supportedLanguagesWindowService = Substitute.For<ISupportedLanguagesWindowService>();
         languageProvider.LanguagesInStandaloneMode.Returns(new[] { Language.JS, Language.CSS, Language.CS });
         enabledLanguagesService.EffectiveEnabledLanguages().Returns(Array.Empty<Language>());
-        testSubject = new SuggestEnablingLanguagesNotification(notificationService, enabledLanguagesService, languageProvider, supportedLanguagesWindowService);
+        testSubject = new SuggestEnablingLanguagesNotification(notificationService, enabledLanguagesService, languageProvider, new Lazy<ISupportedLanguagesWindowService>(() => supportedLanguagesWindowService));
     }
 
     [TestMethod]

@@ -41,7 +41,8 @@ internal sealed class SuggestEnablingLanguagesNotification(
     INotificationService notificationService,
     IEnabledLanguagesService enabledLanguagesService,
     ISLCoreLanguageProvider languageProvider,
-    ISupportedLanguagesWindowService supportedLanguagesWindowService) : ISuggestEnablingLanguagesNotification
+    // Lazy: the window service needs the SLCore handler, which needs the listeners, so importing it eagerly would be a cycle MEF rejects
+    Lazy<ISupportedLanguagesWindowService> supportedLanguagesWindowService) : ISuggestEnablingLanguagesNotification
 {
     public void Suggest(string configurationScopeId, IReadOnlyCollection<Language> languages, LanguageEnablementTrigger trigger)
     {
@@ -68,7 +69,7 @@ internal sealed class SuggestEnablingLanguagesNotification(
             actions:
             [
                 new NotificationAction(Strings.SuggestEnablingLanguages_Enable, _ => enabledLanguagesService.EnableLanguages(pending), true),
-                new NotificationAction(Strings.SuggestEnablingLanguages_ManageLanguages, _ => supportedLanguagesWindowService.Show(), true),
+                new NotificationAction(Strings.SuggestEnablingLanguages_ManageLanguages, _ => supportedLanguagesWindowService.Value.Show(), true),
                 new NotificationAction(Strings.SuggestEnablingLanguages_DontShowAgain, _ => enabledLanguagesService.Dismiss(pending), true)
             ],
             showOncePerSession: false,
