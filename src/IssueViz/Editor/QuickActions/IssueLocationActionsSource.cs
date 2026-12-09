@@ -89,7 +89,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.QuickActions
 
             if (allActions.Any())
             {
-                return new[] { new SuggestedActionSet(allActions) };
+                return new[] { new SuggestedActionSet(PredefinedSuggestedActionCategoryNames.Any, allActions) };
             }
 
             return Enumerable.Empty<SuggestedActionSet>();

@@ -85,7 +85,7 @@ internal sealed class QuickFixActionsSource : ISuggestedActionsSource
         }
 
         return allActions.Any()
-            ? new[] { new SuggestedActionSet(allActions) }
+            ? new[] { new SuggestedActionSet(PredefinedSuggestedActionCategoryNames.Any, allActions) }
             : Enumerable.Empty<SuggestedActionSet>();
     }
 

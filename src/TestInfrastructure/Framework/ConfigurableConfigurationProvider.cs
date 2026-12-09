@@ -46,7 +46,7 @@ namespace SonarLint.VisualStudio.TestInfrastructure
         public Action GetConfigurationAction { get; set; }
 
         public bool WriteResultToReturn { get; set; }
-        public BoundSonarQubeProject SavedProject { get; set; }
+        public BoundServerProject SavedProject { get; set; }
 
         #endregion Test helpers
     }
