@@ -84,6 +84,8 @@ namespace SonarLint.VisualStudio.Infrastructure.VS.UnitTests
     [TestClass]
     public class RunOnUIThreadTests_HackVSThreadingInternals
     {
+        public TestContext TestContext { get; set; }
+
         [TestMethod]
         public void Run_StartsOnUIThread_ExecuteOnUIThread()
         {
@@ -121,7 +123,7 @@ namespace SonarLint.VisualStudio.Infrastructure.VS.UnitTests
             {
                 // Now on a background thread, so expecting the VS to request a switch to the main thread
                 RunOnUIThread.Run(() => operationExecuted = true);
-            });
+            }, TestContext.CancellationToken);
 
             operationExecuted.Should().BeTrue();
             hackedThreadingScope.CheckThreadSwitchRequested();
@@ -138,7 +140,7 @@ namespace SonarLint.VisualStudio.Infrastructure.VS.UnitTests
             {
                 // Now on a background thread, so expecting the VS to request a switch to the main thread
                 await RunOnUIThread.RunAsync(() => operationExecuted = true);
-            });
+            }, TestContext.CancellationToken);
 
             operationExecuted.Should().BeTrue();
             hackedThreadingScope.CheckThreadSwitchRequested();
