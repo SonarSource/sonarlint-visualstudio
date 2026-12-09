@@ -29,6 +29,8 @@ namespace SonarLint.VisualStudio.Core.UnitTests.Analysis
         private Mock<Action<CancellationToken>> onExplicitCancel;
         private Scheduler testSubject;
 
+        public TestContext TestContext { get; set; }
+
         [TestInitialize]
         public void TestInitialize()
         {
@@ -212,11 +214,11 @@ namespace SonarLint.VisualStudio.Core.UnitTests.Analysis
             var secondJob = SetupJobAction(out var getSecondToken, sleepInMiliseconds: 100);
             var thirdJob = SetupJobAction(out var getThirdToken, sleepInMiliseconds: 200);
 
-            var firstJobTask = Task.Factory.StartNew(() => testSubject.Schedule("test path", firstJob.Object, Timeout.Infinite));
-            var secondJobTask = Task.Factory.StartNew(() => testSubject.Schedule("test path", secondJob.Object, Timeout.Infinite));
-            var thirdJobTask = Task.Factory.StartNew(() => testSubject.Schedule("test path", thirdJob.Object, Timeout.Infinite));
+            var firstJobTask = Task.Factory.StartNew(() => testSubject.Schedule("test path", firstJob.Object, Timeout.Infinite), TestContext.CancellationToken);
+            var secondJobTask = Task.Factory.StartNew(() => testSubject.Schedule("test path", secondJob.Object, Timeout.Infinite), TestContext.CancellationToken);
+            var thirdJobTask = Task.Factory.StartNew(() => testSubject.Schedule("test path", thirdJob.Object, Timeout.Infinite), TestContext.CancellationToken);
 
-            Task.WaitAll(firstJobTask, secondJobTask, thirdJobTask);
+            Task.WaitAll([firstJobTask, secondJobTask, thirdJobTask], TestContext.CancellationToken);
 
             var tokens = new List<CancellationToken>
             {
@@ -234,10 +236,10 @@ namespace SonarLint.VisualStudio.Core.UnitTests.Analysis
             var firstJob = SetupJobAction(out var getFirstToken, sleepInMiliseconds: 300);
             var secondJob = SetupJobAction(out var getSecondToken, sleepInMiliseconds: 100);
 
-            var firstJobTask = Task.Factory.StartNew(() => testSubject.Schedule("test path", firstJob.Object, Timeout.Infinite));
-            var secondJobTask = Task.Factory.StartNew(() => testSubject.Schedule("test PATH", secondJob.Object, Timeout.Infinite));
+            var firstJobTask = Task.Factory.StartNew(() => testSubject.Schedule("test path", firstJob.Object, Timeout.Infinite), TestContext.CancellationToken);
+            var secondJobTask = Task.Factory.StartNew(() => testSubject.Schedule("test PATH", secondJob.Object, Timeout.Infinite), TestContext.CancellationToken);
 
-            Task.WaitAll(firstJobTask, secondJobTask);
+            Task.WaitAll([firstJobTask, secondJobTask], TestContext.CancellationToken);
 
             var tokens = new List<CancellationToken>
             {

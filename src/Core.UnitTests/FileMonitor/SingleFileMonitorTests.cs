@@ -178,7 +178,7 @@ namespace SonarLint.VisualStudio.Core.UnitTests.FileMonitor
 
             // Stage 2: raise the file system event then block until we are in the event handler
             var eventHandlerMethodTask = System.Threading.Tasks.Task.Run((Action)(() =>
-                watcherMock.Raise(x => x.Created += null, new FileSystemEventArgs(WatcherChangeTypes.Created, "", ""))));
+                watcherMock.Raise(x => x.Created += null, new FileSystemEventArgs(WatcherChangeTypes.Created, "", ""))), TestContext.CancellationToken);
 
             eventHandlerStartedEvent.WaitOne(timeout).Should().BeTrue();
 
@@ -188,7 +188,7 @@ namespace SonarLint.VisualStudio.Core.UnitTests.FileMonitor
             testSubject.Dispose();
             disposeCalledEvent.Set();
 
-            eventHandlerMethodTask.Wait(timeout).Should().BeTrue();
+            eventHandlerMethodTask.Wait(timeout, TestContext.CancellationToken).Should().BeTrue();
             disposedEventSignalled.Should().BeTrue();
 
             // Expect a single call to watcher.Dispose(), and the event handlers to be unregistered
