@@ -262,7 +262,7 @@ public class SupportedLanguagesDialogViewModelTests
             new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, null, string.Empty, Language.COBOL),
             new PluginStatusDisplay("Kotlin", PluginStateDto.UNSUPPORTED, null, string.Empty, Language.KOTLIN));
 
-        subject.DisplayedPlugins.Select(plugin => plugin.PluginName).Should().BeEquivalentTo("Java", "C#");
+        subject.DisplayedPlugins.Select(plugin => plugin.PluginName).Should().BeEquivalentTo("Java", "C#", "COBOL");
         var javaRow = subject.LanguageRows.Single(row => row.PluginName == "Java");
         javaRow.IsToggleable.Should().BeTrue();
         javaRow.IsLanguageEnabled.Should().BeFalse();
@@ -448,7 +448,28 @@ public class SupportedLanguagesDialogViewModelTests
             new PluginStatusDisplay("Java", PluginStateDto.DISABLED, null, string.Empty, Language.JAVA),
             new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, null, string.Empty, Language.COBOL));
 
-        testSubject.DisplayedPlugins.Select(plugin => plugin.PluginName).Should().BeEquivalentTo("Java");
+        testSubject.DisplayedPlugins.Select(plugin => plugin.PluginName).Should().BeEquivalentTo("Java", "COBOL");
+    }
+
+    [TestMethod]
+    public void PremiumLanguagesOnlyAvailableWhenConnected_AreListedAsConnectedOnly()
+    {
+        var subject = CreateViewModelWith(
+            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, null, string.Empty, Language.COBOL),
+            new PluginStatusDisplay("Java", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.JAVA));
+
+        var cobol = subject.LanguageRows.Single(row => row.PluginName == "COBOL");
+        cobol.State.Should().Be(PluginStateDto.PREMIUM);
+        cobol.IsToggleable.Should().BeFalse();
+        subject.LanguageRows.Select(row => row.PluginName).Should().Equal("Java", "COBOL");
+    }
+
+    [TestMethod]
+    public void PremiumStandaloneLanguage_IsNotListed()
+    {
+        var subject = CreateViewModelWith(new PluginStatusDisplay("Java", PluginStateDto.PREMIUM, null, string.Empty, Language.JAVA));
+
+        subject.LanguageRows.Should().BeEmpty();
     }
 
     [TestMethod]

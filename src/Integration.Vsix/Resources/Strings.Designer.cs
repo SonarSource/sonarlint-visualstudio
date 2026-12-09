@@ -837,6 +837,15 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Only with Cloud or Server.
+        /// </summary>
+        public static string PluginStatuses_StatusConnectedOnly {
+            get {
+                return ResourceManager.GetString("PluginStatuses_StatusConnectedOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Disabled.
         /// </summary>
         public static string PluginStatuses_StatusDisabled {

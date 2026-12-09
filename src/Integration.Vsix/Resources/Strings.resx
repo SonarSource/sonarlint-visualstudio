@@ -517,6 +517,9 @@ Set the severity level for how these findings are reported, or choose None to di
   <data name="PluginStatuses_StatusFailed" xml:space="preserve">
     <value>Failed</value>
   </data>
+  <data name="PluginStatuses_StatusConnectedOnly" xml:space="preserve">
+    <value>Only with Cloud or Server</value>
+  </data>
   <data name="PluginStatuses_StatusDisabled" xml:space="preserve">
     <value>Disabled</value>
   </data>

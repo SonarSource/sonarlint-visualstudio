@@ -159,6 +159,10 @@
                         <Setter TargetName="StatusDot" Property="Visibility" Value="Visible" />
                         <Setter TargetName="StatusText" Property="Text" Value="{x:Static res:Strings.PluginStatuses_StatusActive}" />
                     </DataTrigger>
+                    <DataTrigger Binding="{Binding State}" Value="{x:Static models:PluginStateDto.PREMIUM}">
+                        <Setter TargetName="StatusText" Property="Text" Value="{x:Static res:Strings.PluginStatuses_StatusConnectedOnly}" />
+                        <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource {x:Static vsShell:VsBrushes.GrayTextKey}}" />
+                    </DataTrigger>
                     <DataTrigger Binding="{Binding State}" Value="{x:Static models:PluginStateDto.DISABLED}">
                         <Setter TargetName="StatusDot" Property="Fill" Value="{DynamicResource {x:Static vsShell:VsBrushes.GrayTextKey}}" />
                         <Setter TargetName="StatusDot" Property="Visibility" Value="Visible" />

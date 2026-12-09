@@ -201,7 +201,7 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
         }
 
         DisplayedPlugins.Clear();
-        foreach (var plugin in AllPlugins.Where(p => DisplayedStates.Contains(p.State)))
+        foreach (var plugin in AllPlugins.Where(IsDisplayed))
         {
             DisplayedPlugins.Add(plugin);
         }
@@ -234,6 +234,14 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
             LanguageRows.Add(row);
         }
     }
+
+    /// <summary>
+    /// Without a connection the backend reports the languages only available when connected as PREMIUM:
+    /// they are still listed, flagged as such. A PREMIUM standalone language has nothing to show.
+    /// </summary>
+    private bool IsDisplayed(PluginStatusDisplay plugin) =>
+        DisplayedStates.Contains(plugin.State)
+        || (plugin.State == PluginStateDto.PREMIUM && plugin.Language is not null && !IsStandalone(plugin));
 
     private bool IsStandalone(PluginStatusDisplay plugin) => plugin.Language is { } language && standaloneLanguages.Contains(language);
 
