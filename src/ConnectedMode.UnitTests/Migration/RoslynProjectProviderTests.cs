@@ -31,7 +31,7 @@ namespace SonarLint.VisualStudio.ConnectedMode.UnitTests.Migration
     public class RoslynProjectProviderTests
     {
         [TestMethod]
-        [Ignore] // VsWorkspace is not mockable -> can't create an export
+        [Ignore("VsWorkspace is not mockable -> can't create an export")]
         public void MefCtor_CheckIsExported()
         {
             MefTestHelpers.CheckTypeCanBeImported<RoslynProjectProvider, IRoslynProjectProvider>(
