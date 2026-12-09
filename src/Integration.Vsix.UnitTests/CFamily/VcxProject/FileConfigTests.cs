@@ -143,11 +143,11 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 
             // Assert
             request.Should().NotBeNull();
-            Assert.AreEqual("\"C:\\path\\cl.exe\" /permissive- /TP /std:c++17 /EHsc /arch:AVX512 /MT /RTCu /Zp8 /DA \"c:\\dummy\\file.cpp\"", request.CDCommand);
-            Assert.AreEqual("C:\\path\\includeDir1;C:\\path\\includeDir2;C:\\path\\includeDir3;", request.EnvInclude);
-            Assert.AreEqual("c:\\dummy\\file.cpp", request.CDFile);
-            Assert.AreEqual("c:\\foo", request.CDDirectory);
-            Assert.IsFalse(request.IsHeaderFile);
+            request.CDCommand.Should().Be("\"C:\\path\\cl.exe\" /permissive- /TP /std:c++17 /EHsc /arch:AVX512 /MT /RTCu /Zp8 /DA \"c:\\dummy\\file.cpp\"");
+            request.EnvInclude.Should().Be("C:\\path\\includeDir1;C:\\path\\includeDir2;C:\\path\\includeDir3;");
+            request.CDFile.Should().Be("c:\\dummy\\file.cpp");
+            request.CDDirectory.Should().Be("c:\\foo");
+            request.IsHeaderFile.Should().BeFalse();
         }
 
         [TestMethod]
@@ -170,11 +170,11 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 
             // Assert
             request.Should().NotBeNull();
-            Assert.AreEqual("\"C:\\path\\cl.exe\" /permissive- /TC /std:c17 /EHsc /arch:AVX512 /MT /RTCu /Zp8 /DA \"c:\\dummy\\file.cpp\"", request.CDCommand);
-            Assert.AreEqual("C:\\path\\includeDir1;C:\\path\\includeDir2;C:\\path\\includeDir3;", request.EnvInclude);
-            Assert.AreEqual("c:\\dummy\\file.cpp", request.CDFile);
-            Assert.AreEqual("c:\\foo", request.CDDirectory);
-            Assert.IsFalse(request.IsHeaderFile);
+            request.CDCommand.Should().Be("\"C:\\path\\cl.exe\" /permissive- /TC /std:c17 /EHsc /arch:AVX512 /MT /RTCu /Zp8 /DA \"c:\\dummy\\file.cpp\"");
+            request.EnvInclude.Should().Be("C:\\path\\includeDir1;C:\\path\\includeDir2;C:\\path\\includeDir3;");
+            request.CDFile.Should().Be("c:\\dummy\\file.cpp");
+            request.CDDirectory.Should().Be("c:\\foo");
+            request.IsHeaderFile.Should().BeFalse();
         }
 
 
@@ -198,11 +198,11 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 
             // Assert
             request.Should().NotBeNull();
-            Assert.AreEqual("\"C:\\path\\cl.exe\" /permissive- /TP /std:c++17 /EHsc /arch:AVX512 /MT /RTCu /Zp8 /DA \"c:\\dummy\\file.cpp\"", request.CDCommand);
-            Assert.AreEqual("C:\\path\\includeDir1;C:\\path\\includeDir2;C:\\path\\includeDir3;", request.EnvInclude);
-            Assert.AreEqual("c:\\dummy\\file.cpp", request.CDFile);
-            Assert.AreEqual("c:\\foo", request.CDDirectory);
-            Assert.IsFalse(request.IsHeaderFile);
+            request.CDCommand.Should().Be("\"C:\\path\\cl.exe\" /permissive- /TP /std:c++17 /EHsc /arch:AVX512 /MT /RTCu /Zp8 /DA \"c:\\dummy\\file.cpp\"");
+            request.EnvInclude.Should().Be("C:\\path\\includeDir1;C:\\path\\includeDir2;C:\\path\\includeDir3;");
+            request.CDFile.Should().Be("c:\\dummy\\file.cpp");
+            request.CDDirectory.Should().Be("c:\\foo");
+            request.IsHeaderFile.Should().BeFalse();
         }
 
         [TestMethod]
@@ -226,11 +226,11 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 
             // Assert
             request.Should().NotBeNull();
-            Assert.AreEqual("\"C:\\path\\cl.exe\" /permissive- /TC /std:c17 /EHsc /arch:AVX512 /MT /RTCu /Zp8 /DA \"c:\\dummy\\file.cpp\"", request.CDCommand);
-            Assert.AreEqual("C:\\path\\includeDir1;C:\\path\\includeDir2;C:\\path\\includeDir3;", request.EnvInclude);
-            Assert.AreEqual("c:\\dummy\\file.cpp", request.CDFile);
-            Assert.AreEqual("c:\\foo", request.CDDirectory);
-            Assert.IsFalse(request.IsHeaderFile);
+            request.CDCommand.Should().Be("\"C:\\path\\cl.exe\" /permissive- /TC /std:c17 /EHsc /arch:AVX512 /MT /RTCu /Zp8 /DA \"c:\\dummy\\file.cpp\"");
+            request.EnvInclude.Should().Be("C:\\path\\includeDir1;C:\\path\\includeDir2;C:\\path\\includeDir3;");
+            request.CDFile.Should().Be("c:\\dummy\\file.cpp");
+            request.CDDirectory.Should().Be("c:\\foo");
+            request.IsHeaderFile.Should().BeFalse();
         }
 
         [TestMethod]
@@ -262,9 +262,9 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 
             // Assert
             request.Should().NotBeNull();
-            Assert.AreEqual("\"C:\\path\\cl.exe\" /Yu\"pch.h\" /FI\"pch.h\" /TP /EHsc /RTCu \"c:\\dummy\\file.h\"", request.CDCommand);
-            Assert.AreEqual("c:\\dummy\\file.h", request.CDFile);
-            Assert.IsTrue(request.IsHeaderFile);
+            request.CDCommand.Should().Be("\"C:\\path\\cl.exe\" /Yu\"pch.h\" /FI\"pch.h\" /TP /EHsc /RTCu \"c:\\dummy\\file.h\"");
+            request.CDFile.Should().Be("c:\\dummy\\file.h");
+            request.IsHeaderFile.Should().BeTrue();
 
             // Arrange
             projectItemConfig.FileConfigProperties["CompileAs"] = "CompileAsC";
@@ -274,9 +274,9 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
             request = FileConfig.TryGet(testLogger, projectItemMock.Object, "c:\\dummy\\file.h", CreateFileSystemWithClCompiler());
 
             // Assert
-            Assert.AreEqual("\"C:\\path\\cl.exe\" /FI\"FHeader.h\" /Yu\"pch.h\" /TC /EHsc /RTCu \"c:\\dummy\\file.h\"", request.CDCommand);
-            Assert.AreEqual("c:\\dummy\\file.h", request.CDFile);
-            Assert.IsTrue(request.IsHeaderFile);
+            request.CDCommand.Should().Be("\"C:\\path\\cl.exe\" /FI\"FHeader.h\" /Yu\"pch.h\" /TC /EHsc /RTCu \"c:\\dummy\\file.h\"");
+            request.CDFile.Should().Be("c:\\dummy\\file.h");
+            request.IsHeaderFile.Should().BeTrue();
 
             // Arrange
             projectItemConfig.FileConfigProperties["CompileAs"] = "CompileAsCpp";
@@ -285,9 +285,9 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
             request = FileConfig.TryGet(testLogger, projectItemMock.Object, "c:\\dummy\\file.h", CreateFileSystemWithClCompiler());
 
             // Assert
-            Assert.AreEqual("\"C:\\path\\cl.exe\" /FI\"FHeader.h\" /Yu\"pch.h\" /TP /EHsc /RTCu \"c:\\dummy\\file.h\"", request.CDCommand);
-            Assert.AreEqual("c:\\dummy\\file.h", request.CDFile);
-            Assert.IsTrue(request.IsHeaderFile);
+            request.CDCommand.Should().Be("\"C:\\path\\cl.exe\" /FI\"FHeader.h\" /Yu\"pch.h\" /TP /EHsc /RTCu \"c:\\dummy\\file.h\"");
+            request.CDFile.Should().Be("c:\\dummy\\file.h");
+            request.IsHeaderFile.Should().BeTrue();
         }
 
         [TestMethod]
@@ -312,7 +312,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 
             // Assert
             request.Should().NotBeNull();
-            Assert.IsTrue(request.CDCommand.StartsWith("\"C:\\path\\x86\\cl.exe\""));
+            request.CDCommand.Should().StartWith("\"C:\\path\\x86\\cl.exe\"");
 
             // Arrange
             projectItemConfig.PlatformName = "x64";
@@ -322,7 +322,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 
             // Assert
             request.Should().NotBeNull();
-            Assert.IsTrue(request.CDCommand.StartsWith("\"C:\\path\\x64\\cl.exe\""));
+            request.CDCommand.Should().StartWith("\"C:\\path\\x64\\cl.exe\"");
         }
 
         [TestMethod]
@@ -349,7 +349,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 
             // Assert
             request.Should().NotBeNull();
-            Assert.IsTrue(request.CDCommand.StartsWith("\"C:\\path\\clang-cl.exe\""));
+            request.CDCommand.Should().StartWith("\"C:\\path\\clang-cl.exe\"");
 
             // Arrange
             projectItemConfig.ProjectConfigProperties["ClCompilerPath"] = "\\clang-cl.exe";
@@ -359,7 +359,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 
             // Assert
             request.Should().NotBeNull();
-            Assert.IsTrue(request.CDCommand.StartsWith("\"C:\\path\\clang-cl.exe\""));
+            request.CDCommand.Should().StartWith("\"C:\\path\\clang-cl.exe\"");
 
             // Act
             request = FileConfig.TryGet(testLogger, projectItemMock.Object, "c:\\dummy\\file.cpp", CreateFileSystemWithNoFiles());
@@ -376,7 +376,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 
             // Assert
             request.Should().NotBeNull();
-            Assert.IsTrue(request.CDCommand.StartsWith("\"C:\\path\\x86\\cl.exe\""));
+            request.CDCommand.Should().StartWith("\"C:\\path\\x86\\cl.exe\"");
 
             // Arrange
             projectItemConfig.ProjectConfigProperties["ClToolExe"] = null;
@@ -413,7 +413,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 
             // Assert
             request.Should().NotBeNull();
-            Assert.IsTrue(request.CDCommand.StartsWith("\"C:\\path\\cl.exe\""));
+            request.CDCommand.Should().StartWith("\"C:\\path\\cl.exe\"");
         }
 
         private Dictionary<string, string> CreateDefaultClCompileFileProperties(Dictionary<string, string> overrides)
