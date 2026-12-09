@@ -198,11 +198,11 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 
             // Assert
             request.Should().NotBeNull();
-            Assert.AreEqual("\"C:\\path\\cl.exe\" /permissive- /TP /std:c++17 /EHsc /arch:AVX512 /MT /RTCu /Zp8 /DA \"c:\\dummy\\file.cpp\"", request.CDCommand);
-            Assert.AreEqual("C:\\path\\includeDir1;C:\\path\\includeDir2;C:\\path\\includeDir3;", request.EnvInclude);
-            Assert.AreEqual("c:\\dummy\\file.cpp", request.CDFile);
-            Assert.AreEqual("c:\\foo", request.CDDirectory);
-            Assert.IsFalse(request.IsHeaderFile);
+            request.CDCommand.Should().Be("\"C:\\path\\cl.exe\" /permissive- /TP /std:c++17 /EHsc /arch:AVX512 /MT /RTCu /Zp8 /DA \"c:\\dummy\\file.cpp\"");
+            request.EnvInclude.Should().Be("C:\\path\\includeDir1;C:\\path\\includeDir2;C:\\path\\includeDir3;");
+            request.CDFile.Should().Be("c:\\dummy\\file.cpp");
+            request.CDDirectory.Should().Be("c:\\foo");
+            request.IsHeaderFile.Should().BeFalse();
         }
 
         [TestMethod]
@@ -226,11 +226,11 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 
             // Assert
             request.Should().NotBeNull();
-            Assert.AreEqual("\"C:\\path\\cl.exe\" /permissive- /TC /std:c17 /EHsc /arch:AVX512 /MT /RTCu /Zp8 /DA \"c:\\dummy\\file.cpp\"", request.CDCommand);
-            Assert.AreEqual("C:\\path\\includeDir1;C:\\path\\includeDir2;C:\\path\\includeDir3;", request.EnvInclude);
-            Assert.AreEqual("c:\\dummy\\file.cpp", request.CDFile);
-            Assert.AreEqual("c:\\foo", request.CDDirectory);
-            Assert.IsFalse(request.IsHeaderFile);
+            request.CDCommand.Should().Be("\"C:\\path\\cl.exe\" /permissive- /TC /std:c17 /EHsc /arch:AVX512 /MT /RTCu /Zp8 /DA \"c:\\dummy\\file.cpp\"");
+            request.EnvInclude.Should().Be("C:\\path\\includeDir1;C:\\path\\includeDir2;C:\\path\\includeDir3;");
+            request.CDFile.Should().Be("c:\\dummy\\file.cpp");
+            request.CDDirectory.Should().Be("c:\\foo");
+            request.IsHeaderFile.Should().BeFalse();
         }
 
         [TestMethod]
