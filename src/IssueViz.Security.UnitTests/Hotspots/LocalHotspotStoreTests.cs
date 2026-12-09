@@ -119,8 +119,7 @@ public class LocalHotspotStoreTests
     public void UpdateForFile_UsesDefaultReviewPriorityWhenUnmapped()
     {
         var issueVis1 = CreateUniqueIssueViz();
-        const string rule1 = "rule1";
-        issueVis1.RuleId.Returns(rule1);
+        issueVis1.SonarRuleId.Returns(new SonarCompositeRuleId("repo", "rule1"));
 
         testSubject.UpdateForFile("file1", [issueVis1]);
 
@@ -250,7 +249,8 @@ public class LocalHotspotStoreTests
         hotspotIssue.HotspotPriority.Returns(priority);
         hotspotIssue.HotspotStatus.Returns(status);
         issueVis.Issue.Returns(hotspotIssue);
-        issueVis.RuleId.Returns(rule);
+        SonarCompositeRuleId.TryParse(rule, out var ruleId);
+        issueVis.SonarRuleId.Returns(ruleId);
         issueVis.IsResolved.Returns(isResolved);
 
         return issueVis;
