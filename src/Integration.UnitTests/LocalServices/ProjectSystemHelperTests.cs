@@ -129,7 +129,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests
             var actual = this.testSubject.GetSolutionProjects().ToArray();
 
             // Assert
-            CollectionAssert.AreEqual(new[] { csProject, vbProject, otherProject }, actual);
+            actual.Should().Equal(csProject, vbProject, otherProject);
         }
 
         [TestMethod]
@@ -149,7 +149,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests
             Project[] actualProjects = testSubject.GetSelectedProjects().ToArray();
 
             // Assert
-            CollectionAssert.AreEquivalent(expectedProjects, actualProjects, "Unexpected projects");
+            actualProjects.Should().BeEquivalentTo(expectedProjects, options => options.ComparingByValue<Project>(), "Unexpected projects");
         }
 
         [TestMethod]
@@ -326,7 +326,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests
             Guid[] actualGuids = this.testSubject.GetAggregateProjectKinds(project).ToArray();
 
             // Assert
-            CollectionAssert.AreEquivalent(expectedGuids, actualGuids, "Unexpected project kind GUIDs returned");
+            actualGuids.Should().BeEquivalentTo(expectedGuids, "Unexpected project kind GUIDs returned");
         }
 
         [TestMethod]
