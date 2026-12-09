@@ -18,6 +18,7 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+using FluentAssertions;
 using SonarLint.VisualStudio.Core.Analysis;
 
 namespace SonarLint.VisualStudio.Core.UnitTests.Analysis
@@ -105,7 +106,7 @@ namespace SonarLint.VisualStudio.Core.UnitTests.Analysis
         private static void AssertExpectedChecksum(string text, string expected)
         {
             string checksum = ChecksumCalculator.Calculate(text);
-            Assert.AreEqual(expected, checksum, $"Unexpected checksum. Input text: {text}");
+            checksum.Should().Be(expected, $"Unexpected checksum. Input text: {text}");
         }
     }
 }

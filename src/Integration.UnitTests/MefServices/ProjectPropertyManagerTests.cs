@@ -75,7 +75,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests
             Project[] actualProjects = testSubject.GetSelectedProjects().ToArray();
 
             // Assert
-            CollectionAssert.AreEquivalent(expectedProjects, actualProjects, "Unexpected selected projects");
+            actualProjects.Should().HaveSameCount(expectedProjects).And.Contain(expectedProjects, "Unexpected selected projects");
         }
 
         [TestMethod]
