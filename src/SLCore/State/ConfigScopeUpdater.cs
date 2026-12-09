@@ -36,7 +36,7 @@ internal class ConfigScopeUpdater(
     IThreadHandling threadHandling)
     : IConfigScopeUpdater
 {
-    public void UpdateConfigScopeForCurrentSolution(BoundServerProject currentBinding)
+    public void UpdateConfigScopeForCurrentSolution(BoundServerProject? currentBinding)
     {
         var solutionName = solutionInfoProvider.GetSolutionName();
 
@@ -49,7 +49,7 @@ internal class ConfigScopeUpdater(
         }).Forget();
     }
 
-    private void HandleConfigScopeUpdateInternal(string solutionName, string connectionId, string projectKey)
+    private void HandleConfigScopeUpdateInternal(string? solutionName, string? connectionId, string? projectKey)
     {
         try
         {

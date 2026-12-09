@@ -26,5 +26,5 @@ namespace SonarLint.VisualStudio.SLCore.Listener.Binding;
 public record AssistCreatingConnectionParams
 {
     [JsonConverter(typeof(EitherJsonConverter<SonarQubeConnectionParams, SonarCloudConnectionParams>))]
-    public Either<SonarQubeConnectionParams, SonarCloudConnectionParams> connectionParams { get; set; }
+    public Either<SonarQubeConnectionParams, SonarCloudConnectionParams>? connectionParams { get; set; }
 }

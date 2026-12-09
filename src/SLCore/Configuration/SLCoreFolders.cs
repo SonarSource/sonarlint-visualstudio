@@ -20,4 +20,4 @@
 
 namespace SonarLint.VisualStudio.SLCore.Configuration;
 
-internal record SLCoreFolders(string StorageRoot, string WorkDir, string SonarlintUserHome);
+internal record SLCoreFolders(string StorageRoot, string WorkDir, string? SonarlintUserHome);
