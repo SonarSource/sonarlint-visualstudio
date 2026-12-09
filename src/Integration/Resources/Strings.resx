@@ -246,11 +246,20 @@
   <data name="PluginStatusesFailedNotificationSeeDetailsButton" xml:space="preserve">
     <value>See Details</value>
   </data>
-  <data name="SuggestEnablingLanguages_Message" xml:space="preserve">
-    <value>SonarQube is not analyzing {0}.</value>
+  <data name="SuggestEnablingLanguages_MessageSingle" xml:space="preserve">
+    <value>We detected the usage of {0}. Would you like to enable this language for analysis?</value>
+  </data>
+  <data name="SuggestEnablingLanguages_MessageMultiple" xml:space="preserve">
+    <value>We detected the usage of {0}. Would you like to enable these languages for analysis?</value>
+  </data>
+  <data name="SuggestEnablingLanguages_ListEnd" xml:space="preserve">
+    <value>{0} and {1}</value>
+  </data>
+  <data name="SuggestEnablingLanguages_ManageLanguages" xml:space="preserve">
+    <value>Manage languages</value>
   </data>
   <data name="SuggestEnablingLanguages_DontShowAgain" xml:space="preserve">
-    <value>Don't show again</value>
+    <value>Don't show this again</value>
   </data>
   <data name="SuggestEnablingLanguages_Enable" xml:space="preserve">
     <value>Enable</value>

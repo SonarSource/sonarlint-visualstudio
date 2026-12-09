@@ -35,6 +35,7 @@ public class SuggestEnablingLanguagesNotificationTests
     private INotificationService notificationService;
     private IEnabledLanguagesService enabledLanguagesService;
     private ISLCoreLanguageProvider languageProvider;
+    private ISupportedLanguagesWindowService supportedLanguagesWindowService;
     private SuggestEnablingLanguagesNotification testSubject;
 
     [TestInitialize]
@@ -43,9 +44,10 @@ public class SuggestEnablingLanguagesNotificationTests
         notificationService = Substitute.For<INotificationService>();
         enabledLanguagesService = Substitute.For<IEnabledLanguagesService>();
         languageProvider = Substitute.For<ISLCoreLanguageProvider>();
+        supportedLanguagesWindowService = Substitute.For<ISupportedLanguagesWindowService>();
         languageProvider.LanguagesInStandaloneMode.Returns(new[] { Language.JS, Language.CSS, Language.CS });
         enabledLanguagesService.EffectiveEnabledLanguages().Returns(Array.Empty<Language>());
-        testSubject = new SuggestEnablingLanguagesNotification(notificationService, enabledLanguagesService, languageProvider);
+        testSubject = new SuggestEnablingLanguagesNotification(notificationService, enabledLanguagesService, languageProvider, supportedLanguagesWindowService);
     }
 
     [TestMethod]
@@ -53,23 +55,49 @@ public class SuggestEnablingLanguagesNotificationTests
         MefTestHelpers.CheckTypeCanBeImported<SuggestEnablingLanguagesNotification, ISuggestEnablingLanguagesNotification>(
             MefTestHelpers.CreateExport<INotificationService>(),
             MefTestHelpers.CreateExport<IEnabledLanguagesService>(),
-            MefTestHelpers.CreateExport<ISLCoreLanguageProvider>());
+            MefTestHelpers.CreateExport<ISLCoreLanguageProvider>(),
+            MefTestHelpers.CreateExport<ISupportedLanguagesWindowService>());
 
     [TestMethod]
     public void MefCtor_CheckIsSingleton() => MefTestHelpers.CheckIsSingletonMefComponent<SuggestEnablingLanguagesNotification>();
 
     [TestMethod]
-    public void Suggest_ShowsOneNotificationListingLanguages_WithEnableAction()
+    public void Suggest_ShowsOneNotificationListingLanguages_WithTheThreeActionsInOrder()
     {
-        testSubject.Suggest(ConfigurationScopeId, [Language.CSS, Language.JS], LanguageEnablementTrigger.FILE_OPENED);
+        testSubject.Suggest(ConfigurationScopeId, [Language.JS, Language.CSS], LanguageEnablementTrigger.FILE_OPENED);
 
         notificationService.Received(1).ShowNotification(Arg.Is<VisualStudio.Core.Notifications.Notification>(notification =>
-            notification.Message == string.Format(Strings.SuggestEnablingLanguages_Message, "CSS, JavaScript")
+            notification.Message == "We detected the usage of CSS and JavaScript. Would you like to enable these languages for analysis?"
             && notification.Actions.Select(action => action.CommandText).SequenceEqual(new[]
             {
-                Strings.SuggestEnablingLanguages_Enable,
-                Strings.SuggestEnablingLanguages_DontShowAgain
+                "Enable",
+                "Manage languages",
+                "Don't show this again"
             })));
+    }
+
+    [TestMethod]
+    public void Suggest_ThreeLanguages_AreSortedAndJoinedWithCommasAndAnd()
+    {
+        languageProvider.LanguagesInStandaloneMode.Returns(new[] { Language.JS, Language.CSS, Language.CS });
+
+        testSubject.Suggest(ConfigurationScopeId, [Language.JS, Language.CS, Language.CSS], LanguageEnablementTrigger.FILE_OPENED);
+
+        notificationService.Received(1).ShowNotification(Arg.Is<VisualStudio.Core.Notifications.Notification>(notification =>
+            notification.Message == "We detected the usage of C#, CSS and JavaScript. Would you like to enable these languages for analysis?"));
+    }
+
+    [TestMethod]
+    public void ManageLanguagesAction_OpensTheWindow()
+    {
+        testSubject.Suggest(ConfigurationScopeId, [Language.JS], LanguageEnablementTrigger.FILE_OPENED);
+        var notification = (VisualStudio.Core.Notifications.Notification)notificationService.ReceivedCalls().Single().GetArguments()[0];
+
+        notification.Actions.Single(action => action.CommandText == Strings.SuggestEnablingLanguages_ManageLanguages).Action(notification);
+
+        supportedLanguagesWindowService.Received(1).Show();
+        enabledLanguagesService.DidNotReceive().Dismiss(Arg.Any<IReadOnlyCollection<Language>>());
+        enabledLanguagesService.DidNotReceive().EnableLanguages(Arg.Any<IReadOnlyCollection<Language>>());
     }
 
     [TestMethod]
@@ -80,7 +108,7 @@ public class SuggestEnablingLanguagesNotificationTests
         testSubject.Suggest(ConfigurationScopeId, [Language.CSS, Language.JS], LanguageEnablementTrigger.PROJECT_FILES);
 
         notificationService.Received(1).ShowNotification(Arg.Is<VisualStudio.Core.Notifications.Notification>(notification =>
-            notification.Message == string.Format(Strings.SuggestEnablingLanguages_Message, "JavaScript")));
+            notification.Message == string.Format(Strings.SuggestEnablingLanguages_MessageSingle, "JavaScript")));
     }
 
     [TestMethod]
@@ -136,7 +164,7 @@ public class SuggestEnablingLanguagesNotificationTests
         testSubject.Suggest(ConfigurationScopeId, [Language.JAVA, Language.JS], LanguageEnablementTrigger.PROJECT_FILES);
 
         notificationService.Received(1).ShowNotification(Arg.Is<VisualStudio.Core.Notifications.Notification>(notification =>
-            notification.Message == string.Format(Strings.SuggestEnablingLanguages_Message, "JavaScript")));
+            notification.Message == string.Format(Strings.SuggestEnablingLanguages_MessageSingle, "JavaScript")));
     }
 
     [TestMethod]
@@ -147,7 +175,7 @@ public class SuggestEnablingLanguagesNotificationTests
         testSubject.Suggest(ConfigurationScopeId, [Language.JS, Language.CSS], LanguageEnablementTrigger.FILE_OPENED);
 
         notificationService.Received(1).ShowNotification(Arg.Is<VisualStudio.Core.Notifications.Notification>(notification =>
-            notification.Message == string.Format(Strings.SuggestEnablingLanguages_Message, "CSS")));
+            notification.Message == string.Format(Strings.SuggestEnablingLanguages_MessageSingle, "CSS")));
     }
 
     [TestMethod]

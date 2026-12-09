@@ -40,7 +40,8 @@ internal interface ISuggestEnablingLanguagesNotification
 internal sealed class SuggestEnablingLanguagesNotification(
     INotificationService notificationService,
     IEnabledLanguagesService enabledLanguagesService,
-    ISLCoreLanguageProvider languageProvider) : ISuggestEnablingLanguagesNotification
+    ISLCoreLanguageProvider languageProvider,
+    ISupportedLanguagesWindowService supportedLanguagesWindowService) : ISuggestEnablingLanguagesNotification
 {
     public void Suggest(string configurationScopeId, IReadOnlyCollection<Language> languages, LanguageEnablementTrigger trigger)
     {
@@ -63,16 +64,29 @@ internal sealed class SuggestEnablingLanguagesNotification(
 
         var notification = new VisualStudio.Core.Notifications.Notification(
             id: $"SuggestEnablingLanguages.{configurationScopeId}.{trigger}.{string.Join(".", pending)}",
-            message: string.Format(Strings.SuggestEnablingLanguages_Message, string.Join(", ", pending.Select(DisplayName))),
+            message: GetMessage(pending),
             actions:
             [
                 new NotificationAction(Strings.SuggestEnablingLanguages_Enable, _ => enabledLanguagesService.EnableLanguages(pending), true),
+                new NotificationAction(Strings.SuggestEnablingLanguages_ManageLanguages, _ => supportedLanguagesWindowService.Show(), true),
                 new NotificationAction(Strings.SuggestEnablingLanguages_DontShowAgain, _ => enabledLanguagesService.Dismiss(pending), true)
             ],
             showOncePerSession: false,
             closeOnSolutionClose: false);
 
         notificationService.ShowNotification(notification);
+    }
+
+    private static string GetMessage(IReadOnlyCollection<Language> languages)
+    {
+        var names = languages.Select(DisplayName).OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToList();
+        if (names.Count == 1)
+        {
+            return string.Format(Strings.SuggestEnablingLanguages_MessageSingle, names[0]);
+        }
+
+        var list = string.Format(Strings.SuggestEnablingLanguages_ListEnd, string.Join(", ", names.Take(names.Count - 1)), names[names.Count - 1]);
+        return string.Format(Strings.SuggestEnablingLanguages_MessageMultiple, list);
     }
 
     private static string DisplayName(Language language)
