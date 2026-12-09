@@ -49,10 +49,6 @@ internal sealed class SupportedLanguageRowViewModel : ViewModelBase
 
     public PluginStateDto State => Plugin.State;
 
-    public ArtifactSourceDto? Source => Plugin.Source;
-
-    public string SourceText => Plugin.SourceText;
-
     public bool IsToggleable =>
         isStandaloneLanguage
         && Plugin.Language is not null

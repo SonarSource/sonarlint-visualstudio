@@ -500,13 +500,10 @@ Set the severity level for how these findings are reported, or choose None to di
     <value>Get more from your analysis</value>
   </data>
   <data name="PluginStatuses_ColumnLanguage" xml:space="preserve">
-    <value>LANGUAGE/ANALYZER</value>
+    <value>LANGUAGE</value>
   </data>
   <data name="PluginStatuses_ColumnStatus" xml:space="preserve">
     <value>STATUS</value>
-  </data>
-  <data name="PluginStatuses_ColumnSource" xml:space="preserve">
-    <value>SOURCE</value>
   </data>
   <data name="PluginStatuses_StatusActive" xml:space="preserve">
     <value>Active</value>

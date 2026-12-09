@@ -765,20 +765,11 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to LANGUAGE/ANALYZER.
+        ///   Looks up a localized string similar to LANGUAGE.
         /// </summary>
         public static string PluginStatuses_ColumnLanguage {
             get {
                 return ResourceManager.GetString("PluginStatuses_ColumnLanguage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to SOURCE.
-        /// </summary>
-        public static string PluginStatuses_ColumnSource {
-            get {
-                return ResourceManager.GetString("PluginStatuses_ColumnSource", resourceCulture);
             }
         }
         

@@ -120,18 +120,6 @@
                 </Setter>
             </Style>
 
-            <DataTemplate x:Key="SourceCellTemplate">
-                <TextBlock x:Name="SourceTextBlock" Text="{Binding SourceText}" VerticalAlignment="Center" />
-                <DataTemplate.Triggers>
-                    <DataTrigger Binding="{Binding Source}" Value="{x:Static models:ArtifactSourceDto.SONARQUBE_SERVER}">
-                        <Setter TargetName="SourceTextBlock" Property="Foreground" Value="{DynamicResource {x:Static vsShell:VsBrushes.ControlLinkTextKey}}" />
-                    </DataTrigger>
-                    <DataTrigger Binding="{Binding Source}" Value="{x:Static models:ArtifactSourceDto.SONARQUBE_CLOUD}">
-                        <Setter TargetName="SourceTextBlock" Property="Foreground" Value="{DynamicResource {x:Static vsShell:VsBrushes.ControlLinkTextKey}}" />
-                    </DataTrigger>
-                </DataTemplate.Triggers>
-            </DataTemplate>
-
             <DataTemplate x:Key="StatusCellTemplate">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse x:Name="StatusDot" Width="8" Height="8" Margin="0,0,6,0" VerticalAlignment="Center" Visibility="Collapsed" />
@@ -247,7 +235,7 @@
                              Foreground="{DynamicResource {x:Static vsShell:VsBrushes.ControlLinkTextKey}}" />
                         <Run Text=" to unlock " />
                         <InlineUIContainer BaselineAlignment="TextBottom">
-                            <TextBlock Text="extended language/analyzer support"
+                            <TextBlock Text="extended language support"
                                        ToolTip="{Binding PremiumPluginsTooltip}"
                                        Cursor="Help">
                                 <TextBlock.TextDecorations>
@@ -306,7 +294,6 @@
                         </DataGridTemplateColumn>
                         <DataGridTextColumn Header="{x:Static res:Strings.PluginStatuses_ColumnLanguage}" Binding="{Binding PluginName}" Width="*" IsReadOnly="True" />
                         <DataGridTemplateColumn Header="{x:Static res:Strings.PluginStatuses_ColumnStatus}" CellTemplate="{StaticResource StatusCellTemplate}" Width="*" IsReadOnly="True" />
-                        <DataGridTemplateColumn Header="{x:Static res:Strings.PluginStatuses_ColumnSource}" CellTemplate="{StaticResource SourceCellTemplate}" Width="1.5*" IsReadOnly="True" />
                     </DataGrid.Columns>
                 </DataGrid>
 
