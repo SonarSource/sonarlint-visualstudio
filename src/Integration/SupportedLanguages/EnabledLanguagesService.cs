@@ -42,21 +42,6 @@ internal sealed class EnabledLanguagesService(
 {
     public IReadOnlyCollection<Language> EffectiveEnabledLanguages() => CurrentOrDefault();
 
-    public void SetLanguageEnabled(Language language, bool enabled)
-    {
-        var next = CurrentOrDefault();
-        if (enabled)
-        {
-            next.Add(language);
-        }
-        else
-        {
-            next.Remove(language);
-        }
-
-        PersistAndSend(next);
-    }
-
     public void SaveSelection(IReadOnlyCollection<Language> selected) => PersistAndSend(new HashSet<Language>(selected));
 
     private HashSet<Language> CurrentOrDefault()
