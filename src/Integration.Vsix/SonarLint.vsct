@@ -81,7 +81,7 @@
         <Parent guid="SonarLintCmdSet" id="SonarLintConnectedModeGroup"/>
         <CommandFlag>IconIsMoniker</CommandFlag>
         <Strings>
-          <ButtonText>Supported Languages</ButtonText>
+          <ButtonText>Enabled Languages</ButtonText>
         </Strings>
       </Button>
     </Buttons>

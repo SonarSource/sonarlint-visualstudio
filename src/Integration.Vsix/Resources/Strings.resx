@@ -491,7 +491,10 @@ Set the severity level for how these findings are reported, or choose None to di
     <value>Set up Connection</value>
   </data>
   <data name="PluginStatuses_DialogTitle" xml:space="preserve">
-    <value>Supported Languages &amp; Analyzers</value>
+    <value>Enabled Languages</value>
+  </data>
+  <data name="PluginStatuses_StandaloneDisclaimer" xml:space="preserve">
+    <value>These settings apply only in standalone mode, when not connected to SonarQube Server or Cloud.</value>
   </data>
   <data name="PluginStatuses_BannerInfoHeading" xml:space="preserve">
     <value>Get more from your analysis</value>
@@ -516,7 +519,16 @@ Set the severity level for how these findings are reported, or choose None to di
   </data>
   <data name="PluginStatuses_StatusDisabled" xml:space="preserve">
     <value>Disabled</value>
-  </data>  
+  </data>
+  <data name="PluginStatuses_ColumnEnabled" xml:space="preserve">
+    <value>ENABLED</value>
+  </data>
+  <data name="PluginStatuses_ApplyButton" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="PluginStatuses_CloseButton" xml:space="preserve">
+    <value>Close</value>
+  </data>
   <data name="RoslynInitializationFailed" xml:space="preserve">
     <value>Roslyn analysis initialization failed. C# and VB.NET analysis are unavailable for this session. Make sure to install dotnet-related workloads via VisualStudio Installer</value>
   </data>

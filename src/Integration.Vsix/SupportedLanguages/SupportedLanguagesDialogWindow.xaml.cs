@@ -20,13 +20,10 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
-using SonarLint.VisualStudio.ConnectedMode.UI;
-using SonarLint.VisualStudio.Core;
-using SonarLint.VisualStudio.Core.Binding;
-using SonarLint.VisualStudio.Core.ConfigurationScope;
-using SonarLint.VisualStudio.Core.Telemetry;
+using System.Windows.Controls;
+using System.Windows.Input;
 using SonarLint.VisualStudio.Integration.SupportedLanguages;
-using SonarLint.VisualStudio.SLCore;
+using SonarLint.VisualStudio.SLCore.Configuration;
 
 namespace SonarLint.VisualStudio.Integration.Vsix.SupportedLanguages;
 
@@ -36,18 +33,13 @@ internal sealed partial class SupportedLanguagesDialogWindow : Window
     public SupportedLanguagesDialogViewModel ViewModel { get; }
 
     public SupportedLanguagesDialogWindow(
-        IPluginStatusesStore pluginStatusesStore,
-        IActiveConfigScopeTracker activeConfigScopeTracker,
-        ISLCoreHandler slCoreHandler,
-        IServerConnectionsRepository serverConnectionsRepository,
-        IConnectedModeUIManager connectedModeUiManager,
-        IThreadHandling threadHandling,
-        ITelemetryManager telemetryManager)
+        SupportedLanguagesDialogDependencies dependencies,
+        ISLCoreLanguageProvider languageProvider,
+        IEnabledLanguagesService enabledLanguagesService)
     {
         try
         {
-            ViewModel = new SupportedLanguagesDialogViewModel(pluginStatusesStore, activeConfigScopeTracker, slCoreHandler, serverConnectionsRepository,
-                connectedModeUiManager, threadHandling, telemetryManager);
+            ViewModel = new SupportedLanguagesDialogViewModel(dependencies, languageProvider, enabledLanguagesService);
             Closed += DisposeViewModel;
             InitializeComponent();
         }
@@ -64,4 +56,17 @@ internal sealed partial class SupportedLanguagesDialogWindow : Window
     private void SetUpConnection_Click(object sender, RoutedEventArgs e) => ViewModel.SetUpConnection();
 
     private void RestartBackend_Click(object sender, RoutedEventArgs e) => ViewModel.RestartBackend();
+
+    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void LanguageEnabledCheckBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not CheckBox { IsEnabled: true } checkBox)
+        {
+            return;
+        }
+
+        checkBox.IsChecked = checkBox.IsChecked != true;
+        e.Handled = true;
+    }
 }
