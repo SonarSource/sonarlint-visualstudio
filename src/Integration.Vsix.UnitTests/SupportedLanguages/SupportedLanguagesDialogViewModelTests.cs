@@ -38,13 +38,13 @@ public class SupportedLanguagesDialogViewModelTests
 {
     private static readonly PluginStatusDisplay[] DefaultPluginStatuses =
     [
-        new("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, "SonarQube for Visual Studio 1.0", Language.CS),
-        new("Python", PluginStateDto.SYNCED, ArtifactSourceDto.SONARQUBE_SERVER, "SonarQube Server 10.8.1", Language.PYTHON),
-        new("JS", PluginStateDto.DOWNLOADING, ArtifactSourceDto.EMBEDDED, string.Empty, Language.JS),
-        new("Go", PluginStateDto.FAILED, null, string.Empty, Language.GO),
-        new("Java", PluginStateDto.PREMIUM, null, string.Empty, Language.JAVA),
-        new("COBOL", PluginStateDto.PREMIUM, null, string.Empty, Language.COBOL),
-        new("Kotlin", PluginStateDto.UNSUPPORTED, null, string.Empty, Language.KOTLIN)
+        new("C#", PluginStateDto.ACTIVE, Language.CS),
+        new("Python", PluginStateDto.SYNCED, Language.PYTHON),
+        new("JS", PluginStateDto.DOWNLOADING, Language.JS),
+        new("Go", PluginStateDto.FAILED, Language.GO),
+        new("Java", PluginStateDto.PREMIUM, Language.JAVA),
+        new("COBOL", PluginStateDto.PREMIUM, Language.COBOL),
+        new("Kotlin", PluginStateDto.UNSUPPORTED, Language.KOTLIN)
     ];
 
     private IPluginStatusesStore pluginStatusesStore;
@@ -114,7 +114,7 @@ public class SupportedLanguagesDialogViewModelTests
     [TestMethod]
     public void Tooltips_WhenNoSpecialPlugins_AreEmpty()
     {
-        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CS));
+        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, Language.CS));
 
         testSubject.PremiumPluginsTooltip.Should().BeEmpty();
         testSubject.FailedPluginsTooltip.Should().BeEmpty();
@@ -123,7 +123,7 @@ public class SupportedLanguagesDialogViewModelTests
     [TestMethod]
     public void BannerProperties_WhenNoConnection_ShowsPromotionWithSetUpButton()
     {
-        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CS));
+        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, Language.CS));
 
         testSubject.IsBannerPromotion.Should().BeTrue();
         testSubject.IsBannerError.Should().BeFalse();
@@ -133,7 +133,7 @@ public class SupportedLanguagesDialogViewModelTests
     [TestMethod]
     public void BannerProperties_WhenNotBoundAndHasConnection_ShowsPromotionWithBindButton()
     {
-        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CS));
+        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, Language.CS));
         SimulateConnectionChanged(new ServerConnection.SonarQube(new Uri("http://localhost")));
 
         testSubject.IsBannerPromotion.Should().BeTrue();
@@ -144,7 +144,7 @@ public class SupportedLanguagesDialogViewModelTests
     [TestMethod]
     public void BannerProperties_WhenBound_NoBanner()
     {
-        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CS));
+        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, Language.CS));
         SimulateConfigurationScopeChanged(new ConfigurationScope("MySolution", SonarProjectId: "project-key"));
 
         testSubject.IsBannerPromotion.Should().BeFalse();
@@ -154,7 +154,7 @@ public class SupportedLanguagesDialogViewModelTests
     [TestMethod]
     public void BannerProperties_WhenNoSolutionOpen_NoBanner()
     {
-        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CS));
+        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, Language.CS));
         SimulateConfigurationScopeChanged(null);
 
         testSubject.IsBannerPromotion.Should().BeFalse();
@@ -173,8 +173,8 @@ public class SupportedLanguagesDialogViewModelTests
     {
         var newPlugins = new[]
         {
-            new PluginStatusDisplay("Ruby", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.RUBY),
-            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, null, string.Empty, Language.COBOL)
+            new PluginStatusDisplay("Ruby", PluginStateDto.ACTIVE, Language.RUBY),
+            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, Language.COBOL)
         };
 
         SimulatePluginStatusesChanged(newPlugins);
@@ -257,10 +257,10 @@ public class SupportedLanguagesDialogViewModelTests
     public void DisabledLanguages_StayVisible_AndAreToggleable()
     {
         var subject = CreateViewModelWith(
-            new PluginStatusDisplay("Java", PluginStateDto.DISABLED, null, string.Empty, Language.JAVA),
-            new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CS),
-            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, null, string.Empty, Language.COBOL),
-            new PluginStatusDisplay("Kotlin", PluginStateDto.UNSUPPORTED, null, string.Empty, Language.KOTLIN));
+            new PluginStatusDisplay("Java", PluginStateDto.DISABLED, Language.JAVA),
+            new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, Language.CS),
+            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, Language.COBOL),
+            new PluginStatusDisplay("Kotlin", PluginStateDto.UNSUPPORTED, Language.KOTLIN));
 
         subject.DisplayedPlugins.Select(plugin => plugin.PluginName).Should().BeEquivalentTo("Java", "C#", "COBOL");
         var javaRow = subject.LanguageRows.Single(row => row.PluginName == "Java");
@@ -273,8 +273,8 @@ public class SupportedLanguagesDialogViewModelTests
     {
         var subject = CreateViewModelWith(
             new[] { Language.JAVA },
-            new PluginStatusDisplay("Java", PluginStateDto.DISABLED, null, string.Empty, Language.JAVA),
-            new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CS));
+            new PluginStatusDisplay("Java", PluginStateDto.DISABLED, Language.JAVA),
+            new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, Language.CS));
 
         subject.LanguageRows.Single(row => row.PluginName == "Java").IsLanguageEnabled.Should().BeTrue();
         subject.LanguageRows.Single(row => row.PluginName == "C#").IsLanguageEnabled.Should().BeFalse();
@@ -284,7 +284,7 @@ public class SupportedLanguagesDialogViewModelTests
     [TestMethod]
     public void ConnectedOnlyLanguages_AreNotToggleable()
     {
-        var subject = CreateViewModelWith(new PluginStatusDisplay("T-SQL", PluginStateDto.SYNCED, null, string.Empty, Language.TSQL));
+        var subject = CreateViewModelWith(new PluginStatusDisplay("T-SQL", PluginStateDto.SYNCED, Language.TSQL));
 
         var row = subject.LanguageRows.Single();
         row.IsToggleable.Should().BeFalse();
@@ -299,10 +299,10 @@ public class SupportedLanguagesDialogViewModelTests
     public void PremiumAndUnsupportedRows_AreNotToggleable()
     {
         var premium = new SupportedLanguageRowViewModel(
-            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, null, string.Empty, Language.COBOL),
+            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, Language.COBOL),
             (_, _) => Assert.Fail("Premium rows must not change the selection"));
         var unsupported = new SupportedLanguageRowViewModel(
-            new PluginStatusDisplay("Kotlin", PluginStateDto.UNSUPPORTED, null, string.Empty, Language.KOTLIN),
+            new PluginStatusDisplay("Kotlin", PluginStateDto.UNSUPPORTED, Language.KOTLIN),
             (_, _) => Assert.Fail("Unsupported rows must not change the selection"));
 
         premium.IsToggleable.Should().BeFalse();
@@ -414,13 +414,13 @@ public class SupportedLanguagesDialogViewModelTests
         languageProvider.LanguagesInStandaloneMode.Returns(new[] { Language.CS, Language.JAVA, Language.JS, Language.CSS, Language.VBNET });
         var subject = CreateViewModelWith(
             new[] { Language.VBNET, Language.JS },
-            new PluginStatusDisplay("T-SQL", PluginStateDto.SYNCED, null, string.Empty, Language.TSQL),
-            new PluginStatusDisplay("css", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CSS),
-            new PluginStatusDisplay("VB.NET", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.VBNET),
-            new PluginStatusDisplay("Java", PluginStateDto.DISABLED, null, string.Empty, Language.JAVA),
-            new PluginStatusDisplay("JS", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.JS),
-            new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CS),
-            new PluginStatusDisplay("Ansible", PluginStateDto.SYNCED, ArtifactSourceDto.SONARQUBE_SERVER, string.Empty, Language.ANSIBLE));
+            new PluginStatusDisplay("T-SQL", PluginStateDto.SYNCED, Language.TSQL),
+            new PluginStatusDisplay("css", PluginStateDto.ACTIVE, Language.CSS),
+            new PluginStatusDisplay("VB.NET", PluginStateDto.ACTIVE, Language.VBNET),
+            new PluginStatusDisplay("Java", PluginStateDto.DISABLED, Language.JAVA),
+            new PluginStatusDisplay("JS", PluginStateDto.ACTIVE, Language.JS),
+            new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, Language.CS),
+            new PluginStatusDisplay("Ansible", PluginStateDto.SYNCED, Language.ANSIBLE));
 
         subject.LanguageRows.Select(row => row.PluginName).Should().Equal("JS", "VB.NET", "C#", "css", "Java", "Ansible", "T-SQL");
     }
@@ -445,8 +445,8 @@ public class SupportedLanguagesDialogViewModelTests
     public void DisabledLanguages_StayVisible()
     {
         SimulatePluginStatusesChanged(
-            new PluginStatusDisplay("Java", PluginStateDto.DISABLED, null, string.Empty, Language.JAVA),
-            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, null, string.Empty, Language.COBOL));
+            new PluginStatusDisplay("Java", PluginStateDto.DISABLED, Language.JAVA),
+            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, Language.COBOL));
 
         testSubject.DisplayedPlugins.Select(plugin => plugin.PluginName).Should().BeEquivalentTo("Java", "COBOL");
     }
@@ -455,8 +455,8 @@ public class SupportedLanguagesDialogViewModelTests
     public void PremiumLanguagesOnlyAvailableWhenConnected_AreListedAsConnectedOnly()
     {
         var subject = CreateViewModelWith(
-            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, null, string.Empty, Language.COBOL),
-            new PluginStatusDisplay("Java", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.JAVA));
+            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, Language.COBOL),
+            new PluginStatusDisplay("Java", PluginStateDto.ACTIVE, Language.JAVA));
 
         var cobol = subject.LanguageRows.Single(row => row.PluginName == "COBOL");
         cobol.State.Should().Be(PluginStateDto.PREMIUM);
@@ -467,7 +467,7 @@ public class SupportedLanguagesDialogViewModelTests
     [TestMethod]
     public void PremiumStandaloneLanguage_IsNotListed()
     {
-        var subject = CreateViewModelWith(new PluginStatusDisplay("Java", PluginStateDto.PREMIUM, null, string.Empty, Language.JAVA));
+        var subject = CreateViewModelWith(new PluginStatusDisplay("Java", PluginStateDto.PREMIUM, Language.JAVA));
 
         subject.LanguageRows.Should().BeEmpty();
     }
@@ -484,8 +484,8 @@ public class SupportedLanguagesDialogViewModelTests
 
     private static PluginStatusDisplay[] JavaAndCSharp() =>
     [
-        new("Java", PluginStateDto.DISABLED, null, string.Empty, Language.JAVA),
-        new("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CS)
+        new("Java", PluginStateDto.DISABLED, Language.JAVA),
+        new("C#", PluginStateDto.ACTIVE, Language.CS)
     ];
 
     private SupportedLanguagesDialogViewModel CreateViewModelWith(params PluginStatusDisplay[] plugins) => CreateViewModelWith(Array.Empty<Language>(), plugins);

@@ -63,8 +63,8 @@ public class FailedPluginNotificationTests
     public void PluginStatusesChanged_NoFailedPlugins_DoesNotShowNotification()
     {
         pluginStatusesStore.GetAll().Returns([
-            new PluginStatusDisplay("Java", PluginStateDto.ACTIVE, null, string.Empty, Language.JAVA),
-            new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, null, string.Empty, Language.CS)
+            new PluginStatusDisplay("Java", PluginStateDto.ACTIVE, Language.JAVA),
+            new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, Language.CS)
         ]);
 
         RaisePluginStatusesChanged();
@@ -77,9 +77,9 @@ public class FailedPluginNotificationTests
     public void PluginStatusesChanged_HasFailedPlugins_ShowsNotificationWithCorrectMessage()
     {
         pluginStatusesStore.GetAll().Returns([
-            new PluginStatusDisplay("Java", PluginStateDto.FAILED, null, string.Empty, Language.JAVA),
-            new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, null, string.Empty, Language.CS),
-            new PluginStatusDisplay("C++", PluginStateDto.FAILED, null, string.Empty, Language.CPP)
+            new PluginStatusDisplay("Java", PluginStateDto.FAILED, Language.JAVA),
+            new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, Language.CS),
+            new PluginStatusDisplay("C++", PluginStateDto.FAILED, Language.CPP)
         ]);
 
         RaisePluginStatusesChanged();
@@ -143,7 +143,7 @@ public class FailedPluginNotificationTests
     private void SetupFailedPlugins()
     {
         pluginStatusesStore.GetAll().Returns([
-            new PluginStatusDisplay("Java", PluginStateDto.FAILED, null, string.Empty, Language.JAVA)
+            new PluginStatusDisplay("Java", PluginStateDto.FAILED, Language.JAVA)
         ]);
     }
 

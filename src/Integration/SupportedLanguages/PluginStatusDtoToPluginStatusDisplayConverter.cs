@@ -19,8 +19,6 @@
  */
 
 using System.ComponentModel.Composition;
-using SonarLint.VisualStudio.Integration.Resources;
-using SonarLint.VisualStudio.Integration.Service;
 using SonarLint.VisualStudio.SLCore.Service.Plugin.Models;
 
 namespace SonarLint.VisualStudio.Integration.SupportedLanguages;
@@ -30,17 +28,5 @@ namespace SonarLint.VisualStudio.Integration.SupportedLanguages;
 internal class PluginStatusDtoToPluginStatusDisplayConverter : IPluginStatusDtoToPluginStatusDisplayConverter
 {
     public PluginStatusDisplay Convert(PluginStatusDto dto) =>
-        new(dto.pluginName, dto.state, dto.source, GetSourceText(dto), dto.language);
-
-    private static string GetSourceText(PluginStatusDto dto) =>
-        dto.source switch
-        {
-            ArtifactSourceDto.EMBEDDED or ArtifactSourceDto.ON_DEMAND =>
-                string.Format(Strings.PluginStatuses_SourceIde, VersionHelper.SonarLintVersion),
-            ArtifactSourceDto.SONARQUBE_SERVER =>
-                string.Format(Strings.PluginStatuses_SourceServer, dto.serverVersion),
-            ArtifactSourceDto.SONARQUBE_CLOUD =>
-                Strings.PluginStatuses_SourceCloud,
-            _ => string.Empty
-        };
+        new(dto.pluginName, dto.state, dto.language);
 }

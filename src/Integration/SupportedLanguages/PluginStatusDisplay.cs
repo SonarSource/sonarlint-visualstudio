@@ -23,11 +23,9 @@ using SonarLint.VisualStudio.SLCore.Service.Plugin.Models;
 
 namespace SonarLint.VisualStudio.Integration.SupportedLanguages;
 
-public class PluginStatusDisplay(string pluginName, PluginStateDto state, ArtifactSourceDto? source, string sourceText, Language language)
+public class PluginStatusDisplay(string pluginName, PluginStateDto state, Language language)
 {
     public string PluginName { get; } = pluginName;
     public PluginStateDto State { get; } = state;
-    public ArtifactSourceDto? Source { get; } = source;
-    public string SourceText { get; } = sourceText;
     public Language Language { get; } = language;
 }

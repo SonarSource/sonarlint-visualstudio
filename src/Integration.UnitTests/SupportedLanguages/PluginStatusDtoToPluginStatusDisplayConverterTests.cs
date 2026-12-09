@@ -18,8 +18,6 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
-using SonarLint.VisualStudio.Integration.Resources;
-using SonarLint.VisualStudio.Integration.Service;
 using SonarLint.VisualStudio.Integration.SupportedLanguages;
 using SonarLint.VisualStudio.SLCore.Service.Plugin.Models;
 using SonarLint.VisualStudio.TestInfrastructure;
@@ -51,7 +49,7 @@ public class PluginStatusDtoToPluginStatusDisplayConverterTests
     }
 
     [TestMethod]
-    public void Convert_EmbeddedSource_ReturnsExtensionVersionText()
+    public void Convert_CopiesNameLanguageAndState()
     {
         var dto = new PluginStatusDto(Language.CS, "C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, "1.0", null, null);
 
@@ -60,51 +58,10 @@ public class PluginStatusDtoToPluginStatusDisplayConverterTests
         display.PluginName.Should().Be("C#");
         display.Language.Should().Be(Language.CS);
         display.State.Should().Be(PluginStateDto.ACTIVE);
-        display.Source.Should().Be(ArtifactSourceDto.EMBEDDED);
-        display.SourceText.Should().Be(string.Format(Strings.PluginStatuses_SourceIde, VersionHelper.SonarLintVersion));
     }
 
     [TestMethod]
-    public void Convert_OnDemandSource_ReturnsExtensionVersionText()
-    {
-        var dto = new PluginStatusDto(Language.CS, "C#", PluginStateDto.DOWNLOADING, ArtifactSourceDto.ON_DEMAND, "1.0", null, null);
-
-        var display = testSubject.Convert(dto);
-
-        display.PluginName.Should().Be("C#");
-        display.State.Should().Be(PluginStateDto.DOWNLOADING);
-        display.Source.Should().Be(ArtifactSourceDto.ON_DEMAND);
-        display.SourceText.Should().Be(string.Format(Strings.PluginStatuses_SourceIde, VersionHelper.SonarLintVersion));
-    }
-
-    [TestMethod]
-    public void Convert_SonarQubeServerSource_ReturnsServerVersionText()
-    {
-        var dto = new PluginStatusDto(Language.PYTHON, "Python", PluginStateDto.SYNCED, ArtifactSourceDto.SONARQUBE_SERVER, "2.0", "1.5", "10.8.1");
-
-        var display = testSubject.Convert(dto);
-
-        display.PluginName.Should().Be("Python");
-        display.State.Should().Be(PluginStateDto.SYNCED);
-        display.Source.Should().Be(ArtifactSourceDto.SONARQUBE_SERVER);
-        display.SourceText.Should().Be(string.Format(Strings.PluginStatuses_SourceServer, "10.8.1"));
-    }
-
-    [TestMethod]
-    public void Convert_SonarQubeCloudSource_ReturnsCloudText()
-    {
-        var dto = new PluginStatusDto(Language.JS, "JS", PluginStateDto.ACTIVE, ArtifactSourceDto.SONARQUBE_CLOUD, "1.0", null, null);
-
-        var display = testSubject.Convert(dto);
-
-        display.PluginName.Should().Be("JS");
-        display.State.Should().Be(PluginStateDto.ACTIVE);
-        display.Source.Should().Be(ArtifactSourceDto.SONARQUBE_CLOUD);
-        display.SourceText.Should().Be(Strings.PluginStatuses_SourceCloud);
-    }
-
-    [TestMethod]
-    public void Convert_NullSource_ReturnsEmptyString()
+    public void Convert_DoesNotRequireASource()
     {
         var dto = new PluginStatusDto(Language.GO, "Go", PluginStateDto.FAILED, null, null, null, null);
 
@@ -112,7 +69,6 @@ public class PluginStatusDtoToPluginStatusDisplayConverterTests
 
         display.PluginName.Should().Be("Go");
         display.State.Should().Be(PluginStateDto.FAILED);
-        display.Source.Should().BeNull();
-        display.SourceText.Should().BeEmpty();
+        display.Language.Should().Be(Language.GO);
     }
 }
