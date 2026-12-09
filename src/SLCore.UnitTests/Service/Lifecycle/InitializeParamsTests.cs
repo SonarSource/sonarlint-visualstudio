@@ -70,7 +70,8 @@ public class InitializeParamsTests
             new TelemetryMigrationDto(true, new DateTimeOffset(2024, 07, 30, 14, 46, 28, TimeSpan.FromHours(1)), 123),
             new LanguageSpecificRequirements(new JsTsRequirementsDto("node", "bundlePath")),
             automaticAnalysisEnabled: true,
-            logLevel: SlCoreBackendLogLevel.Info
+            logLevel: SlCoreBackendLogLevel.Info,
+            standaloneEnabledLanguages: [Language.JS]
         );
 
         const string expectedString = """
@@ -169,12 +170,8 @@ public class InitializeParamsTests
                                         },
                                         "automaticAnalysisEnabled": true,
                                         "logLevel": "INFO",
-                                        "standaloneEnabledLanguages": null,
-                                        "enabledLanguagesInStandaloneMode": [
+                                        "standaloneEnabledLanguages": [
                                           "JS"
-                                        ],
-                                        "extraEnabledLanguagesInConnectedMode": [
-                                          "CPP"
                                         ]
                                       }
                                       """;

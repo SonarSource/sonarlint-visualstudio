@@ -18,7 +18,6 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
-using Newtonsoft.Json;
 using SonarLint.VisualStudio.SLCore.Common.Models;
 using SonarLint.VisualStudio.SLCore.Service.Connection.Models;
 using SonarLint.VisualStudio.SLCore.Service.Lifecycle.Models;
@@ -50,13 +49,7 @@ namespace SonarLint.VisualStudio.SLCore.Service.Lifecycle
         LanguageSpecificRequirements? languageSpecificRequirements,
         bool automaticAnalysisEnabled,
         string logLevel,
-        IReadOnlyCollection<Language>? standaloneEnabledLanguages = null)
+        IReadOnlyCollection<Language>? standaloneEnabledLanguages)
     {
-        // Backends released before the rename read only these names. Newer backends accept both.
-        [JsonProperty("enabledLanguagesInStandaloneMode")]
-        public IReadOnlyCollection<Language>? LegacyEnabledLanguagesInStandaloneMode => supportedLanguagesInStandaloneMode;
-
-        [JsonProperty("extraEnabledLanguagesInConnectedMode")]
-        public IReadOnlyCollection<Language>? LegacyExtraEnabledLanguagesInConnectedMode => extraSupportedLanguagesInConnectedMode;
     }
 }
