@@ -24,5 +24,5 @@ namespace SonarLint.VisualStudio.SLCore.Configuration;
 
 internal interface ISlCoreTelemetryMigrationProvider
 {
-    TelemetryMigrationDto Get();
+    TelemetryMigrationDto? Get();
 }

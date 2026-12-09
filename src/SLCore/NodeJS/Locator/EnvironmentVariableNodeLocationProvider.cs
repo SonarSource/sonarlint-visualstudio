@@ -37,7 +37,7 @@ namespace SonarLint.VisualStudio.SLCore.NodeJS.Locator
             this.logger = logger;
         }
 
-        public string Get()
+        public string? Get()
         {
             logger.WriteLine(LocatorResources.INFO_CheckingEnvVar, NodeJsPathEnvVar);
             var nodeExePath = Environment.GetEnvironmentVariable(NodeJsPathEnvVar);

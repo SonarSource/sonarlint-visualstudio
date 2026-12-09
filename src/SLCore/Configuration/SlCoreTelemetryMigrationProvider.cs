@@ -36,7 +36,7 @@ internal class SlCoreTelemetryMigrationProvider : ISlCoreTelemetryMigrationProvi
         this.telemetryDataRepository = telemetryDataRepository;
     }
 
-    public TelemetryMigrationDto Get()
+    public TelemetryMigrationDto? Get()
     {
         var telemetryData = telemetryDataRepository.ReadTelemetryData();
 

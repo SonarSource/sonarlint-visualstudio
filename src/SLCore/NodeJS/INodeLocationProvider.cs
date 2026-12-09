@@ -26,5 +26,5 @@ public interface INodeLocationProvider
     /// <summary>
     /// Returns `node.exe` file location if set by user
     /// </summary>
-    string Get();
+    string? Get();
 }

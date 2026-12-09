@@ -101,7 +101,7 @@ namespace SonarLint.VisualStudio.SLCore.Listener.Analysis
             return impacts.OrderByDescending(i => i.impactSeverity).ThenByDescending(i => i.softwareQuality).First().ToImpact();
         }
 
-        private static IAnalysisIssueLocation GetAnalysisIssueLocation(string filePath, string message, TextRangeDto? textRangeDto) =>
+        private static IAnalysisIssueLocation GetAnalysisIssueLocation(string? filePath, string? message, TextRangeDto? textRangeDto) =>
             new AnalysisIssueLocation(message, filePath, CopyTextRange(textRangeDto));
 
         private static TextRange? CopyTextRange(TextRangeDto? textRangeDto)
@@ -134,7 +134,7 @@ namespace SonarLint.VisualStudio.SLCore.Listener.Analysis
         }
 
         private static IAnalysisIssueFlow GetAnalysisIssueFlow(IEnumerable<IssueLocationDto> flowLocations) =>
-            new AnalysisIssueFlow(flowLocations.Select(l => GetAnalysisIssueLocation(l.fileUri.LocalPath, l.message, l.textRange)).ToList());
+            new AnalysisIssueFlow(flowLocations.Select(l => GetAnalysisIssueLocation(l.fileUri?.LocalPath, l.message, l.textRange)).ToList());
 
         private static IQuickFixBase? GetQuickFix(FileUri fileURi, QuickFixDto quickFixDto)
         {
