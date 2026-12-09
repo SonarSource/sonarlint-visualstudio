@@ -136,8 +136,8 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.SonarLintTagger
             manualResetEvent.Set();
 
             WaitForRunnerToFinish(testSubject, testLogger);
-            // Pause for any final progress steps to be reported before checking the progressRecorder below
-            Thread.Sleep(200);
+            // Wait for any final progress steps to be reported before checking the progressRecorder below
+            SpinWait.SpinUntil(() => progressRecorder.Notifications.Count >= 2, TimeSpan.FromSeconds(3));
 
             VerifyFirstOperationExecutedAndJobCancelled(testSubject, op1Executed, op2Executed, progressRecorder);
         }

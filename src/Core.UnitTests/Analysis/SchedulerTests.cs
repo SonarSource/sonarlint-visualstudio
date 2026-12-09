@@ -99,16 +99,16 @@ namespace SonarLint.VisualStudio.Core.UnitTests.Analysis
             var thirdJob = SetupJobAction(out var getThirdToken);
 
             testSubject.Schedule("test path", firstJob.Object, 1);
-            Thread.Sleep(100);
 
             var firstToken = getFirstToken();
+            firstToken.WaitHandle.WaitOne(1000);
             firstToken.IsCancellationRequested.Should().BeTrue();
             firstJob.Verify(x => x(firstToken), Times.Once);
 
             testSubject.Schedule("test path", secondJob.Object, 1);
-            Thread.Sleep(100);
 
             var secondToken = getSecondToken();
+            secondToken.WaitHandle.WaitOne(1000);
             secondToken.IsCancellationRequested.Should().BeTrue();
             secondJob.Verify(x => x(secondToken), Times.Once);
 
