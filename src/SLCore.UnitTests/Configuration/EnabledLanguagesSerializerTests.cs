@@ -43,6 +43,46 @@ public class EnabledLanguagesSerializerTests
         EnabledLanguagesSerializer.Deserialize("JAVA,0,42,+1,-1").Should().BeEquivalentTo([Language.JAVA]);
 
     [TestMethod]
+    public void Deserialize_AcceptsValidNames() =>
+        EnabledLanguagesSerializer.Deserialize("CS,VBNET,SECRETS").Should().BeEquivalentTo([Language.CS, Language.VBNET, Language.SECRETS]);
+
+    [TestMethod]
+    public void Deserialize_TrimsSurroundingSpaces() =>
+        EnabledLanguagesSerializer.Deserialize(" CS , JS ").Should().BeEquivalentTo([Language.CS, Language.JS]);
+
+    [TestMethod]
+    public void Deserialize_IgnoresUnknownNamesNextToValidNames() =>
+        EnabledLanguagesSerializer.Deserialize("NOT_A_LANGUAGE,CS").Should().BeEquivalentTo([Language.CS]);
+
+    [TestMethod]
+    public void Deserialize_IgnoresAnUndefinedNumber() =>
+        EnabledLanguagesSerializer.Deserialize("CS,42").Should().BeEquivalentTo([Language.CS]);
+
+    [TestMethod]
+    public void Deserialize_IgnoresANegativeNumber() =>
+        EnabledLanguagesSerializer.Deserialize("-1").Should().BeEmpty();
+
+    [TestMethod]
+    public void Deserialize_IgnoresTheNumberOfADefinedLanguage()
+    {
+        var number = ((int)Language.CS).ToString();
+
+        EnabledLanguagesSerializer.Deserialize(number).Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public void Deserialize_IgnoresSignedNumbersOfDefinedLanguages()
+    {
+        var number = ((int)Language.CS).ToString();
+
+        EnabledLanguagesSerializer.Deserialize($"+{number},-0,+0").Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public void Deserialize_IgnoresANameStartingWithADigit() =>
+        EnabledLanguagesSerializer.Deserialize("1CS,CS").Should().BeEquivalentTo([Language.CS]);
+
+    [TestMethod]
     public void Serialize_OrdersLanguageNames() =>
         EnabledLanguagesSerializer.Serialize([Language.JS, Language.JAVA, Language.JS]).Should().Be("JAVA,JS");
 }

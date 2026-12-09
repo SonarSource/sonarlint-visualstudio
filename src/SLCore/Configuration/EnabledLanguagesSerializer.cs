@@ -52,10 +52,11 @@ public static class EnabledLanguagesSerializer
                 continue;
             }
 
-            // Only exact enum names are accepted: Enum.TryParse alone would also turn numeric strings into undefined values.
-            if (Enum.IsDefined(typeof(Language), trimmed))
+            // Only defined enum names are accepted. Enum.TryParse also parses numeric text such as "42", "1" or "+1",
+            // so the value must be defined and the name must not start with a digit or a sign, which no enum name does.
+            if (Enum.TryParse(trimmed, out Language language) && Enum.IsDefined(typeof(Language), language) && !char.IsDigit(trimmed[0]) && trimmed[0] != '+' && trimmed[0] != '-')
             {
-                languages.Add((Language)Enum.Parse(typeof(Language), trimmed));
+                languages.Add(language);
             }
         }
 
