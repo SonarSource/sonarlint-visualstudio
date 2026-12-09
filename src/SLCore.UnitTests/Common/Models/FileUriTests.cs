@@ -68,7 +68,6 @@ public class FileUriTests
     [DataRow(@"C:\file1.cs", @"C:\file2.cs", false)]
     [DataRow(@"C:\my folder\file1.cs", @"C:\my folder\file1.cs", true)]
     [DataRow(@"C:\my folder\file1.cs", @"C:\my folder\file2.cs", false)]
-    [DataRow(@"C:\my folder\file1.cs", @"C:\my folder\file2.cs", false)]
     [DataRow(@"\\server\my folder\file1.cs", @"\\server\my folder\file1.cs", true)]
     [DataRow(@"\\server\my folder\file1.cs", @"C:\my folder\file1.cs", false)]
     public void EqualsAndHashCode_BasedOnFilePath(string filePath1, string filePath2, bool isEqual)
