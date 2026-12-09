@@ -25,6 +25,8 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.SonarLintTagger;
 [TestClass]
 public class ResettableOneShotTimerTests
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public async Task ResettableOneShotTimer_SmokeTest()
     {
@@ -34,7 +36,7 @@ public class ResettableOneShotTimerTests
         testSubject.Elapsed += eventHandler;
 
         testSubject.Reset(timerTimeSpan);
-        await Task.Delay(2 * (int)timerTimeSpan.TotalMilliseconds);
+        await Task.Delay(2 * (int)timerTimeSpan.TotalMilliseconds, TestContext.CancellationToken);
 
         eventHandler.ReceivedWithAnyArgs(1).Invoke(default, default);
     }
