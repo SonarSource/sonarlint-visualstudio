@@ -156,6 +156,11 @@
                         <Setter TargetName="StatusDot" Property="Visibility" Value="Visible" />
                         <Setter TargetName="StatusText" Property="Text" Value="{x:Static res:Strings.PluginStatuses_StatusActive}" />
                     </DataTrigger>
+                    <DataTrigger Binding="{Binding State}" Value="{x:Static models:PluginStateDto.DISABLED}">
+                        <Setter TargetName="StatusDot" Property="Fill" Value="Gray" />
+                        <Setter TargetName="StatusDot" Property="Visibility" Value="Visible" />
+                        <Setter TargetName="StatusText" Property="Text" Value="{x:Static res:Strings.PluginStatuses_StatusDisabled}" />
+                    </DataTrigger>
                 </DataTemplate.Triggers>
             </DataTemplate>
 

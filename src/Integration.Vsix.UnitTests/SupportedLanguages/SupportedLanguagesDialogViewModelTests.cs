@@ -28,6 +28,7 @@ using SonarLint.VisualStudio.Integration.Vsix.Resources;
 using SonarLint.VisualStudio.Integration.Vsix.SupportedLanguages;
 using SonarLint.VisualStudio.SLCore;
 using SonarLint.VisualStudio.SLCore.Service.Plugin.Models;
+using Language = SonarLint.VisualStudio.SLCore.Common.Models.Language;
 
 namespace SonarLint.VisualStudio.Integration.UnitTests.SupportedLanguages;
 
@@ -243,6 +244,16 @@ public class SupportedLanguagesDialogViewModelTests
 
         slCoreHandler.Received(1).ForceRestartSloop();
         pluginStatusesStore.Received(1).Clear();
+    }
+
+    [TestMethod]
+    public void DisabledLanguages_StayVisible()
+    {
+        SimulatePluginStatusesChanged(
+            new PluginStatusDisplay("Java", PluginStateDto.DISABLED, null, string.Empty, Language.JAVA),
+            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, null, string.Empty, Language.COBOL));
+
+        testSubject.DisplayedPlugins.Select(plugin => plugin.PluginName).Should().BeEquivalentTo("Java");
     }
 
     [TestMethod]

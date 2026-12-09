@@ -30,7 +30,7 @@ namespace SonarLint.VisualStudio.Integration.SupportedLanguages;
 internal class PluginStatusDtoToPluginStatusDisplayConverter : IPluginStatusDtoToPluginStatusDisplayConverter
 {
     public PluginStatusDisplay Convert(PluginStatusDto dto) =>
-        new(dto.pluginName, dto.state, dto.source, GetSourceText(dto));
+        new(dto.pluginName, dto.state, dto.source, GetSourceText(dto), dto.language);
 
     private static string GetSourceText(PluginStatusDto dto) =>
         dto.source switch

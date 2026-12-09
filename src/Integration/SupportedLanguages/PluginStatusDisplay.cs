@@ -18,14 +18,16 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+using SonarLint.VisualStudio.SLCore.Common.Models;
 using SonarLint.VisualStudio.SLCore.Service.Plugin.Models;
 
 namespace SonarLint.VisualStudio.Integration.SupportedLanguages;
 
-public class PluginStatusDisplay(string pluginName, PluginStateDto state, ArtifactSourceDto? source, string sourceText)
+public class PluginStatusDisplay(string pluginName, PluginStateDto state, ArtifactSourceDto? source, string sourceText, Language? language = null)
 {
     public string PluginName { get; } = pluginName;
     public PluginStateDto State { get; } = state;
     public ArtifactSourceDto? Source { get; } = source;
     public string SourceText { get; } = sourceText;
+    public Language? Language { get; } = language;
 }
