@@ -28,6 +28,8 @@ namespace SonarLint.VisualStudio.ConnectedMode.UnitTests.Helpers;
 [TestClass]
 public class CancellableActionRunnerTests
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void MefCtor_CheckExports()
     {
@@ -88,7 +90,7 @@ public class CancellableActionRunnerTests
             {
                 tokens.Add(ct);
                 return Task.CompletedTask;
-            })));
+            }), TestContext.CancellationToken));
         }
 
         await Task.WhenAll(tasks);
