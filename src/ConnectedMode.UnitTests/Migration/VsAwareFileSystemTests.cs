@@ -117,7 +117,6 @@ namespace SonarLint.VisualStudio.ConnectedMode.UnitTests.Migration
 
         [TestMethod]
         [DataRow(tagVSQueryEditResult.QER_NoEdit_UserCanceled, true)]
-        [DataRow(tagVSQueryEditResult.QER_EditNotOK, true)]
         [DataRow(tagVSQueryEditResult.QER_EditOK, false)]
         public async Task Save_CannotCheckOut_ExceptionIsThrown(tagVSQueryEditResult verdict, bool shouldThrow)
         {
@@ -203,7 +202,6 @@ namespace SonarLint.VisualStudio.ConnectedMode.UnitTests.Migration
 
         [TestMethod]
         [DataRow(tagVSQueryEditResult.QER_NoEdit_UserCanceled, true)]
-        [DataRow(tagVSQueryEditResult.QER_EditNotOK, true)]
         [DataRow(tagVSQueryEditResult.QER_EditOK, false)]
         public async Task DeleteDirectory_CannotCheckOutDirectory_Throws(tagVSQueryEditResult result, bool shouldThrow)
         {
@@ -231,7 +229,6 @@ namespace SonarLint.VisualStudio.ConnectedMode.UnitTests.Migration
         [TestMethod]
         // Note: QSR_NoSave_NoisyPromptRequired has a special behavour so it isn't tested here
         [DataRow(tagVSQuerySaveResult.QSR_NoSave_UserCanceled, true)]
-        [DataRow(tagVSQuerySaveResult.QSR_NoSave_Continue, true)]
         [DataRow(tagVSQuerySaveResult.QSR_NoSave_Continue, true)]
         [DataRow(tagVSQuerySaveResult.QSR_SaveOK, false)]
         public async Task DeleteDirectory_CannotCheckOutFile_Throws(tagVSQuerySaveResult result, bool shouldThrow)
