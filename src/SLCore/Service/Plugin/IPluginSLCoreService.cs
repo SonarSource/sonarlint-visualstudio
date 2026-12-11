@@ -30,4 +30,10 @@ public interface IPluginSLCoreService : ISLCoreService
     /// Gets plugin statuses from SLCORE.
     /// </summary>
     Task<GetPluginStatusesResponse> GetPluginStatusesAsync(GetPluginStatusesParams parameters);
+
+    /// <summary>
+    /// Replaces the languages the user wants analyzed. Languages outside the IDE catalog are ignored.
+    /// Plugins are reloaded so the new selection applies without restarting the backend.
+    /// </summary>
+    void SetStandaloneEnabledLanguages(SetStandaloneEnabledLanguagesParams parameters);
 }

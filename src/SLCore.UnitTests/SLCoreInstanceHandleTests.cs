@@ -56,6 +56,7 @@ public class SLCoreInstanceHandleTests
 
     private static readonly BoundServerProject Binding = new("solution", "projectKey", new ServerConnection.SonarQube(new Uri("http://localhost")));
 
+    private static readonly List<Language> EnabledLanguages = [Language.CS, Language.JS];
     private static readonly List<string> JarList = new() { "jar1" };
     private static readonly Dictionary<string, string> ConnectedModeJarList = new() { { "key", "jar1" } };
     private static readonly List<string> DisabledAnalysisPluginKeys = [Language.CS.GetPluginKey()];
@@ -76,6 +77,7 @@ public class SLCoreInstanceHandleTests
     private ISlCoreTelemetryMigrationProvider telemetryMigrationProvider;
     private IFocusOnNewCodeService focusOnNewCodeService;
     private ISonarLintSettings sonarLintSettings;
+    private IEnabledLanguagesService enabledLanguagesService;
 
     [TestInitialize]
     public void TestInitialize()
@@ -98,6 +100,8 @@ public class SLCoreInstanceHandleTests
         focusOnNewCodeService.Current.Returns(new FocusOnNewCodeStatus(false));
         sonarLintSettings = Substitute.For<ISonarLintSettings>();
         sonarLintSettings.DaemonLogLevel.Returns(DaemonLogLevel.Minimal);
+        enabledLanguagesService = Substitute.For<IEnabledLanguagesService>();
+        enabledLanguagesService.EffectiveEnabledLanguages().Returns(EnabledLanguages);
 
         testSubject = new SLCoreInstanceHandle(
             slCoreRpcFactory,
@@ -114,6 +118,7 @@ public class SLCoreInstanceHandleTests
             slCoreRuleSettingsProvider,
             telemetryMigrationProvider,
             focusOnNewCodeService,
+            enabledLanguagesService,
             sonarLintSettings,
             threadHandling);
     }
@@ -167,7 +172,8 @@ public class SLCoreInstanceHandleTests
                 && parameters.languageSpecificRequirements.jsTsRequirements.bundlePath == esLintBridgePath
                 && parameters.telemetryMigration == telemetryMigrationDto
                 && parameters.automaticAnalysisEnabled
-                && parameters.logLevel == SlCoreBackendLogLevel.Info));
+                && parameters.logLevel == SlCoreBackendLogLevel.Info
+                && parameters.standaloneEnabledLanguages == EnabledLanguages));
             activeSolutionBoundTracker.InitializationProcessor.InitializeAsync();
             configScopeUpdater.UpdateConfigScopeForCurrentSolution(Binding);
         });
@@ -184,8 +190,19 @@ public class SLCoreInstanceHandleTests
         testSubject.InitializeAsync();
 
         var initializeParams = (InitializeParams)rpcManager.ReceivedCalls().Single().GetArguments().Single()!;
-        initializeParams.enabledLanguagesInStandaloneMode.Should().BeSameAs(standalone);
-        initializeParams.extraEnabledLanguagesInConnectedMode.Should().BeSameAs(connected);
+        initializeParams.supportedLanguagesInStandaloneMode.Should().BeSameAs(standalone);
+        initializeParams.extraSupportedLanguagesInConnectedMode.Should().BeSameAs(connected);
+    }
+
+    [TestMethod]
+    public void Initialize_PassesTheEffectiveEnabledLanguages()
+    {
+        SetUpFullConfiguration(out _);
+
+        testSubject.InitializeAsync();
+
+        var initializeParams = (InitializeParams)rpcManager.ReceivedCalls().Single().GetArguments().Single()!;
+        initializeParams.standaloneEnabledLanguages.Should().BeSameAs(EnabledLanguages);
     }
 
     [TestMethod]

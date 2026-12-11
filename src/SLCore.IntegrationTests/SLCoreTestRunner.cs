@@ -148,6 +148,7 @@ public sealed class SLCoreTestRunner : IDisposable
                 slCoreRulesSettingsProvider,
                 Substitute.For<ISlCoreTelemetryMigrationProvider>(),
                 focusOnNewCodeService,
+                CreateEnabledLanguagesServiceWithAllLanguagesEnabled(sLCoreLanguageProvider),
                 Substitute.For<ISonarLintSettings>(),
                 new NoOpThreadHandler());
 
@@ -175,6 +176,16 @@ public sealed class SLCoreTestRunner : IDisposable
         {
             slCoreLogger.LogMessageAdded -= eventHandler;
         }
+    }
+
+    private static IEnabledLanguagesService CreateEnabledLanguagesServiceWithAllLanguagesEnabled(ISLCoreLanguageProvider languageProvider)
+    {
+        // Without a saved choice only the default languages are enabled, so the tests enable every standalone language.
+        // The value is computed before configuring the substitute: reading another substitute inside Returns breaks NSubstitute.
+        var allStandaloneLanguages = languageProvider.LanguagesInStandaloneMode.ToList();
+        var enabledLanguagesService = Substitute.For<IEnabledLanguagesService>();
+        enabledLanguagesService.EffectiveEnabledLanguages().Returns(allStandaloneLanguages);
+        return enabledLanguagesService;
     }
 
     private static void SetLanguagesConfigurationToDefaults(ISLCoreLanguageProvider languageProvider)

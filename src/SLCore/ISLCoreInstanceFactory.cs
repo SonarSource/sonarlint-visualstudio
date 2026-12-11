@@ -56,6 +56,7 @@ internal class SLCoreInstanceFactory : ISLCoreInstanceFactory
     private readonly ISlCoreTelemetryMigrationProvider telemetryMigrationProvider;
     private readonly IEsLintBridgeLocator esLintBridgeLocator;
     private readonly IFocusOnNewCodeService focusOnNewCodeService;
+    private readonly IEnabledLanguagesService enabledLanguagesService;
     private readonly ISonarLintSettings sonarLintSettings;
 
     [ImportingConstructor]
@@ -74,6 +75,7 @@ internal class SLCoreInstanceFactory : ISLCoreInstanceFactory
         ISlCoreTelemetryMigrationProvider telemetryMigrationProvider,
         IEsLintBridgeLocator esLintBridgeLocator,
         IFocusOnNewCodeService focusOnNewCodeService,
+        IEnabledLanguagesService enabledLanguagesService,
         ISonarLintSettings sonarLintSettings,
         IThreadHandling threadHandling)
     {
@@ -91,6 +93,7 @@ internal class SLCoreInstanceFactory : ISLCoreInstanceFactory
         this.telemetryMigrationProvider = telemetryMigrationProvider;
         this.esLintBridgeLocator = esLintBridgeLocator;
         this.focusOnNewCodeService = focusOnNewCodeService;
+        this.enabledLanguagesService = enabledLanguagesService;
         this.sonarLintSettings = sonarLintSettings;
         this.threadHandling = threadHandling;
     }
@@ -111,6 +114,7 @@ internal class SLCoreInstanceFactory : ISLCoreInstanceFactory
             slCoreRuleSettingsProvider,
             telemetryMigrationProvider,
             focusOnNewCodeService,
+            enabledLanguagesService,
             sonarLintSettings,
             threadHandling);
 }
