@@ -23,7 +23,7 @@ namespace SonarLint.VisualStudio.Core.UnitTests
     [TestClass]
     public class LanguageTests
     {
-        private readonly PluginInfo pluginInfo = new("pluginKey", "filePattern");
+        private readonly PluginInfo pluginInfo = new("pluginKey");
         private const string RepoKey = "repoKey";
 
         [TestMethod]
@@ -139,26 +139,26 @@ namespace SonarLint.VisualStudio.Core.UnitTests
         [TestMethod]
         public void Language_HasCorrectPlugin()
         {
-            LanguageHasExpectedPlugin(Language.CSharp, "sqvsroslyn", "sonarqube-ide-visualstudio-roslyn-plugin-(\\d+\\.\\d+\\.\\d+\\.\\d+)\\.jar");
-            LanguageHasExpectedAdditionalPlugins(Language.CSharp, [new("csharpenterprise", "sonar-csharp-enterprise-plugin-(\\d+\\.\\d+\\.\\d+\\.\\d+)\\.jar", isEnabledForAnalysis: false)]);
-            LanguageHasExpectedPlugin(Language.VBNET, "sqvsroslyn", "sonarqube-ide-visualstudio-roslyn-plugin-(\\d+\\.\\d+\\.\\d+\\.\\d+)\\.jar");
-            LanguageHasExpectedAdditionalPlugins(Language.VBNET, [new("vbnetenterprise", "sonar-vbnet-enterprise-plugin-(\\d+\\.\\d+\\.\\d+\\.\\d+)\\.jar", isEnabledForAnalysis: false)]);
+            LanguageHasExpectedPlugin(Language.CSharp, "sqvsroslyn");
+            LanguageHasExpectedAdditionalPlugins(Language.CSharp, [new("csharpenterprise", isEnabledForAnalysis: false)]);
+            LanguageHasExpectedPlugin(Language.VBNET, "sqvsroslyn");
+            LanguageHasExpectedAdditionalPlugins(Language.VBNET, [new("vbnetenterprise", isEnabledForAnalysis: false)]);
 
-            LanguageHasExpectedPlugin(Language.Cpp, "cpp", "sonar-cfamily-plugin-(\\d+\\.\\d+\\.\\d+\\.\\d+)\\.jar");
-            LanguageHasExpectedPlugin(Language.C, "cpp", "sonar-cfamily-plugin-(\\d+\\.\\d+\\.\\d+\\.\\d+)\\.jar");
+            LanguageHasExpectedPlugin(Language.Cpp, "cpp");
+            LanguageHasExpectedPlugin(Language.C, "cpp");
 
-            LanguageHasExpectedPlugin(Language.Js, "javascript", "sonar-javascript-plugin-(\\d+\\.\\d+\\.\\d+\\.\\d+)\\.jar");
-            LanguageHasExpectedPlugin(Language.Ts, "javascript", "sonar-javascript-plugin-(\\d+\\.\\d+\\.\\d+\\.\\d+)\\.jar");
-            LanguageHasExpectedPlugin(Language.Css, "javascript", "sonar-javascript-plugin-(\\d+\\.\\d+\\.\\d+\\.\\d+)\\.jar");
+            LanguageHasExpectedPlugin(Language.Js, "javascript");
+            LanguageHasExpectedPlugin(Language.Ts, "javascript");
+            LanguageHasExpectedPlugin(Language.Css, "javascript");
 
-            LanguageHasExpectedPlugin(Language.Secrets, "text", "sonar-text-plugin-(\\d+\\.\\d+\\.\\d+\\.\\d+)\\.jar");
-            LanguageHasExpectedPlugin(Language.Text, "text", "sonar-text-plugin-(\\d+\\.\\d+\\.\\d+\\.\\d+)\\.jar");
+            LanguageHasExpectedPlugin(Language.Secrets, "text");
+            LanguageHasExpectedPlugin(Language.Text, "text");
 
-            LanguageHasExpectedPlugin(Language.Html, "web", "sonar-html-plugin-(\\d+\\.\\d+\\.\\d+\\.\\d+)\\.jar");
+            LanguageHasExpectedPlugin(Language.Html, "web");
 
-            LanguageHasExpectedPlugin(Language.TSql, "tsql", null);
-            LanguageHasExpectedPlugin(Language.Shell, "iac", null);
-            LanguageHasExpectedPlugin(Language.AzurePipelines, "iac", null);
+            LanguageHasExpectedPlugin(Language.TSql, "tsql");
+            LanguageHasExpectedPlugin(Language.Shell, "iac");
+            LanguageHasExpectedPlugin(Language.AzurePipelines, "iac");
         }
 
         [TestMethod]
@@ -179,10 +179,9 @@ namespace SonarLint.VisualStudio.Core.UnitTests
             LanguageHasExpectedServerLanguageKey(Language.AzurePipelines, "azurepipelines");
         }
 
-        private static void LanguageHasExpectedPlugin(Language language, string pluginKey, string filePattern)
+        private static void LanguageHasExpectedPlugin(Language language, string pluginKey)
         {
             language.PluginInfo.Key.Should().Be(pluginKey);
-            language.PluginInfo.FilePattern.Should().Be(filePattern);
             language.PluginInfo.IsEnabledForAnalysis.Should().Be(true);
         }
 
@@ -191,7 +190,6 @@ namespace SonarLint.VisualStudio.Core.UnitTests
             foreach (var expectedPlugin in expectedPlugins)
             {
                 language.AdditionalPlugins.Should().Contain(x => x.Key == expectedPlugin.Key &&
-                                                                 x.FilePattern == expectedPlugin.FilePattern &&
                                                                  x.IsEnabledForAnalysis == expectedPlugin.IsEnabledForAnalysis);
             }
         }

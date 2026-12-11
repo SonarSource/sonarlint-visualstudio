@@ -37,6 +37,10 @@ public class SLCoreEmbeddedPluginProvider : ISLCoreEmbeddedPluginProvider
 {
     private const string JarFolderName = "DownloadedJars";
 
+    // The only analyzer that is bundled in the VSIX and handed over to SLCore for connected mode.
+    // The other analyzers are downloaded on demand by SLCore.
+    private const string RoslynPluginJarPattern = "sonarqube-ide-visualstudio-roslyn-plugin-(\\d+\\.\\d+\\.\\d+\\.\\d+)\\.jar";
+
     private readonly IFileSystem fileSystem;
     private readonly ILogger logger;
     private readonly ILanguageProvider languageProvider;
@@ -74,14 +78,11 @@ public class SLCoreEmbeddedPluginProvider : ISLCoreEmbeddedPluginProvider
     public Dictionary<string, string> ListConnectedModeEmbeddedPluginPathsByKey()
     {
         var connectedModeEmbeddedPluginPathsByKey = new Dictionary<string, string>();
-        var embeddedPluginFilePaths = ListJarFiles();
+        var roslynPluginKey = Language.CSharp.PluginInfo.Key;
 
-        foreach (var plugin in StandalonePlugins)
+        if (GetPathByPluginKey(ListJarFiles(), roslynPluginKey, RoslynPluginJarPattern) is { } pluginFilePath)
         {
-            if (GetPathByPluginKey(embeddedPluginFilePaths, plugin.Key, plugin.FilePattern) is { } pluginFilePath)
-            {
-                connectedModeEmbeddedPluginPathsByKey.Add(plugin.Key, pluginFilePath);
-            }
+            connectedModeEmbeddedPluginPathsByKey.Add(roslynPluginKey, pluginFilePath);
         }
 
         return connectedModeEmbeddedPluginPathsByKey;

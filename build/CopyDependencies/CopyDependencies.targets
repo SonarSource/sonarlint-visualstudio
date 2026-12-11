@@ -27,7 +27,7 @@
 
   <Target Name="CopyJars">
     <ItemGroup>
-      <!-- CFamily analyzer is excluded from packaging, downloaded at runtime-->
+      <!-- The CFamily, JavaScript, HTML and Secrets analyzers are excluded from packaging, SLCore downloads them at runtime -->
       <SourceJars Include="$(JarDownloadDir)\sonar-csharp-enterprise-plugin-$(EmbeddedSonarAnalyzerVersion).jar" />
       <SourceJars Include="$(JarDownloadDir)\sonar-vbnet-enterprise-plugin-$(EmbeddedSonarAnalyzerVersion).jar" />
       <SourceJars Include="$(JarDownloadDir)\sonarqube-ide-visualstudio-roslyn-plugin-$(EmbeddedSonarSqvsRoslynJarVersion).jar" />

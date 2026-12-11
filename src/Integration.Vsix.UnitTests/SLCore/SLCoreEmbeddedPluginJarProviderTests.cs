@@ -97,56 +97,47 @@ public class SLCoreEmbeddedPluginJarProviderTests
     }
 
     [TestMethod]
-    public void ListConnectedModeEmbeddedPluginPathsByKey_JarsExists_ContainsEntryForSecretsAndJavaScriptPlugin()
+    public void ListConnectedModeEmbeddedPluginPathsByKey_RoslynJarExists_ContainsOnlyTheRoslynPlugin()
     {
         MockFileSystem(true,
-            BuildJarFullPath("sonar-text-plugin-2.15.0.3845.jar"),
-            BuildJarFullPath("sonar-javascript-plugin-10.14.0.26080.jar"),
-            BuildJarFullPath("sonar-html-plugin-3.18.0.5605.jar"),
-            BuildJarFullPath("sonar-cfamily-plugin-6.58.0.74356.jar"),
-            BuildJarFullPath("sonar-csharp-plugin-6.58.0.74356.jar")
-        );
+            BuildJarFullPath("sonarqube-ide-visualstudio-roslyn-plugin-1.2.0.364.jar"),
+            BuildJarFullPath("sonar-csharp-enterprise-plugin-10.38.0.16364.jar"),
+            BuildJarFullPath("sonar-vbnet-enterprise-plugin-10.38.0.16364.jar"));
 
         var result = testSubject.ListConnectedModeEmbeddedPluginPathsByKey();
 
-        result.Count.Should().Be(4);
-        VerifyContainsPlugin(result, "text", "sonar-text-plugin-2.15.0.3845.jar");
-        VerifyContainsPlugin(result, "web", "sonar-html-plugin-3.18.0.5605.jar");
-        VerifyContainsPlugin(result, "javascript", "sonar-javascript-plugin-10.14.0.26080.jar");
-        VerifyContainsPlugin(result, "cpp", "sonar-cfamily-plugin-6.58.0.74356.jar");
+        result.Should().HaveCount(1);
+        VerifyContainsPlugin(result, "sqvsroslyn", "sonarqube-ide-visualstudio-roslyn-plugin-1.2.0.364.jar");
     }
 
     [TestMethod]
-    [DataRow("text", "sonar-text-plugin-2.15.0.3845.jar", "sonar-text-plugin-2.16.0.4008.jar")]
-    [DataRow("javascript", "sonar-javascript-plugin-10.14.0.26080.jar", "sonar-javascript-plugin-10.15.0.0080.jar")]
-    [DataRow("web", "sonar-html-plugin-10.14.0.26080.jar", "sonar-html-plugin-10.15.0.0080.jar")]
-    [DataRow("cpp", "sonar-cfamily-plugin-10.14.0.26080.jar", "sonar-cfamily-plugin-10.15.0.0080.jar")]
-    public void ListConnectedModeEmbeddedPluginPathsByKey_MultiplePluginVersionsExist_ReturnsTheFirstOneAndLogs(string pluginKey, string version1, string version2)
+    public void ListConnectedModeEmbeddedPluginPathsByKey_MultipleRoslynJarsExist_ReturnsTheFirstOneAndLogs()
     {
+        const string version1 = "sonarqube-ide-visualstudio-roslyn-plugin-1.2.0.364.jar";
+        const string version2 = "sonarqube-ide-visualstudio-roslyn-plugin-1.3.0.400.jar";
         MockFileSystem(true, BuildJarFullPath(version1), BuildJarFullPath(version2));
 
         var result = testSubject.ListConnectedModeEmbeddedPluginPathsByKey();
 
-        VerifyContainsPlugin(result, pluginKey, version1);
-        logger.Received(1).LogVerbose(Strings.ConnectedModeEmbeddedPluginJarLocator_MultipleJars, pluginKey);
+        VerifyContainsPlugin(result, "sqvsroslyn", version1);
+        logger.Received(1).LogVerbose(Strings.ConnectedModeEmbeddedPluginJarLocator_MultipleJars, "sqvsroslyn");
     }
 
     [TestMethod]
-    [DataRow("text", "sonar-text-plugin-2.15.0.3845.jar", "sonar-text-plugin-enterprise-2.15.0.3845.jar")]
-    [DataRow("text", "sonar-text-plugin-2.15.0.3845.jar", "sonar-html-plugin-2.15.0.3845.jar")]
-    [DataRow("javascript", "sonar-javascript-plugin-10.14.0.26080.jar", "sonar-javascript-plugin-enterprise-10.14.0.26080.jar")]
-    [DataRow("javascript", "sonar-javascript-plugin-10.14.0.26080.jar", "sonar-cfamily-plugin-10.14.0.26080.jar")]
-    [DataRow("web", "sonar-html-plugin-10.14.0.26080.jar", "sonar-html-plugin-enterprise-10.14.0.26080.jar")]
-    [DataRow("web", "sonar-html-plugin-10.14.0.26080.jar", "sonar-text-plugin-10.14.0.26080.jar")]
-    [DataRow("cpp", "sonar-cfamily-plugin-10.14.0.26080.jar", "sonar-cfamily-plugin-enterprise-10.14.0.26080.jar")]
-    [DataRow("cpp", "sonar-cfamily-plugin-10.14.0.26080.jar", "sonar-javascript-plugin-10.14.0.26080.jar")]
-    public void ListConnectedModeEmbeddedPluginPathsByKey_PluginsWithDifferentNameExists_ReturnsCorrectOne(string pluginKey, string correct, string wrong)
+    [DataRow("sonar-text-plugin-2.15.0.3845.jar")]
+    [DataRow("sonar-javascript-plugin-10.14.0.26080.jar")]
+    [DataRow("sonar-html-plugin-3.18.0.5605.jar")]
+    [DataRow("sonar-cfamily-plugin-6.58.0.74356.jar")]
+    [DataRow("sonar-csharp-enterprise-plugin-10.38.0.16364.jar")]
+    [DataRow("sonarqube-ide-visualstudio-roslyn-plugin-enterprise-1.2.0.364.jar")]
+    public void ListConnectedModeEmbeddedPluginPathsByKey_OnlyOtherJarsExist_ReturnsEmptyDictionaryAndLogs(string otherJar)
     {
-        MockFileSystem(true, BuildJarFullPath(wrong), BuildJarFullPath(correct));
+        MockFileSystem(true, BuildJarFullPath(otherJar));
 
         var result = testSubject.ListConnectedModeEmbeddedPluginPathsByKey();
 
-        VerifyContainsPlugin(result, pluginKey, correct);
+        result.Should().BeEmpty();
+        logger.Received(1).LogVerbose(Strings.ConnectedModeEmbeddedPluginJarLocator_JarsNotFound);
     }
 
     [TestMethod]
@@ -157,7 +148,7 @@ public class SLCoreEmbeddedPluginJarProviderTests
         var result = testSubject.ListConnectedModeEmbeddedPluginPathsByKey();
 
         result.Should().BeEmpty();
-        logger.Received(testSubject.StandalonePlugins.Count).LogVerbose(Strings.ConnectedModeEmbeddedPluginJarLocator_JarsNotFound);
+        logger.Received(1).LogVerbose(Strings.ConnectedModeEmbeddedPluginJarLocator_JarsNotFound);
     }
 
     [TestMethod]

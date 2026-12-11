@@ -58,6 +58,24 @@ public class VsixPackageTests
         vsix.Assemblies.Where(x => !x.Name.IsStrongNamed()).Select(x => x.PathInVsix).Should().BeEmpty();
     }
 
+    [TestMethod]
+    public void DownloadedJars_ContainOnlyTheRoslynAndEnterpriseDotnetPlugins()
+    {
+        var jars = vsix.Entries
+            .Where(entry => entry.StartsWith("DownloadedJars/", StringComparison.OrdinalIgnoreCase))
+            .Select(entry => entry.Substring("DownloadedJars/".Length))
+            .ToList();
+
+        jars.Should().HaveCount(3);
+        jars.Should().ContainSingle(jar => jar.StartsWith("sonar-csharp-enterprise-plugin-", StringComparison.Ordinal) && jar.EndsWith(".jar", StringComparison.Ordinal));
+        jars.Should().ContainSingle(jar => jar.StartsWith("sonar-vbnet-enterprise-plugin-", StringComparison.Ordinal) && jar.EndsWith(".jar", StringComparison.Ordinal));
+        jars.Should().ContainSingle(jar => jar.StartsWith("sonarqube-ide-visualstudio-roslyn-plugin-", StringComparison.Ordinal) && jar.EndsWith(".jar", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void EsLintBridge_IsNotPackaged() =>
+        vsix.Entries.Should().NotContain(entry => entry.StartsWith("EmbeddedEsLintBridge/", StringComparison.OrdinalIgnoreCase));
+
     private static IEnumerable<string> FindSourceProblems(AsmRefBaseline baseline, Dictionary<string, AssemblyName> packaged)
     {
         foreach (var source in baseline.Sources)
