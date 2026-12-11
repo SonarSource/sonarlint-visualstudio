@@ -8,12 +8,11 @@
     <EmbeddedSonarAnalyzerVersion>10.38.0.16364</EmbeddedSonarAnalyzerVersion>
     <!-- sonar-cfamily-plugin, only used for integration tests -->
     <EmbeddedSonarCFamilyAnalyzerVersion>6.87.0.114102</EmbeddedSonarCFamilyAnalyzerVersion>
-    <!-- sonar-javascript-plugin -->
+    <!-- sonar-javascript-plugin, downloaded for integration tests, not packaged -->
     <EmbeddedSonarJSAnalyzerVersion>14.6.0.46571</EmbeddedSonarJSAnalyzerVersion>
-    <EmbeddedEsLintBridgeVersion>1.0.0</EmbeddedEsLintBridgeVersion>
-    <!-- sonar-html-plugin -->
+    <!-- sonar-html-plugin, downloaded for integration tests, not packaged -->
     <EmbeddedSonarHtmlAnalyzerVersion>3.28.0.8018</EmbeddedSonarHtmlAnalyzerVersion>
-    <!-- sonar-text-plugin -->
+    <!-- sonar-text-plugin, downloaded for integration tests, not packaged -->
     <EmbeddedSonarSecretsJarVersion>2.56.0.14025</EmbeddedSonarSecretsJarVersion>
     <!-- sonarqube-ide-visualstudio-roslyn --> 
     <EmbeddedSonarSqvsRoslynJarVersion>1.2.0.364</EmbeddedSonarSqvsRoslynJarVersion>

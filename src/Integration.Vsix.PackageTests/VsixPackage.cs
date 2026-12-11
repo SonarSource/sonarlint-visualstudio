@@ -32,18 +32,24 @@ internal sealed class PackagedAssembly(string pathInVsix, AssemblyName name)
 
 internal sealed class VsixPackage : IDisposable
 {
-    private static readonly string[] BundledContentFolders = ["DownloadedJars", "Sloop", "EmbeddedDotnetAnalyzerDLLs", "EmbeddedEsLintBridge"];
+    private static readonly string[] BundledContentFolders = ["DownloadedJars", "Sloop", "EmbeddedDotnetAnalyzerDLLs"];
     private static readonly string[] BinaryExtensions = [".dll", ".exe"];
 
     private readonly string extractionDirectory;
 
-    internal VsixPackage(string extractionDirectory, IReadOnlyList<PackagedAssembly> assemblies)
+    internal VsixPackage(string extractionDirectory, IReadOnlyList<PackagedAssembly> assemblies, IReadOnlyList<string> entries)
     {
         this.extractionDirectory = extractionDirectory;
         Assemblies = assemblies;
+        Entries = entries;
     }
 
     public IReadOnlyList<PackagedAssembly> Assemblies { get; }
+
+    /// <summary>
+    /// The path in the VSIX of every file, with forward slashes.
+    /// </summary>
+    public IReadOnlyList<string> Entries { get; }
 
     public bool AreSonarLintAssembliesStrongNamed =>
         Assemblies.Any(x => x.Name.Name.StartsWith("SonarLint.", StringComparison.Ordinal) && x.Name.IsStrongNamed());
@@ -57,8 +63,10 @@ internal sealed class VsixPackage : IDisposable
 
         var extractionDirectory = Path.Combine(Path.GetTempPath(), "vsix-package-tests-" + Guid.NewGuid().ToString("N"));
         var assemblies = new List<PackagedAssembly>();
+        List<string> entries;
         using (var archive = ZipFile.OpenRead(vsixPath))
         {
+            entries = archive.Entries.Where(entry => !string.IsNullOrEmpty(entry.Name)).Select(entry => entry.FullName).ToList();
             foreach (var entry in archive.Entries.Where(IsCheckedBinary))
             {
                 var extractedPath = Path.Combine(extractionDirectory, entry.FullName.Replace('/', Path.DirectorySeparatorChar));
@@ -73,7 +81,7 @@ internal sealed class VsixPackage : IDisposable
             }
         }
 
-        return new VsixPackage(extractionDirectory, assemblies);
+        return new VsixPackage(extractionDirectory, assemblies, entries);
     }
 
     public void Dispose()

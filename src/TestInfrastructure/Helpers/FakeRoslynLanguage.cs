@@ -22,7 +22,7 @@ using SonarLint.VisualStudio.Core;
 
 namespace SonarLint.VisualStudio.Integration.TestInfrastructure.Helpers;
 
-public class FakeRoslynLanguage(string key) : RoslynLanguage(key, key, key, new PluginInfo(key, key), key, key, key, key)
+public class FakeRoslynLanguage(string key) : RoslynLanguage(key, key, key, new PluginInfo(key), key, key, key, key)
 {
     public static RoslynLanguage Instance = new FakeRoslynLanguage("fakeroslyn");
 }

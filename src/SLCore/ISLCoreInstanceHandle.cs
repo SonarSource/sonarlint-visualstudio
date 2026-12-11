@@ -27,7 +27,6 @@ using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.SLCore.Analysis;
 using SonarLint.VisualStudio.SLCore.Configuration;
 using SonarLint.VisualStudio.SLCore.Core;
-using SonarLint.VisualStudio.SLCore.EsLintBridge;
 using SonarLint.VisualStudio.SLCore.NodeJS;
 using SonarLint.VisualStudio.SLCore.Service.Connection.Models;
 using SonarLint.VisualStudio.SLCore.Service.Lifecycle;
@@ -50,7 +49,6 @@ internal sealed class SLCoreInstanceHandle(
     IServerConnectionsProvider serverConnectionConfigurationProvider,
     ISLCoreEmbeddedPluginProvider slCoreEmbeddedPluginJarProvider,
     INodeLocationProvider nodeLocator,
-    IEsLintBridgeLocator esLintBridgeLocator,
     IActiveSolutionBoundTracker activeSolutionBoundTracker,
     IConfigScopeUpdater configScopeUpdater,
     ISLCoreRuleSettingsProvider slCoreRuleSettingsProvider,
@@ -91,7 +89,7 @@ internal sealed class SLCoreInstanceHandle(
             isFocusOnNewCode: focusOnNewCodeService.Current.IsEnabled,
             constantsProvider.TelemetryConstants,
             telemetryMigrationProvider.Get(),
-            new LanguageSpecificRequirements(new JsTsRequirementsDto(nodeLocator.Get(), esLintBridgeLocator.Get())),
+            new LanguageSpecificRequirements(new JsTsRequirementsDto(nodeLocator.Get(), null)),
             automaticAnalysisEnabled: true,
             SlCoreBackendLogLevel.FromDaemonLogLevel(sonarLintSettings.DaemonLogLevel),
             standaloneEnabledLanguages: enabledLanguagesService.EffectiveEnabledLanguages());

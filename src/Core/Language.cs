@@ -37,18 +37,17 @@ namespace SonarLint.VisualStudio.Core
     [TypeConverter(typeof(LanguageConverter))]
     public class Language : IEquatable<Language>
     {
-        private const string VersionNumberPattern = "(\\d+\\.\\d+\\.\\d+\\.\\d+)\\";
-        private static readonly PluginInfo SqvsRoslynPlugin = new("sqvsroslyn", $"sonarqube-ide-visualstudio-roslyn-plugin-{VersionNumberPattern}.jar");
-        private static readonly PluginInfo CSharpEnterprisePlugin = new("csharpenterprise", $"sonar-csharp-enterprise-plugin-{VersionNumberPattern}.jar", isEnabledForAnalysis: false);
-        private static readonly PluginInfo CSharpOssPlugin = new("csharp", $"sonar-csharp-plugin-{VersionNumberPattern}.jar", isEnabledForAnalysis: false);
-        private static readonly PluginInfo VbNetEnterprisePlugin = new("vbnetenterprise", $"sonar-vbnet-enterprise-plugin-{VersionNumberPattern}.jar", isEnabledForAnalysis: false);
-        private static readonly PluginInfo VbNetOssPlugin = new("vbnet", $"sonar-vbnet-plugin-{VersionNumberPattern}.jar", isEnabledForAnalysis: false);
-        private static readonly PluginInfo SecretsPlugin = new("text", $"sonar-text-plugin-{VersionNumberPattern}.jar");
-        private static readonly PluginInfo CFamilyPlugin = new("cpp", $"sonar-cfamily-plugin-{VersionNumberPattern}.jar");
-        private static readonly PluginInfo JavascriptPlugin = new("javascript", $"sonar-javascript-plugin-{VersionNumberPattern}.jar");
-        private static readonly PluginInfo HtmlPlugin = new("web", $"sonar-html-plugin-{VersionNumberPattern}.jar");
-        private static readonly PluginInfo IacPlugin = new("iac", null);
-        private static readonly PluginInfo TsqlPlugin = new("tsql", null);
+        private static readonly PluginInfo SqvsRoslynPlugin = new("sqvsroslyn");
+        private static readonly PluginInfo CSharpEnterprisePlugin = new("csharpenterprise", isEnabledForAnalysis: false);
+        private static readonly PluginInfo CSharpOssPlugin = new("csharp", isEnabledForAnalysis: false);
+        private static readonly PluginInfo VbNetEnterprisePlugin = new("vbnetenterprise", isEnabledForAnalysis: false);
+        private static readonly PluginInfo VbNetOssPlugin = new("vbnet", isEnabledForAnalysis: false);
+        private static readonly PluginInfo SecretsPlugin = new("text");
+        private static readonly PluginInfo CFamilyPlugin = new("cpp");
+        private static readonly PluginInfo JavascriptPlugin = new("javascript");
+        private static readonly PluginInfo HtmlPlugin = new("web");
+        private static readonly PluginInfo IacPlugin = new("iac");
+        private static readonly PluginInfo TsqlPlugin = new("tsql");
 
         public static readonly Language Unknown = new();
         public static readonly RoslynLanguage CSharp = new("CSharp", CoreStrings.CSharpLanguageName, "cs", SqvsRoslynPlugin, "csharpsquid",
