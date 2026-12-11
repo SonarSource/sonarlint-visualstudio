@@ -11,7 +11,11 @@ versions, using images built from `ci-ami-images` master and promoted to these s
 Both jobs use a version matrix with `fail-fast: false`, so a failure on one target
 does not cancel validation on the other. Each job and target runs once after every
 successful push build on `master`. PR builds run them automatically only when the
-PR changes `.github/workflows/extension-e2e.yml` or anything under `tests/e2e/`.
+PR changes `.github/workflows/extension-e2e.yml` or anything under `tests/e2e/`, or when the
+PR has the `e2e-all` label. Adding the label starts the `Extension E2E on label` workflow, which
+calls Build for the PR and runs the E2E jobs; pushes to the PR then keep running them from its own
+Build workflow while the label is set. Adding any other label starts nothing, and the `Build`
+check of the PR is never replaced.
 They can also be enabled explicitly when manually dispatching Build on a PR branch.
 
 ## Scenario
@@ -92,7 +96,7 @@ and invalid tokens, and shared binding.
 
 The Build workflow calls the reusable [E2E workflow](../../.github/workflows/extension-e2e.yml)
 after its `build` job succeeds on a push to `master`, on a pull request that
-changes the E2E workflow or `tests/e2e/`, or on a manual dispatch with the
+changes the E2E workflow or `tests/e2e/` or has the `e2e-all` label (see `extension-e2e-label.yml`), or on a manual dispatch with the
 `extension-e2e` checkbox enabled. The normal build and its
 publication conditions are unchanged. E2E failures fail the workflow, but the
 E2E job runs after publication and does not gate promotion or dogfood delivery.
