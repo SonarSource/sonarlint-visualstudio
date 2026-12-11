@@ -124,6 +124,13 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse x:Name="StatusDot" Width="8" Height="8" Margin="0,0,6,0" VerticalAlignment="Center" Visibility="Collapsed" />
                     <TextBlock x:Name="StatusText" VerticalAlignment="Center" />
+                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center"
+                               Visibility="{Binding CanRetry, Converter={StaticResource TrueToVisibleConverter}}">
+                        <Hyperlink Click="Retry_Click"
+                                   Foreground="{DynamicResource {x:Static vsShell:VsBrushes.ControlLinkTextKey}}">
+                            <Run Text="{x:Static res:Strings.PluginStatuses_Retry}" />
+                        </Hyperlink>
+                    </TextBlock>
                 </StackPanel>
                 <DataTemplate.Triggers>
                     <DataTrigger Binding="{Binding State}" Value="{x:Static models:PluginStateDto.ACTIVE}">

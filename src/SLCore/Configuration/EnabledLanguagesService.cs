@@ -21,6 +21,7 @@
 using System.ComponentModel.Composition;
 using Microsoft.VisualStudio.Threading;
 using SonarLint.VisualStudio.Core;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.Integration;
 using SonarLint.VisualStudio.SLCore.Core;
 using SonarLint.VisualStudio.SLCore.Service.Plugin;
@@ -38,6 +39,7 @@ internal sealed class EnabledLanguagesService : IEnabledLanguagesService
     private readonly ISonarLintSettings settings;
     private readonly ISLCoreLanguageProvider languageProvider;
     private readonly ISLCoreServiceProvider serviceProvider;
+    private readonly IActiveConfigScopeTracker activeConfigScopeTracker;
     private readonly IThreadHandling threadHandling;
     private readonly ILogger logger;
     private readonly object sendLock = new();
@@ -47,12 +49,14 @@ internal sealed class EnabledLanguagesService : IEnabledLanguagesService
         ISonarLintSettings settings,
         ISLCoreLanguageProvider languageProvider,
         ISLCoreServiceProvider serviceProvider,
+        IActiveConfigScopeTracker activeConfigScopeTracker,
         IThreadHandling threadHandling,
         ILogger logger)
     {
         this.settings = settings;
         this.languageProvider = languageProvider;
         this.serviceProvider = serviceProvider;
+        this.activeConfigScopeTracker = activeConfigScopeTracker;
         this.threadHandling = threadHandling;
         this.logger = logger.ForContext(nameof(EnabledLanguagesService));
     }
@@ -98,10 +102,16 @@ internal sealed class EnabledLanguagesService : IEnabledLanguagesService
         return languages.Where(standalone.Contains).ToHashSet();
     }
 
+    public void RetryDownload(Language language) =>
+        CallPluginService(pluginService => pluginService.RetryDownload(new RetryDownloadParams(activeConfigScopeTracker.Current?.Id, language)));
+
+    // The selection is read under the lock so that concurrent saves reach SLCore in the order they were stored.
     private void Send() =>
+        CallPluginService(pluginService => pluginService.SetStandaloneEnabledLanguages(new SetStandaloneEnabledLanguagesParams(EffectiveEnabledLanguages())));
+
+    private void CallPluginService(Action<IPluginSLCoreService> call) =>
         threadHandling.RunOnBackgroundThread(() =>
         {
-            // The selection is read under the lock so that concurrent saves reach SLCore in the order they were stored.
             lock (sendLock)
             {
                 try
@@ -112,7 +122,7 @@ internal sealed class EnabledLanguagesService : IEnabledLanguagesService
                         return;
                     }
 
-                    pluginService.SetStandaloneEnabledLanguages(new SetStandaloneEnabledLanguagesParams(EffectiveEnabledLanguages()));
+                    call(pluginService);
                 }
                 catch (Exception e) when (!ErrorHandler.IsCriticalException(e))
                 {

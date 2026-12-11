@@ -38,5 +38,13 @@ internal sealed partial class SupportedLanguagesDialogWindow : Window
 
     private void RestartBackend_Click(object sender, RoutedEventArgs e) => ViewModel.RestartBackend();
 
+    private void Retry_Click(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkContentElement)sender).DataContext is SupportedLanguageRowViewModel row)
+        {
+            ViewModel.RetryDownload(row.Language);
+        }
+    }
+
     private void Apply_Click(object sender, RoutedEventArgs e) => ViewModel.Apply();
 }
