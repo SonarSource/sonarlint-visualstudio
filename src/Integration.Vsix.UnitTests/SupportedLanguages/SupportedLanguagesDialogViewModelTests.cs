@@ -37,13 +37,13 @@ public class SupportedLanguagesDialogViewModelTests
 {
     private static readonly PluginStatusDisplay[] DefaultPluginStatuses =
     [
-        new("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, "SonarQube for Visual Studio 1.0"),
-        new("Python", PluginStateDto.SYNCED, ArtifactSourceDto.SONARQUBE_SERVER, "SonarQube Server 10.8.1"),
-        new("JS", PluginStateDto.DOWNLOADING, ArtifactSourceDto.EMBEDDED, string.Empty),
-        new("Go", PluginStateDto.FAILED, null, string.Empty),
-        new("Java", PluginStateDto.PREMIUM, null, string.Empty),
-        new("COBOL", PluginStateDto.PREMIUM, null, string.Empty),
-        new("Kotlin", PluginStateDto.UNSUPPORTED, null, string.Empty)
+        new("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, "SonarQube for Visual Studio 1.0", Language.CS),
+        new("Python", PluginStateDto.SYNCED, ArtifactSourceDto.SONARQUBE_SERVER, "SonarQube Server 10.8.1", Language.PYTHON),
+        new("JS", PluginStateDto.DOWNLOADING, ArtifactSourceDto.EMBEDDED, string.Empty, Language.JS),
+        new("Go", PluginStateDto.FAILED, null, string.Empty, Language.GO),
+        new("Java", PluginStateDto.PREMIUM, null, string.Empty, Language.JAVA),
+        new("COBOL", PluginStateDto.PREMIUM, null, string.Empty, Language.COBOL),
+        new("Kotlin", PluginStateDto.UNSUPPORTED, null, string.Empty, Language.KOTLIN)
     ];
 
     private IPluginStatusesStore pluginStatusesStore;
@@ -107,7 +107,7 @@ public class SupportedLanguagesDialogViewModelTests
     [TestMethod]
     public void Tooltips_WhenNoSpecialPlugins_AreEmpty()
     {
-        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty));
+        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CS));
 
         testSubject.PremiumPluginsTooltip.Should().BeEmpty();
         testSubject.FailedPluginsTooltip.Should().BeEmpty();
@@ -116,7 +116,7 @@ public class SupportedLanguagesDialogViewModelTests
     [TestMethod]
     public void BannerProperties_WhenNoConnection_ShowsPromotionWithSetUpButton()
     {
-        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty));
+        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CS));
 
         testSubject.IsBannerPromotion.Should().BeTrue();
         testSubject.IsBannerError.Should().BeFalse();
@@ -126,7 +126,7 @@ public class SupportedLanguagesDialogViewModelTests
     [TestMethod]
     public void BannerProperties_WhenNotBoundAndHasConnection_ShowsPromotionWithBindButton()
     {
-        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty));
+        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CS));
         SimulateConnectionChanged(new ServerConnection.SonarQube(new Uri("http://localhost")));
 
         testSubject.IsBannerPromotion.Should().BeTrue();
@@ -137,7 +137,7 @@ public class SupportedLanguagesDialogViewModelTests
     [TestMethod]
     public void BannerProperties_WhenBound_NoBanner()
     {
-        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty));
+        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CS));
         SimulateConfigurationScopeChanged(new ConfigurationScope("MySolution", SonarProjectId: "project-key"));
 
         testSubject.IsBannerPromotion.Should().BeFalse();
@@ -147,7 +147,7 @@ public class SupportedLanguagesDialogViewModelTests
     [TestMethod]
     public void BannerProperties_WhenNoSolutionOpen_NoBanner()
     {
-        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty));
+        SimulatePluginStatusesChanged(new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.CS));
         SimulateConfigurationScopeChanged(null);
 
         testSubject.IsBannerPromotion.Should().BeFalse();
@@ -166,8 +166,8 @@ public class SupportedLanguagesDialogViewModelTests
     {
         var newPlugins = new[]
         {
-            new PluginStatusDisplay("Ruby", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty),
-            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, null, string.Empty)
+            new PluginStatusDisplay("Ruby", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED, string.Empty, Language.RUBY),
+            new PluginStatusDisplay("COBOL", PluginStateDto.PREMIUM, null, string.Empty, Language.COBOL)
         };
 
         SimulatePluginStatusesChanged(newPlugins);
