@@ -7,6 +7,8 @@ on:
       - dogfood-on-*
       - branch-*
   pull_request:
+  # Called by extension-e2e-label.yml
+  workflow_call:
   workflow_dispatch:
     inputs:
       extension-e2e:
@@ -27,7 +29,7 @@ permissions:
 jobs:
   extension-e2e:
     needs: build
-    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/master') || (github.event_name == 'workflow_dispatch' && inputs.extension-e2e) || needs.build.outputs.extension-e2e-changed == 'true' }}
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/master') || (github.event_name == 'workflow_dispatch' && inputs.extension-e2e) || needs.build.outputs.extension-e2e-changed == 'true' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'e2e-all')) }}
     permissions:
       contents: read
       id-token: write
