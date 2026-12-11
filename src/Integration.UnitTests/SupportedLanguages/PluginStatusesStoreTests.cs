@@ -39,7 +39,6 @@ public class PluginStatusesStoreTests
     private IActiveConfigScopeTracker activeConfigScopeTracker;
     private ISLCoreServiceProvider slCoreServiceProvider;
     private IPluginSLCoreService pluginSLCoreService;
-    private IPluginStatusDtoToPluginStatusDisplayConverter converter;
     private NoOpThreadHandler threadHandling;
     private TestLogger logger;
     private PluginStatusesStore testSubject;
@@ -50,11 +49,10 @@ public class PluginStatusesStoreTests
         activeConfigScopeTracker = Substitute.For<IActiveConfigScopeTracker>();
         slCoreServiceProvider = Substitute.For<ISLCoreServiceProvider>();
         pluginSLCoreService = Substitute.For<IPluginSLCoreService>();
-        converter = new PluginStatusDtoToPluginStatusDisplayConverter();
         threadHandling = new NoOpThreadHandler();
         logger = new TestLogger();
 
-        testSubject = new(activeConfigScopeTracker, slCoreServiceProvider, converter, threadHandling, logger);
+        testSubject = new(activeConfigScopeTracker, slCoreServiceProvider, threadHandling, logger);
         SetCurrentConfigScope(ConfigScopeId);
         slCoreServiceProvider.TryGetTransientService(out Arg.Any<IPluginSLCoreService>()).Returns(info =>
         {
@@ -69,7 +67,6 @@ public class PluginStatusesStoreTests
         MefTestHelpers.CheckTypeCanBeImported<PluginStatusesStore, IPluginStatusesStore>(
             MefTestHelpers.CreateExport<IActiveConfigScopeTracker>(),
             MefTestHelpers.CreateExport<ISLCoreServiceProvider>(),
-            MefTestHelpers.CreateExport<IPluginStatusDtoToPluginStatusDisplayConverter>(),
             MefTestHelpers.CreateExport<IThreadHandling>(),
             MefTestHelpers.CreateExport<ILogger>());
     }
@@ -95,7 +92,7 @@ public class PluginStatusesStoreTests
 
         testSubject.Update(ConfigScopeId, pluginStatuses);
 
-        testSubject.GetAll().Select(r => r.PluginName).Should().BeEquivalentTo(pluginStatuses.Select(d => d.pluginName));
+        testSubject.GetAll().Select(r => r.pluginName).Should().BeEquivalentTo(pluginStatuses.Select(d => d.pluginName));
     }
 
     [TestMethod]
@@ -110,7 +107,7 @@ public class PluginStatusesStoreTests
         testSubject.Update(ConfigScopeId, newStatuses);
 
         var result = testSubject.GetAll();
-        result.First().PluginName.Should().Be("Python");
+        result.First().pluginName.Should().Be("Python");
     }
 
     [TestMethod]
@@ -180,7 +177,7 @@ public class PluginStatusesStoreTests
 
         RaiseConfigScopeChanged();
 
-        testSubject.GetAll().Select(r => r.PluginName).Should().BeEquivalentTo(pluginStatuses.Select(d => d.pluginName));
+        testSubject.GetAll().Select(r => r.pluginName).Should().BeEquivalentTo(pluginStatuses.Select(d => d.pluginName));
     }
 
     [TestMethod]
@@ -206,7 +203,7 @@ public class PluginStatusesStoreTests
 
         RaiseConfigScopeChanged();
 
-        testSubject.GetAll().Select(r => r.PluginName).Should().BeEquivalentTo(pluginStatuses.Select(d => d.pluginName));
+        testSubject.GetAll().Select(r => r.pluginName).Should().BeEquivalentTo(pluginStatuses.Select(d => d.pluginName));
     }
 
     [TestMethod]

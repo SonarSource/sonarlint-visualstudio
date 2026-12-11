@@ -25,6 +25,11 @@ namespace SonarLint.VisualStudio.SLCore.Configuration;
 public interface IEnabledLanguagesService
 {
     /// <summary>
+    /// The languages that can be enabled in standalone mode.
+    /// </summary>
+    IReadOnlyCollection<Language> StandaloneLanguages { get; }
+
+    /// <summary>
     /// The standalone languages that are currently enabled: the saved selection when there is one, otherwise the default languages (C#, VB.NET and Secrets).
     /// Connected-only languages are never included.
     /// </summary>

@@ -105,6 +105,9 @@
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <ControlTemplate.Triggers>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.5" />
+                                </Trigger>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="ButtonBorder" Property="Background" Value="{DynamicResource {x:Static vsShell:VsBrushes.CommandBarHoverOverSelectedKey}}" />
                                 </Trigger>
@@ -116,18 +119,6 @@
                     </Setter.Value>
                 </Setter>
             </Style>
-
-            <DataTemplate x:Key="SourceCellTemplate">
-                <TextBlock x:Name="SourceTextBlock" Text="{Binding SourceText}" VerticalAlignment="Center" />
-                <DataTemplate.Triggers>
-                    <DataTrigger Binding="{Binding Source}" Value="{x:Static models:ArtifactSourceDto.SONARQUBE_SERVER}">
-                        <Setter TargetName="SourceTextBlock" Property="Foreground" Value="{DynamicResource {x:Static vsShell:VsBrushes.ControlLinkTextKey}}" />
-                    </DataTrigger>
-                    <DataTrigger Binding="{Binding Source}" Value="{x:Static models:ArtifactSourceDto.SONARQUBE_CLOUD}">
-                        <Setter TargetName="SourceTextBlock" Property="Foreground" Value="{DynamicResource {x:Static vsShell:VsBrushes.ControlLinkTextKey}}" />
-                    </DataTrigger>
-                </DataTemplate.Triggers>
-            </DataTemplate>
 
             <DataTemplate x:Key="StatusCellTemplate">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -155,6 +146,10 @@
                         <Setter TargetName="StatusDot" Property="Fill" Value="Green" />
                         <Setter TargetName="StatusDot" Property="Visibility" Value="Visible" />
                         <Setter TargetName="StatusText" Property="Text" Value="{x:Static res:Strings.PluginStatuses_StatusActive}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding State}" Value="{x:Static models:PluginStateDto.PREMIUM}">
+                        <Setter TargetName="StatusText" Property="Text" Value="{x:Static res:Strings.PluginStatuses_StatusConnectedOnly}" />
+                        <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource {x:Static vsShell:VsBrushes.GrayTextKey}}" />
                     </DataTrigger>
                     <DataTrigger Binding="{Binding State}" Value="{x:Static models:PluginStateDto.DISABLED}">
                         <Setter TargetName="StatusDot" Property="Fill" Value="{DynamicResource {x:Static vsShell:VsBrushes.GrayTextKey}}" />
@@ -186,7 +181,9 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0"
@@ -194,9 +191,15 @@
                    FontSize="{DynamicResource {x:Static vsShell:VsFonts.Environment200PercentFontSizeKey}}"
                    FontWeight="Bold"
                    Foreground="{DynamicResource {x:Static vsShell:VsBrushes.CaptionTextKey}}"
+                   Margin="0,0,0,8" />
+
+        <TextBlock Grid.Row="1"
+                   Text="{x:Static res:Strings.PluginStatuses_StandaloneDisclaimer}"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource {x:Static vsShell:VsBrushes.GrayTextKey}}"
                    Margin="0,0,0,16" />
 
-        <Border Grid.Row="1" Visibility="{Binding IsBannerError, Converter={StaticResource TrueToVisibleConverter}}"
+        <Border Grid.Row="2" Visibility="{Binding IsBannerError, Converter={StaticResource TrueToVisibleConverter}}"
                 Style="{StaticResource BannerBorderError}">
                 <DockPanel>
                     <imaging:CrispImage DockPanel.Dock="Left" Moniker="{x:Static vsimagecatalog:KnownMonikers.StatusError}" Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,8,0" />
@@ -217,7 +220,7 @@
                 </DockPanel>
         </Border>
 
-        <Border Grid.Row="1"
+        <Border Grid.Row="2"
                 Visibility="{Binding IsBannerPromotion, Converter={StaticResource TrueToVisibleConverter}}"
                 Style="{StaticResource BannerBorder}">
             <DockPanel>
@@ -232,7 +235,7 @@
                              Foreground="{DynamicResource {x:Static vsShell:VsBrushes.ControlLinkTextKey}}" />
                         <Run Text=" to unlock " />
                         <InlineUIContainer BaselineAlignment="TextBottom">
-                            <TextBlock Text="extended language/analyzer support"
+                            <TextBlock Text="extended language support"
                                        ToolTip="{Binding PremiumPluginsTooltip}"
                                        Cursor="Help">
                                 <TextBlock.TextDecorations>
@@ -257,28 +260,39 @@
             </DockPanel>
         </Border>
 
-        <Border Grid.Row="2"
+        <Border Grid.Row="3"
                 BorderBrush="{DynamicResource {x:Static vsShell:VsBrushes.PanelBorderKey}}"
                 BorderThickness="1"
                 CornerRadius="4"
                 ClipToBounds="True">
             <Grid>
-                <DataGrid ItemsSource="{Binding DisplayedPlugins}"
+                <DataGrid ItemsSource="{Binding LanguageRows}"
                           Style="{StaticResource PluginDataGridStyle}"
                           RowStyle="{StaticResource PluginDataGridRowStyle}"
                           CellStyle="{StaticResource PluginDataGridCellStyle}"
                           ColumnHeaderStyle="{StaticResource PluginDataGridColumnHeaderStyle}"
                           AutoGenerateColumns="False"
                           IsReadOnly="True"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
                           CanUserReorderColumns="False"
                           CanUserResizeColumns="False"
                           CanUserResizeRows="False"
                           CanUserSortColumns="False"
                           SelectionMode="Single">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{x:Static res:Strings.PluginStatuses_ColumnLanguage}" Binding="{Binding PluginName}" Width="*" />
-                        <DataGridTemplateColumn Header="{x:Static res:Strings.PluginStatuses_ColumnStatus}" CellTemplate="{StaticResource StatusCellTemplate}" Width="*" />
-                        <DataGridTemplateColumn Header="{x:Static res:Strings.PluginStatuses_ColumnSource}" CellTemplate="{StaticResource SourceCellTemplate}" Width="1.5*" />
+                        <DataGridTemplateColumn Header="{x:Static res:Strings.PluginStatuses_ColumnEnabled}" Width="Auto">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsLanguageEnabled, UpdateSourceTrigger=PropertyChanged}"
+                                              IsEnabled="{Binding IsToggleable}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{x:Static res:Strings.PluginStatuses_ColumnLanguage}" Binding="{Binding PluginName}" Width="*" IsReadOnly="True" />
+                        <DataGridTemplateColumn Header="{x:Static res:Strings.PluginStatuses_ColumnStatus}" CellTemplate="{StaticResource StatusCellTemplate}" Width="*" IsReadOnly="True" />
                     </DataGrid.Columns>
                 </DataGrid>
 
@@ -287,7 +301,7 @@
                         <Style TargetType="StackPanel">
                             <Setter Property="Visibility" Value="Collapsed" />
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding DisplayedPlugins.Count}" Value="0">
+                                <DataTrigger Binding="{Binding LanguageRows.Count}" Value="0">
                                     <Setter Property="Visibility" Value="Visible" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -297,5 +311,24 @@
                 </StackPanel>
             </Grid>
         </Border>
+
+        <StackPanel Grid.Row="4"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,16,0,0">
+            <Button Click="Apply_Click"
+                    IsEnabled="{Binding HasPendingChanges}"
+                    Content="{x:Static res:Strings.PluginStatuses_ApplyButton}"
+                    Margin="0,0,8,0"
+                    Padding="16,4"
+                    MinWidth="80"
+                    Style="{StaticResource ActionButtonStyle}" />
+            <Button Content="{x:Static res:Strings.PluginStatuses_CloseButton}"
+                    Margin="0"
+                    Padding="16,4"
+                    MinWidth="80"
+                    IsCancel="True"
+                    Style="{StaticResource ActionButtonStyle}" />
+        </StackPanel>
     </Grid>
 </Window>

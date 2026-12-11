@@ -22,31 +22,23 @@ using System.ComponentModel.Composition;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using SonarLint.VisualStudio.ConnectedMode.UI;
-using SonarLint.VisualStudio.Core;
-using SonarLint.VisualStudio.Core.Binding;
-using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.Core.Telemetry;
 using SonarLint.VisualStudio.Integration.SupportedLanguages;
-using SonarLint.VisualStudio.SLCore;
 
 namespace SonarLint.VisualStudio.Integration.Vsix.SupportedLanguages;
 
 [Export(typeof(ISupportedLanguagesWindowService))]
 [PartCreationPolicy(CreationPolicy.Shared)]
 [method: ImportingConstructor]
-public class SupportedLanguagesWindowService(
-    IPluginStatusesStore pluginStatusesStore,
-    IActiveConfigScopeTracker activeConfigScopeTracker,
-    ISLCoreHandler slCoreHandler,
-    IServerConnectionsRepository serverConnectionsRepository,
-    IConnectedModeUIManager connectedModeUiManager,
-    IThreadHandling threadHandling,
+internal class SupportedLanguagesWindowService(
+    ISupportedLanguagesDialogViewModelFactory viewModelFactory,
     ITelemetryManager telemetryManager) : ISupportedLanguagesWindowService
 {
     [ExcludeFromCodeCoverage]
     public void Show()
     {
-        var supportedLanguagesWindow = new SupportedLanguagesDialogWindow(pluginStatusesStore, activeConfigScopeTracker, slCoreHandler, serverConnectionsRepository, connectedModeUiManager, threadHandling, telemetryManager);
+        using var viewModel = viewModelFactory.Create();
+        var supportedLanguagesWindow = new SupportedLanguagesDialogWindow(viewModel);
         telemetryManager.SupportedLanguagesPanelOpened();
         supportedLanguagesWindow.ShowDialog(Application.Current.MainWindow);
     }

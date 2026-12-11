@@ -20,13 +20,6 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
-using SonarLint.VisualStudio.ConnectedMode.UI;
-using SonarLint.VisualStudio.Core;
-using SonarLint.VisualStudio.Core.Binding;
-using SonarLint.VisualStudio.Core.ConfigurationScope;
-using SonarLint.VisualStudio.Core.Telemetry;
-using SonarLint.VisualStudio.Integration.SupportedLanguages;
-using SonarLint.VisualStudio.SLCore;
 
 namespace SonarLint.VisualStudio.Integration.Vsix.SupportedLanguages;
 
@@ -35,33 +28,15 @@ internal sealed partial class SupportedLanguagesDialogWindow : Window
 {
     public SupportedLanguagesDialogViewModel ViewModel { get; }
 
-    public SupportedLanguagesDialogWindow(
-        IPluginStatusesStore pluginStatusesStore,
-        IActiveConfigScopeTracker activeConfigScopeTracker,
-        ISLCoreHandler slCoreHandler,
-        IServerConnectionsRepository serverConnectionsRepository,
-        IConnectedModeUIManager connectedModeUiManager,
-        IThreadHandling threadHandling,
-        ITelemetryManager telemetryManager)
+    public SupportedLanguagesDialogWindow(SupportedLanguagesDialogViewModel viewModel)
     {
-        try
-        {
-            ViewModel = new SupportedLanguagesDialogViewModel(pluginStatusesStore, activeConfigScopeTracker, slCoreHandler, serverConnectionsRepository,
-                connectedModeUiManager, threadHandling, telemetryManager);
-            Closed += DisposeViewModel;
-            InitializeComponent();
-        }
-        catch (Exception)
-        {
-            Closed -= DisposeViewModel;
-            ViewModel?.Dispose();
-            throw;
-        }
+        ViewModel = viewModel;
+        InitializeComponent();
     }
-
-    private void DisposeViewModel(object sender, EventArgs args) => ViewModel.Dispose();
 
     private void SetUpConnection_Click(object sender, RoutedEventArgs e) => ViewModel.SetUpConnection();
 
     private void RestartBackend_Click(object sender, RoutedEventArgs e) => ViewModel.RestartBackend();
+
+    private void Apply_Click(object sender, RoutedEventArgs e) => ViewModel.Apply();
 }

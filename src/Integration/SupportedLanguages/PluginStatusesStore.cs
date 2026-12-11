@@ -37,23 +37,20 @@ internal sealed class PluginStatusesStore : IPluginStatusesStore, IDisposable
 {
     private readonly IActiveConfigScopeTracker activeConfigScopeTracker;
     private readonly ISLCoreServiceProvider slCoreServiceProvider;
-    private readonly IPluginStatusDtoToPluginStatusDisplayConverter converter;
     private readonly IThreadHandling threadHandling;
     private readonly ILogger logger;
     private readonly object lockObject = new();
-    private ImmutableList<PluginStatusDisplay> pluginStatuses = ImmutableList<PluginStatusDisplay>.Empty;
+    private ImmutableList<PluginStatusDto> pluginStatuses = ImmutableList<PluginStatusDto>.Empty;
 
     [ImportingConstructor]
     public PluginStatusesStore(
         IActiveConfigScopeTracker activeConfigScopeTracker,
         ISLCoreServiceProvider slCoreServiceProvider,
-        IPluginStatusDtoToPluginStatusDisplayConverter converter,
         IThreadHandling threadHandling,
         ILogger logger)
     {
         this.activeConfigScopeTracker = activeConfigScopeTracker;
         this.slCoreServiceProvider = slCoreServiceProvider;
-        this.converter = converter;
         this.threadHandling = threadHandling;
         this.logger = logger.ForContext(Strings.PluginStatuses_LogContext);
 
@@ -61,7 +58,7 @@ internal sealed class PluginStatusesStore : IPluginStatusesStore, IDisposable
         threadHandling.RunOnBackgroundThread(FetchPluginStatusesAsync).Forget();
     }
 
-    public IReadOnlyCollection<PluginStatusDisplay> GetAll()
+    public IReadOnlyCollection<PluginStatusDto> GetAll()
     {
         lock (lockObject)
         {
@@ -79,7 +76,7 @@ internal sealed class PluginStatusesStore : IPluginStatusesStore, IDisposable
                 return;
             }
 
-            pluginStatuses = newPluginStatuses.Select(converter.Convert).ToImmutableList();
+            pluginStatuses = newPluginStatuses.ToImmutableList();
         }
 
         RaisePluginStatusesChanged();
@@ -89,7 +86,7 @@ internal sealed class PluginStatusesStore : IPluginStatusesStore, IDisposable
     {
         lock (lockObject)
         {
-            pluginStatuses = ImmutableList<PluginStatusDisplay>.Empty;
+            pluginStatuses = ImmutableList<PluginStatusDto>.Empty;
         }
 
         RaisePluginStatusesChanged();
@@ -116,7 +113,7 @@ internal sealed class PluginStatusesStore : IPluginStatusesStore, IDisposable
 
             lock (lockObject)
             {
-                pluginStatuses = response.pluginStatuses.Select(converter.Convert).ToImmutableList();
+                pluginStatuses = response.pluginStatuses.ToImmutableList();
             }
 
             RaisePluginStatusesChanged();

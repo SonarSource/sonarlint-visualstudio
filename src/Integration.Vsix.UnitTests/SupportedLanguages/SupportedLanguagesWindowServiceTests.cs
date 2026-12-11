@@ -18,14 +18,9 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
-using SonarLint.VisualStudio.ConnectedMode.UI;
-using SonarLint.VisualStudio.Core;
-using SonarLint.VisualStudio.Core.Binding;
-using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.Core.Telemetry;
 using SonarLint.VisualStudio.Integration.SupportedLanguages;
 using SonarLint.VisualStudio.Integration.Vsix.SupportedLanguages;
-using SonarLint.VisualStudio.SLCore;
 
 namespace SonarLint.VisualStudio.Integration.Vsix.UnitTests.SupportedLanguages;
 
@@ -35,12 +30,7 @@ public class SupportedLanguagesWindowServiceTests
     [TestMethod]
     public void MefCtor_CheckIsExported() =>
         MefTestHelpers.CheckTypeCanBeImported<SupportedLanguagesWindowService, ISupportedLanguagesWindowService>(
-            MefTestHelpers.CreateExport<IPluginStatusesStore>(),
-            MefTestHelpers.CreateExport<IActiveConfigScopeTracker>(),
-            MefTestHelpers.CreateExport<ISLCoreHandler>(),
-            MefTestHelpers.CreateExport<IServerConnectionsRepository>(),
-            MefTestHelpers.CreateExport<IConnectedModeUIManager>(),
-            MefTestHelpers.CreateExport<IThreadHandling>(),
+            MefTestHelpers.CreateExport<ISupportedLanguagesDialogViewModelFactory>(),
             MefTestHelpers.CreateExport<ITelemetryManager>());
 
     [TestMethod]

@@ -384,7 +384,7 @@ namespace SonarLint.VisualStudio.Integration.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Some analyzers are unavailable.
+        ///   Looks up a localized string similar to Some languages are unavailable.
         /// </summary>
         public static string PluginStatusesFailedNotificationText {
             get {
@@ -410,33 +410,6 @@ namespace SonarLint.VisualStudio.Integration.Resources {
             }
         }
 
-        /// <summary>
-        ///   Looks up a localized string similar to SonarQube Cloud.
-        /// </summary>
-        public static string PluginStatuses_SourceCloud {
-            get {
-                return ResourceManager.GetString("PluginStatuses_SourceCloud", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to SonarQube for Visual Studio {0}.
-        /// </summary>
-        public static string PluginStatuses_SourceIde {
-            get {
-                return ResourceManager.GetString("PluginStatuses_SourceIde", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to SonarQube Server {0}.
-        /// </summary>
-        public static string PluginStatuses_SourceServer {
-            get {
-                return ResourceManager.GetString("PluginStatuses_SourceServer", resourceCulture);
-            }
-        }
-        
         /// <summary>
         ///   Looks up a localized string similar to Default settings will be used.
         /// </summary>

@@ -738,6 +738,15 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to These settings apply only in standalone mode, when not connected to SonarQube Server or Cloud..
+        /// </summary>
+        public static string PluginStatuses_StandaloneDisclaimer {
+            get {
+                return ResourceManager.GetString("PluginStatuses_StandaloneDisclaimer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Get more from your analysis.
         /// </summary>
         public static string PluginStatuses_BannerInfoHeading {
@@ -756,20 +765,11 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to LANGUAGE/ANALYZER.
+        ///   Looks up a localized string similar to LANGUAGE.
         /// </summary>
         public static string PluginStatuses_ColumnLanguage {
             get {
                 return ResourceManager.GetString("PluginStatuses_ColumnLanguage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to SOURCE.
-        /// </summary>
-        public static string PluginStatuses_ColumnSource {
-            get {
-                return ResourceManager.GetString("PluginStatuses_ColumnSource", resourceCulture);
             }
         }
         
@@ -783,7 +783,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Supported Languages &amp; Analyzers.
+        ///   Looks up a localized string similar to Enabled Languages.
         /// </summary>
         public static string PluginStatuses_DialogTitle {
             get {
@@ -828,11 +828,47 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Only with Cloud or Server.
+        /// </summary>
+        public static string PluginStatuses_StatusConnectedOnly {
+            get {
+                return ResourceManager.GetString("PluginStatuses_StatusConnectedOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Disabled.
         /// </summary>
         public static string PluginStatuses_StatusDisabled {
             get {
                 return ResourceManager.GetString("PluginStatuses_StatusDisabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ENABLED.
+        /// </summary>
+        public static string PluginStatuses_ColumnEnabled {
+            get {
+                return ResourceManager.GetString("PluginStatuses_ColumnEnabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply.
+        /// </summary>
+        public static string PluginStatuses_ApplyButton {
+            get {
+                return ResourceManager.GetString("PluginStatuses_ApplyButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string PluginStatuses_CloseButton {
+            get {
+                return ResourceManager.GetString("PluginStatuses_CloseButton", resourceCulture);
             }
         }
         

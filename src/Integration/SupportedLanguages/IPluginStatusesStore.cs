@@ -24,7 +24,7 @@ namespace SonarLint.VisualStudio.Integration.SupportedLanguages;
 
 public interface IPluginStatusesStore
 {
-    IReadOnlyCollection<PluginStatusDisplay> GetAll();
+    IReadOnlyCollection<PluginStatusDto> GetAll();
     void Update(string configurationScopeId, IEnumerable<PluginStatusDto> newPluginStatuses);
     void Clear();
 
