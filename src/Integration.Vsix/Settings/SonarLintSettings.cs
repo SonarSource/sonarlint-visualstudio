@@ -160,26 +160,7 @@ internal sealed class SonarLintSettings : ISonarLintSettings, IDisposable
         }
     }
 
-    private void SetOptionalString(string key, string value)
-    {
-        var store = GetWritableSettingsStore();
-        if (store == null)
-        {
-            return;
-        }
-
-        if (value == null)
-        {
-            if (store.PropertyExists(SettingsRoot, key))
-            {
-                store.DeleteProperty(SettingsRoot, key);
-            }
-
-            return;
-        }
-
-        store.SetString(SettingsRoot, key, value);
-    }
+    private void SetOptionalString(string key, string value) => GetWritableSettingsStore()?.SetString(SettingsRoot, key, value);
 
     private WritableSettingsStore GetWritableSettingsStore() => disposed ? null : writableSettingsStore.Value;
 }
