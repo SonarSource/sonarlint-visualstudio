@@ -523,6 +523,9 @@ Set the severity level for how these findings are reported, or choose None to di
   <data name="PluginStatuses_ColumnEnabled" xml:space="preserve">
     <value>ENABLED</value>
   </data>
+  <data name="PluginStatuses_Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
   <data name="PluginStatuses_ApplyButton" xml:space="preserve">
     <value>Apply</value>
   </data>

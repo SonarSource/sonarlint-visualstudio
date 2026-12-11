@@ -36,4 +36,9 @@ public interface IPluginSLCoreService : ISLCoreService
     /// Plugins are reloaded so the new selection applies without restarting the backend.
     /// </summary>
     void SetStandaloneEnabledLanguages(SetStandaloneEnabledLanguagesParams parameters);
+
+    /// <summary>
+    /// Downloads again an analyzer whose previous download failed. A null configuration scope retries the standalone download.
+    /// </summary>
+    void RetryDownload(RetryDownloadParams parameters);
 }

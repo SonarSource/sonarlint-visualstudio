@@ -19,6 +19,7 @@
  */
 
 using SonarLint.VisualStudio.Core;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.Integration;
 using SonarLint.VisualStudio.SLCore.Configuration;
 using SonarLint.VisualStudio.SLCore.Core;
@@ -35,6 +36,7 @@ public class EnabledLanguagesServiceTests
     private ISLCoreLanguageProvider languageProvider;
     private ISLCoreServiceProvider serviceProvider;
     private IPluginSLCoreService pluginService;
+    private IActiveConfigScopeTracker activeConfigScopeTracker;
     private TestLogger logger;
     private EnabledLanguagesService testSubject;
     private string storedLanguages;
@@ -49,6 +51,7 @@ public class EnabledLanguagesServiceTests
         languageProvider = Substitute.For<ISLCoreLanguageProvider>();
         serviceProvider = Substitute.For<ISLCoreServiceProvider>();
         pluginService = Substitute.For<IPluginSLCoreService>();
+        activeConfigScopeTracker = Substitute.For<IActiveConfigScopeTracker>();
         logger = new TestLogger();
         languageProvider.LanguagesInStandaloneMode.Returns(new[] { Language.CS, Language.VBNET, Language.SECRETS, Language.JS, Language.CSS });
         languageProvider.ExtraLanguagesInConnectedMode.Returns(new[] { Language.TSQL });
@@ -58,7 +61,7 @@ public class EnabledLanguagesServiceTests
             return true;
         });
 
-        testSubject = new EnabledLanguagesService(settings, languageProvider, serviceProvider, new NoOpThreadHandler(), logger);
+        testSubject = new EnabledLanguagesService(settings, languageProvider, serviceProvider, activeConfigScopeTracker, new NoOpThreadHandler(), logger);
     }
 
     [TestMethod]
@@ -67,6 +70,7 @@ public class EnabledLanguagesServiceTests
             MefTestHelpers.CreateExport<ISonarLintSettings>(),
             MefTestHelpers.CreateExport<ISLCoreLanguageProvider>(),
             MefTestHelpers.CreateExport<ISLCoreServiceProvider>(),
+            MefTestHelpers.CreateExport<IActiveConfigScopeTracker>(),
             MefTestHelpers.CreateExport<IThreadHandling>(),
             MefTestHelpers.CreateExport<ILogger>());
 
@@ -151,7 +155,7 @@ public class EnabledLanguagesServiceTests
     {
         var threads = Substitute.For<IThreadHandling>();
         threads.RunOnBackgroundThread(Arg.Any<Func<Task<int>>>()).Returns(call => call.Arg<Func<Task<int>>>()());
-        var subject = new EnabledLanguagesService(settings, languageProvider, serviceProvider, threads, logger);
+        var subject = new EnabledLanguagesService(settings, languageProvider, serviceProvider, activeConfigScopeTracker, threads, logger);
         subject.SaveSelection(new[] { Language.CS, Language.JS });
 
         threads.DidNotReceive().Run(Arg.Any<Func<Task<int>>>());
@@ -220,6 +224,49 @@ public class EnabledLanguagesServiceTests
 
         testSubject.GetDisabledStandaloneLanguages(new[] { Language.CS, Language.JS, Language.CSS, Language.CSS, Language.JAVA, Language.TSQL })
             .Should().BeEquivalentTo(new[] { Language.CSS }, options => options.WithStrictOrdering());
+    }
+
+    [TestMethod]
+    public void RetryDownload_AsksTheBackendToDownloadTheAnalyzerOfTheLanguageAgain()
+    {
+        activeConfigScopeTracker.Current.Returns(new ConfigurationScope("scope-id"));
+
+        testSubject.RetryDownload(Language.CPP);
+
+        pluginService.Received(1).RetryDownload(Arg.Is<RetryDownloadParams>(parameters => parameters.configurationScopeId == "scope-id" && parameters.language == Language.CPP));
+    }
+
+    [TestMethod]
+    public void RetryDownload_NoActiveConfigurationScope_RetriesWithoutScope()
+    {
+        activeConfigScopeTracker.Current.Returns((ConfigurationScope)null);
+
+        testSubject.RetryDownload(Language.CPP);
+
+        pluginService.Received(1).RetryDownload(Arg.Is<RetryDownloadParams>(parameters => parameters.configurationScopeId == null && parameters.language == Language.CPP));
+    }
+
+    [TestMethod]
+    public void RetryDownload_WhenTheBackendIsNotReady_LogsAndDoesNotSend()
+    {
+        serviceProvider.TryGetTransientService(out Arg.Any<IPluginSLCoreService>()).Returns(false);
+
+        testSubject.RetryDownload(Language.CPP);
+
+        logger.AssertPartialOutputStringExists(SLCoreStrings.ServiceProviderNotInitialized);
+        pluginService.DidNotReceive().RetryDownload(Arg.Any<RetryDownloadParams>());
+    }
+
+    [TestMethod]
+    public void RetryDownload_WhenTheBackendCallFails_LogsTheError()
+    {
+        pluginService
+            .When(service => service.RetryDownload(Arg.Any<RetryDownloadParams>()))
+            .Do(_ => throw new InvalidOperationException("backend failed"));
+
+        testSubject.RetryDownload(Language.CPP);
+
+        logger.AssertPartialOutputStringExists("backend failed");
     }
 
     private static bool HasExactly(SetStandaloneEnabledLanguagesParams parameters, Language[] expected) =>

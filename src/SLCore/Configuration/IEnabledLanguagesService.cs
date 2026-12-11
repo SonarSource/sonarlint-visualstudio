@@ -50,4 +50,9 @@ public interface IEnabledLanguagesService
     /// The languages in <paramref name="languages"/> that can be enabled in standalone mode and are not enabled yet.
     /// </summary>
     IReadOnlyCollection<Language> GetDisabledStandaloneLanguages(IEnumerable<Language> languages);
+
+    /// <summary>
+    /// Asks the backend to download again the analyzer of <paramref name="language"/> after a failed download.
+    /// </summary>
+    void RetryDownload(Language language);
 }

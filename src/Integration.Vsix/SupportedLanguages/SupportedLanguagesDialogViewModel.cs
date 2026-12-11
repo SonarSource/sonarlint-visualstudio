@@ -146,6 +146,8 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
         RaisePropertyChanged(nameof(HasPendingChanges));
     }
 
+    public void RetryDownload(Language language) => enabledLanguagesService.RetryDownload(language);
+
     public void RestartBackend()
     {
         slCoreHandler.ForceRestartSloop();

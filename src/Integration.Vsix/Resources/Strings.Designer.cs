@@ -855,6 +855,15 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Retry.
+        /// </summary>
+        public static string PluginStatuses_Retry {
+            get {
+                return ResourceManager.GetString("PluginStatuses_Retry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Apply.
         /// </summary>
         public static string PluginStatuses_ApplyButton {

@@ -26,7 +26,6 @@ namespace SonarLint.VisualStudio.Integration.Vsix.SupportedLanguages;
 
 internal sealed class SupportedLanguageRowViewModel : ViewModelBase
 {
-    private readonly Language language;
     private readonly Action<Language, bool> setLanguageEnabled;
     private bool isLanguageEnabled;
 
@@ -36,7 +35,8 @@ internal sealed class SupportedLanguageRowViewModel : ViewModelBase
         bool isToggleable,
         bool isLanguageEnabled)
     {
-        language = plugin.language;
+        Language = plugin.language;
+        CanRetry = plugin.state == PluginStateDto.FAILED && plugin.source == ArtifactSourceDto.ON_DEMAND;
         PluginName = plugin.pluginName;
         State = plugin.state;
         this.setLanguageEnabled = setLanguageEnabled;
@@ -44,11 +44,18 @@ internal sealed class SupportedLanguageRowViewModel : ViewModelBase
         this.isLanguageEnabled = isToggleable && isLanguageEnabled;
     }
 
+    public Language Language { get; }
+
     public string PluginName { get; }
 
     public PluginStateDto State { get; }
 
     public bool IsToggleable { get; }
+
+    /// <summary>
+    /// The backend only retries the failed downloads of the analyzers it downloads on demand.
+    /// </summary>
+    public bool CanRetry { get; }
 
     public bool IsLanguageEnabled
     {
@@ -62,7 +69,7 @@ internal sealed class SupportedLanguageRowViewModel : ViewModelBase
 
             isLanguageEnabled = value;
             RaisePropertyChanged(nameof(IsLanguageEnabled));
-            setLanguageEnabled(language, value);
+            setLanguageEnabled(Language, value);
         }
     }
 }

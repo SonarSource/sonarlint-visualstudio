@@ -307,6 +307,34 @@ public class SupportedLanguagesDialogViewModelTests
     }
 
     [TestMethod]
+    [DataRow(PluginStateDto.FAILED, ArtifactSourceDto.ON_DEMAND, true)]
+    [DataRow(PluginStateDto.FAILED, ArtifactSourceDto.EMBEDDED, false)]
+    [DataRow(PluginStateDto.FAILED, ArtifactSourceDto.SONARQUBE_SERVER, false)]
+    [DataRow(PluginStateDto.FAILED, ArtifactSourceDto.SONARQUBE_CLOUD, false)]
+    [DataRow(PluginStateDto.FAILED, null, false)]
+    [DataRow(PluginStateDto.DOWNLOADING, ArtifactSourceDto.ON_DEMAND, false)]
+    [DataRow(PluginStateDto.ACTIVE, ArtifactSourceDto.ON_DEMAND, false)]
+    public void Row_CanRetry_OnlyWhenAnOnDemandDownloadFailed(PluginStateDto state, ArtifactSourceDto? source, bool expectedCanRetry)
+    {
+        var row = new SupportedLanguageRowViewModel(
+            new PluginStatusDto(Language.CPP, "C++", state, source, null, null, null),
+            (_, _) => { },
+            isToggleable: true,
+            isLanguageEnabled: false);
+
+        row.CanRetry.Should().Be(expectedCanRetry);
+        row.Language.Should().Be(Language.CPP);
+    }
+
+    [TestMethod]
+    public void RetryDownload_AsksTheServiceToRetryTheLanguage()
+    {
+        testSubject.RetryDownload(Language.CPP);
+
+        enabledLanguagesService.Received(1).RetryDownload(Language.CPP);
+    }
+
+    [TestMethod]
     public void Row_Toggleable_ReportsTheChangeOfTheLanguage()
     {
         var setLanguageEnabled = Substitute.For<Action<Language, bool>>();
