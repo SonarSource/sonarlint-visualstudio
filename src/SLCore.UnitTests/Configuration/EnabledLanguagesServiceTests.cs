@@ -20,15 +20,13 @@
 
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Integration;
-using SonarLint.VisualStudio.Integration.SupportedLanguages;
-using SonarLint.VisualStudio.SLCore;
 using SonarLint.VisualStudio.SLCore.Configuration;
 using SonarLint.VisualStudio.SLCore.Core;
 using SonarLint.VisualStudio.SLCore.Service.Plugin;
 using SonarLint.VisualStudio.TestInfrastructure;
 using Language = SonarLint.VisualStudio.SLCore.Common.Models.Language;
 
-namespace SonarLint.VisualStudio.Integration.UnitTests.SupportedLanguages;
+namespace SonarLint.VisualStudio.SLCore.UnitTests.Configuration;
 
 [TestClass]
 public class EnabledLanguagesServiceTests
@@ -39,11 +37,15 @@ public class EnabledLanguagesServiceTests
     private IPluginSLCoreService pluginService;
     private TestLogger logger;
     private EnabledLanguagesService testSubject;
+    private string storedLanguages;
 
     [TestInitialize]
     public void TestInitialize()
     {
         settings = Substitute.For<ISonarLintSettings>();
+        storedLanguages = null;
+        settings.EnabledLanguages.Returns(_ => storedLanguages);
+        settings.EnabledLanguages = Arg.Do<string>(value => storedLanguages = value);
         languageProvider = Substitute.For<ISLCoreLanguageProvider>();
         serviceProvider = Substitute.For<ISLCoreServiceProvider>();
         pluginService = Substitute.For<IPluginSLCoreService>();
@@ -97,13 +99,20 @@ public class EnabledLanguagesServiceTests
     }
 
     [TestMethod]
+    public void EffectiveEnabledLanguages_DoesNotReturnDuplicates()
+    {
+        settings.EnabledLanguages.Returns("CS,CS,JS");
+
+        testSubject.EffectiveEnabledLanguages().Should().HaveCount(2);
+    }
+
+    [TestMethod]
     public void SaveSelection_StoresTheSelectedLanguages()
     {
         testSubject.SaveSelection(new[] { Language.SECRETS, Language.CS });
 
         settings.Received(1).EnabledLanguages = "CS,SECRETS";
-        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters =>
-            parameters.standaloneEnabledLanguages.SequenceEqual(new[] { Language.CS, Language.SECRETS })));
+        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters => HasExactly(parameters, new[] { Language.CS, Language.SECRETS })));
     }
 
     [TestMethod]
@@ -112,8 +121,7 @@ public class EnabledLanguagesServiceTests
         testSubject.SaveSelection(new[] { Language.CS, Language.TSQL });
 
         settings.Received(1).EnabledLanguages = "CS";
-        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters =>
-            parameters.standaloneEnabledLanguages.SequenceEqual(new[] { Language.CS })));
+        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters => HasExactly(parameters, new[] { Language.CS })));
     }
 
     [TestMethod]
@@ -122,8 +130,7 @@ public class EnabledLanguagesServiceTests
         testSubject.SaveSelection(new[] { Language.CSS, Language.CS, Language.JS, Language.SECRETS, Language.VBNET, Language.TSQL });
 
         settings.Received(1).EnabledLanguages = "CS,CSS,JS,SECRETS,VBNET";
-        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters =>
-            parameters.standaloneEnabledLanguages.SequenceEqual(new[] { Language.CS, Language.CSS, Language.JS, Language.SECRETS, Language.VBNET })));
+        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters => HasExactly(parameters, new[] { Language.CS, Language.CSS, Language.JS, Language.SECRETS, Language.VBNET })));
     }
 
     [TestMethod]
@@ -168,4 +175,7 @@ public class EnabledLanguagesServiceTests
 
         logger.AssertPartialOutputStringExists("backend failed");
     }
+
+    private static bool HasExactly(SetStandaloneEnabledLanguagesParams parameters, Language[] expected) =>
+        parameters.standaloneEnabledLanguages.Count == expected.Length && parameters.standaloneEnabledLanguages.ToHashSet().SetEquals(expected);
 }

@@ -56,6 +56,7 @@ internal sealed class SLCoreInstanceHandle(
     ISLCoreRuleSettingsProvider slCoreRuleSettingsProvider,
     ISlCoreTelemetryMigrationProvider telemetryMigrationProvider,
     IFocusOnNewCodeService focusOnNewCodeService,
+    IEnabledLanguagesService enabledLanguagesService,
     ISonarLintSettings sonarLintSettings,
     IThreadHandling threadHandling) : ISLCoreInstanceHandle
 {
@@ -93,7 +94,7 @@ internal sealed class SLCoreInstanceHandle(
             new LanguageSpecificRequirements(new JsTsRequirementsDto(nodeLocator.Get(), esLintBridgeLocator.Get())),
             automaticAnalysisEnabled: true,
             SlCoreBackendLogLevel.FromDaemonLogLevel(sonarLintSettings.DaemonLogLevel),
-            standaloneEnabledLanguages: EnabledLanguagesDefaults.StoredOrDefault(sonarLintSettings.EnabledLanguages, slCoreLanguageProvider.LanguagesInStandaloneMode));
+            standaloneEnabledLanguages: enabledLanguagesService.EffectiveEnabledLanguages());
 
         slCoreRpcManager.Initialize(initializationParams);
 

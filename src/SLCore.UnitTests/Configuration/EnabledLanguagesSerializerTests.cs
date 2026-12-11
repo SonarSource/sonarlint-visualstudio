@@ -83,6 +83,10 @@ public class EnabledLanguagesSerializerTests
         EnabledLanguagesSerializer.Deserialize("1CS,CS").Should().BeEquivalentTo([Language.CS]);
 
     [TestMethod]
+    public void Deserialize_DoesNotReturnDuplicates() =>
+        EnabledLanguagesSerializer.Deserialize("CS,JS,CS").Should().HaveCount(2);
+
+    [TestMethod]
     public void Serialize_OrdersLanguageNames() =>
         EnabledLanguagesSerializer.Serialize([Language.JS, Language.JAVA, Language.JS]).Should().Be("JAVA,JS");
 }

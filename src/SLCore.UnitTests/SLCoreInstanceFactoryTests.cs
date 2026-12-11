@@ -52,6 +52,7 @@ public class SLCoreInstanceFactoryTests
             MefTestHelpers.CreateExport<ISLCoreRuleSettingsProvider>(),
             MefTestHelpers.CreateExport<IEsLintBridgeLocator>(),
             MefTestHelpers.CreateExport<IFocusOnNewCodeService>(),
+            MefTestHelpers.CreateExport<IEnabledLanguagesService>(),
             MefTestHelpers.CreateExport<ISonarLintSettings>(),
             MefTestHelpers.CreateExport<ISlCoreTelemetryMigrationProvider>());
     }
@@ -80,6 +81,7 @@ public class SLCoreInstanceFactoryTests
         var slCoreRuleSettingsProvider = Substitute.For<ISLCoreRuleSettingsProvider>();
         var telemetryMigrationProvider = Substitute.For<ISlCoreTelemetryMigrationProvider>();
         var focusOnNewCodeService = Substitute.For<IFocusOnNewCodeService>();
+        var enabledLanguagesService = Substitute.For<IEnabledLanguagesService>();
         var sonarLintSettings = Substitute.For<ISonarLintSettings>();
 
         var testSubject = new SLCoreInstanceFactory(
@@ -97,6 +99,7 @@ public class SLCoreInstanceFactoryTests
             telemetryMigrationProvider,
             esLintBridgeLocator,
             focusOnNewCodeService,
+            enabledLanguagesService,
             sonarLintSettings,
             threadHandling);
 

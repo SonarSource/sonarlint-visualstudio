@@ -22,23 +22,17 @@ using SonarLint.VisualStudio.SLCore.Common.Models;
 
 namespace SonarLint.VisualStudio.SLCore.Configuration;
 
-public static class EnabledLanguagesDefaults
+public interface IEnabledLanguagesService
 {
     /// <summary>
-    /// Languages enabled when the user has never saved a selection. Only these analyzers are pulled by default.
+    /// The standalone languages that are currently enabled: the saved selection when there is one, otherwise the default languages (C#, VB.NET and Secrets).
+    /// Connected-only languages are never included.
     /// </summary>
-    public static IReadOnlyCollection<Language> Languages { get; } = [Language.CS, Language.VBNET, Language.SECRETS];
+    IReadOnlyCollection<Language> EffectiveEnabledLanguages();
 
     /// <summary>
-    /// Returns the selection stored in <paramref name="stored"/>, or the default languages found in <paramref name="standaloneLanguages"/>
-    /// when nothing is stored.
+    /// Stores the standalone languages in <paramref name="selected"/> and sends them to SLCore. Connected-only languages are dropped.
+    /// The selection is stored even when it covers every standalone language.
     /// </summary>
-    public static IReadOnlyCollection<Language> StoredOrDefault(string? stored, IEnumerable<Language> standaloneLanguages) =>
-        EnabledLanguagesSerializer.Deserialize(stored) ?? DefaultsIn(standaloneLanguages);
-
-    private static List<Language> DefaultsIn(IEnumerable<Language> standaloneLanguages)
-    {
-        var standalone = standaloneLanguages.ToHashSet();
-        return Languages.Where(standalone.Contains).ToList();
-    }
+    void SaveSelection(IReadOnlyCollection<Language> selected);
 }

@@ -24,6 +24,8 @@ namespace SonarLint.VisualStudio.SLCore.Configuration;
 
 public static class EnabledLanguagesSerializer
 {
+    private static readonly Dictionary<string, Language> LanguagesByName = Enum.GetValues(typeof(Language)).Cast<Language>().ToDictionary(language => language.ToString());
+
     public static string Serialize(IEnumerable<Language> languages) =>
         string.Join(",", languages.Select(language => language.ToString()).Distinct().OrderBy(name => name, StringComparer.Ordinal));
 
@@ -31,35 +33,10 @@ public static class EnabledLanguagesSerializer
     /// <paramref name="stored"/> null means the user has not chosen. An empty string means the user disabled every language.
     /// Names that are not SLCore language enums are ignored.
     /// </summary>
-    public static IReadOnlyCollection<Language>? Deserialize(string? stored)
-    {
-        if (stored == null)
-        {
-            return null;
-        }
-
-        if (stored.Length == 0)
-        {
-            return [];
-        }
-
-        var languages = new List<Language>();
-        foreach (var name in stored.Split(','))
-        {
-            var trimmed = name.Trim();
-            if (trimmed.Length == 0)
-            {
-                continue;
-            }
-
-            // Only defined enum names are accepted. Enum.TryParse also parses numeric text such as "42", "1" or "+1",
-            // so the value must be defined and the name must not start with a digit or a sign, which no enum name does.
-            if (Enum.TryParse(trimmed, out Language language) && Enum.IsDefined(typeof(Language), language) && !char.IsDigit(trimmed[0]) && trimmed[0] != '+' && trimmed[0] != '-')
-            {
-                languages.Add(language);
-            }
-        }
-
-        return languages;
-    }
+    public static IReadOnlyCollection<Language>? Deserialize(string? stored) =>
+        stored?
+            .Split(',')
+            .Select(name => LanguagesByName.TryGetValue(name.Trim(), out var language) ? (Language?)language : null)
+            .OfType<Language>()
+            .ToHashSet();
 }

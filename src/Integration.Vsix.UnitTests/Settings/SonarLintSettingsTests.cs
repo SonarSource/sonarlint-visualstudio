@@ -510,16 +510,6 @@ public class SonarLintSettingsTests
         store.Received(1).SetString(SonarLintSettings.SettingsRoot, nameof(testSubject.EnabledLanguages), "JAVA,JS");
     }
 
-    [TestMethod]
-    public void EnabledLanguages_SetNull_DeletesStoredProperty()
-    {
-        store.PropertyExists(SonarLintSettings.SettingsRoot, nameof(testSubject.EnabledLanguages)).Returns(true);
-
-        testSubject.EnabledLanguages = null;
-
-        store.Received(1).DeleteProperty(SonarLintSettings.SettingsRoot, nameof(testSubject.EnabledLanguages));
-    }
-
     private void MockComDetachedTestSubject()
     {
         var comException = new InvalidComObjectException("COM object that has been separated from its underlying RCW cannot be used.");

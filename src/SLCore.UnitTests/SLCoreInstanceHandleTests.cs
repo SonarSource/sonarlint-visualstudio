@@ -56,6 +56,7 @@ public class SLCoreInstanceHandleTests
 
     private static readonly BoundServerProject Binding = new("solution", "projectKey", new ServerConnection.SonarQube(new Uri("http://localhost")));
 
+    private static readonly List<Language> EnabledLanguages = [Language.CS, Language.JS];
     private static readonly List<string> JarList = new() { "jar1" };
     private static readonly Dictionary<string, string> ConnectedModeJarList = new() { { "key", "jar1" } };
     private static readonly List<string> DisabledAnalysisPluginKeys = [Language.CS.GetPluginKey()];
@@ -76,6 +77,7 @@ public class SLCoreInstanceHandleTests
     private ISlCoreTelemetryMigrationProvider telemetryMigrationProvider;
     private IFocusOnNewCodeService focusOnNewCodeService;
     private ISonarLintSettings sonarLintSettings;
+    private IEnabledLanguagesService enabledLanguagesService;
 
     [TestInitialize]
     public void TestInitialize()
@@ -98,7 +100,8 @@ public class SLCoreInstanceHandleTests
         focusOnNewCodeService.Current.Returns(new FocusOnNewCodeStatus(false));
         sonarLintSettings = Substitute.For<ISonarLintSettings>();
         sonarLintSettings.DaemonLogLevel.Returns(DaemonLogLevel.Minimal);
-        sonarLintSettings.EnabledLanguages.Returns((string)null);
+        enabledLanguagesService = Substitute.For<IEnabledLanguagesService>();
+        enabledLanguagesService.EffectiveEnabledLanguages().Returns(EnabledLanguages);
 
         testSubject = new SLCoreInstanceHandle(
             slCoreRpcFactory,
@@ -115,6 +118,7 @@ public class SLCoreInstanceHandleTests
             slCoreRuleSettingsProvider,
             telemetryMigrationProvider,
             focusOnNewCodeService,
+            enabledLanguagesService,
             sonarLintSettings,
             threadHandling);
     }
@@ -169,7 +173,7 @@ public class SLCoreInstanceHandleTests
                 && parameters.telemetryMigration == telemetryMigrationDto
                 && parameters.automaticAnalysisEnabled
                 && parameters.logLevel == SlCoreBackendLogLevel.Info
-                && parameters.standaloneEnabledLanguages.Count == 0));
+                && parameters.standaloneEnabledLanguages == EnabledLanguages));
             activeSolutionBoundTracker.InitializationProcessor.InitializeAsync();
             configScopeUpdater.UpdateConfigScopeForCurrentSolution(Binding);
         });
@@ -191,55 +195,14 @@ public class SLCoreInstanceHandleTests
     }
 
     [TestMethod]
-    public void Initialize_NothingPersisted_EnablesOnlyTheDefaultLanguages()
+    public void Initialize_PassesTheEffectiveEnabledLanguages()
     {
-        SetUpLanguages([Language.JS, Language.SECRETS, Language.CS, Language.VBNET, Language.CSS], [Language.TSQL]);
         SetUpFullConfiguration(out _);
 
         testSubject.InitializeAsync();
 
         var initializeParams = (InitializeParams)rpcManager.ReceivedCalls().Single().GetArguments().Single()!;
-        initializeParams.standaloneEnabledLanguages.Should().BeEquivalentTo([Language.CS, Language.VBNET, Language.SECRETS]);
-    }
-
-    [TestMethod]
-    public void Initialize_NothingPersisted_EnablesOnlyDefaultLanguagesOfTheStandaloneCatalog()
-    {
-        SetUpLanguages([Language.JS, Language.CS], []);
-        SetUpFullConfiguration(out _);
-
-        testSubject.InitializeAsync();
-
-        var initializeParams = (InitializeParams)rpcManager.ReceivedCalls().Single().GetArguments().Single()!;
-        initializeParams.standaloneEnabledLanguages.Should().BeEquivalentTo([Language.CS]);
-    }
-
-    [TestMethod]
-    public void Initialize_PassesPersistedEnabledLanguages()
-    {
-        SetUpLanguages([Language.CS], [Language.TSQL]);
-        SetUpFullConfiguration(out _);
-        sonarLintSettings.EnabledLanguages.Returns("JAVA,JS");
-
-        testSubject.InitializeAsync();
-
-        var initializeParams = (InitializeParams)rpcManager.ReceivedCalls().Single().GetArguments().Single()!;
-        initializeParams.supportedLanguagesInStandaloneMode.Should().BeEquivalentTo([Language.CS]);
-        initializeParams.extraSupportedLanguagesInConnectedMode.Should().BeEquivalentTo([Language.TSQL]);
-        initializeParams.standaloneEnabledLanguages.Should().BeEquivalentTo([Language.JAVA, Language.JS]);
-    }
-
-    [TestMethod]
-    public void Initialize_EmptyPersistedSelection_DisablesEveryLanguage()
-    {
-        SetUpLanguages([Language.CS], []);
-        SetUpFullConfiguration(out _);
-        sonarLintSettings.EnabledLanguages.Returns(string.Empty);
-
-        testSubject.InitializeAsync();
-
-        var initializeParams = (InitializeParams)rpcManager.ReceivedCalls().Single().GetArguments().Single()!;
-        initializeParams.standaloneEnabledLanguages.Should().BeEmpty();
+        initializeParams.standaloneEnabledLanguages.Should().BeSameAs(EnabledLanguages);
     }
 
     [TestMethod]
