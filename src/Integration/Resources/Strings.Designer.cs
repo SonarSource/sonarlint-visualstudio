@@ -427,5 +427,50 @@ namespace SonarLint.VisualStudio.Integration.Resources {
                 return ResourceManager.GetString("SonarLintOutputPaneTitle", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enable.
+        /// </summary>
+        public static string SuggestEnablingLanguages_Enable {
+            get {
+                return ResourceManager.GetString("SuggestEnablingLanguages_Enable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} and {1}.
+        /// </summary>
+        public static string SuggestEnablingLanguages_ListEnd {
+            get {
+                return ResourceManager.GetString("SuggestEnablingLanguages_ListEnd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Manage languages.
+        /// </summary>
+        public static string SuggestEnablingLanguages_ManageLanguages {
+            get {
+                return ResourceManager.GetString("SuggestEnablingLanguages_ManageLanguages", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We detected the usage of {0}. Would you like to enable these languages for analysis?.
+        /// </summary>
+        public static string SuggestEnablingLanguages_MessageMultiple {
+            get {
+                return ResourceManager.GetString("SuggestEnablingLanguages_MessageMultiple", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We detected the usage of {0}. Would you like to enable this language for analysis?.
+        /// </summary>
+        public static string SuggestEnablingLanguages_MessageSingle {
+            get {
+                return ResourceManager.GetString("SuggestEnablingLanguages_MessageSingle", resourceCulture);
+            }
+        }
     }
 }

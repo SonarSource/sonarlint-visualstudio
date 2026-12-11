@@ -180,6 +180,48 @@ public class EnabledLanguagesServiceTests
         logger.AssertPartialOutputStringExists("backend failed");
     }
 
+    [TestMethod]
+    public void EnableLanguages_UnionsStandaloneLanguages()
+    {
+        settings.EnabledLanguages.Returns("CS");
+        testSubject.EnableLanguages(new[] { Language.JAVA, Language.JS });
+
+        settings.Received(1).EnabledLanguages = "CS,JS";
+        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters => HasExactly(parameters, new[] { Language.CS, Language.JS })));
+    }
+
+    [TestMethod]
+    public void EnableLanguages_WhenNothingIsSaved_AddsTheLanguagesToTheDefaultLanguages()
+    {
+        settings.EnabledLanguages.Returns((string)null);
+
+        testSubject.EnableLanguages(new[] { Language.JS, Language.TSQL });
+
+        settings.Received(1).EnabledLanguages = "CS,JS,SECRETS,VBNET";
+        pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters =>
+            HasExactly(parameters, new[] { Language.CS, Language.JS, Language.SECRETS, Language.VBNET })));
+    }
+
+    [TestMethod]
+    public void EnableLanguages_WhenNoLanguageIsNew_DoesNotStoreNorSend()
+    {
+        settings.EnabledLanguages.Returns((string)null);
+
+        testSubject.EnableLanguages(new[] { Language.CS, Language.TSQL, Language.JAVA });
+
+        settings.DidNotReceiveWithAnyArgs().EnabledLanguages = default;
+        pluginService.DidNotReceiveWithAnyArgs().SetStandaloneEnabledLanguages(default);
+    }
+
+    [TestMethod]
+    public void GetDisabledStandaloneLanguages_ReturnsOnlyStandaloneLanguagesThatAreNotEnabled()
+    {
+        settings.EnabledLanguages.Returns("CS,JS");
+
+        testSubject.GetDisabledStandaloneLanguages(new[] { Language.CS, Language.JS, Language.CSS, Language.CSS, Language.JAVA, Language.TSQL })
+            .Should().BeEquivalentTo(new[] { Language.CSS }, options => options.WithStrictOrdering());
+    }
+
     private static bool HasExactly(SetStandaloneEnabledLanguagesParams parameters, Language[] expected) =>
         parameters.standaloneEnabledLanguages.Count == expected.Length && parameters.standaloneEnabledLanguages.ToHashSet().SetEquals(expected);
 }

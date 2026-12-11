@@ -37,11 +37,12 @@ internal interface ISupportedLanguagesDialogViewModelFactory
 
 [Export(typeof(ISupportedLanguagesDialogViewModelFactory))]
 [PartCreationPolicy(CreationPolicy.Shared)]
+// The SLCore handler is lazy: it needs the listeners, one of which shows the window, so importing it eagerly would be a cycle MEF rejects
 [method: ImportingConstructor]
 internal class SupportedLanguagesDialogViewModelFactory(
     IPluginStatusesStore pluginStatusesStore,
     IActiveConfigScopeTracker activeConfigScopeTracker,
-    ISLCoreHandler slCoreHandler,
+    Lazy<ISLCoreHandler> slCoreHandler,
     IServerConnectionsRepository serverConnectionsRepository,
     IConnectedModeUIManager connectedModeUiManager,
     IThreadHandling threadHandling,
@@ -52,7 +53,7 @@ internal class SupportedLanguagesDialogViewModelFactory(
         new(
             pluginStatusesStore,
             activeConfigScopeTracker,
-            slCoreHandler,
+            slCoreHandler.Value,
             serverConnectionsRepository,
             connectedModeUiManager,
             threadHandling,
