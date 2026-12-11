@@ -24,6 +24,7 @@ using SonarLint.VisualStudio.Integration.SupportedLanguages;
 using SonarLint.VisualStudio.SLCore;
 using SonarLint.VisualStudio.SLCore.Service.Plugin.Models;
 using SonarLint.VisualStudio.TestInfrastructure;
+using Language = SonarLint.VisualStudio.SLCore.Common.Models.Language;
 
 namespace SonarLint.VisualStudio.Integration.UnitTests.SupportedLanguages;
 
@@ -62,8 +63,8 @@ public class FailedPluginNotificationTests
     public void PluginStatusesChanged_NoFailedPlugins_DoesNotShowNotification()
     {
         pluginStatusesStore.GetAll().Returns([
-            new PluginStatusDisplay("Java", PluginStateDto.ACTIVE, null, string.Empty),
-            new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, null, string.Empty)
+            new PluginStatusDisplay("Java", PluginStateDto.ACTIVE, null, string.Empty, Language.JAVA),
+            new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, null, string.Empty, Language.CS)
         ]);
 
         RaisePluginStatusesChanged();
@@ -76,9 +77,9 @@ public class FailedPluginNotificationTests
     public void PluginStatusesChanged_HasFailedPlugins_ShowsNotificationWithCorrectMessage()
     {
         pluginStatusesStore.GetAll().Returns([
-            new PluginStatusDisplay("Java", PluginStateDto.FAILED, null, string.Empty),
-            new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, null, string.Empty),
-            new PluginStatusDisplay("C++", PluginStateDto.FAILED, null, string.Empty)
+            new PluginStatusDisplay("Java", PluginStateDto.FAILED, null, string.Empty, Language.JAVA),
+            new PluginStatusDisplay("C#", PluginStateDto.ACTIVE, null, string.Empty, Language.CS),
+            new PluginStatusDisplay("C++", PluginStateDto.FAILED, null, string.Empty, Language.CPP)
         ]);
 
         RaisePluginStatusesChanged();
@@ -142,7 +143,7 @@ public class FailedPluginNotificationTests
     private void SetupFailedPlugins()
     {
         pluginStatusesStore.GetAll().Returns([
-            new PluginStatusDisplay("Java", PluginStateDto.FAILED, null, string.Empty)
+            new PluginStatusDisplay("Java", PluginStateDto.FAILED, null, string.Empty, Language.JAVA)
         ]);
     }
 

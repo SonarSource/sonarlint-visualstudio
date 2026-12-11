@@ -48,7 +48,8 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
         PluginStateDto.ACTIVE,
         PluginStateDto.SYNCED,
         PluginStateDto.DOWNLOADING,
-        PluginStateDto.FAILED
+        PluginStateDto.FAILED,
+        PluginStateDto.DISABLED
     ];
 
     private readonly IPluginStatusesStore pluginStatusesStore;
