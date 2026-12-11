@@ -95,12 +95,6 @@ internal sealed class SonarLintSettings : ISonarLintSettings, IDisposable
         set => SetOptionalString(nameof(EnabledLanguages), value);
     }
 
-    public string DismissedLanguageSuggestions
-    {
-        get => GetValueOrDefault(nameof(DismissedLanguageSuggestions), string.Empty);
-        set => SetValue(nameof(DismissedLanguageSuggestions), value);
-    }
-
     public void Dispose() => disposed = true;
 
     internal bool GetValueOrDefault(string key, bool defaultValue)

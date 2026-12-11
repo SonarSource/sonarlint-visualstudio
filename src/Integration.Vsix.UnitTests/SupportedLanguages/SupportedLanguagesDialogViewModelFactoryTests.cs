@@ -61,7 +61,7 @@ public class SupportedLanguagesDialogViewModelFactoryTests
         var testSubject = new SupportedLanguagesDialogViewModelFactory(
             pluginStatusesStore,
             Substitute.For<IActiveConfigScopeTracker>(),
-            Substitute.For<ISLCoreHandler>(),
+            new Lazy<ISLCoreHandler>(() => Substitute.For<ISLCoreHandler>()),
             Substitute.For<IServerConnectionsRepository>(),
             Substitute.For<IConnectedModeUIManager>(),
             new NoOpThreadHandler(),

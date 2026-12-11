@@ -19,19 +19,19 @@
  */
 
 using System.ComponentModel.Composition;
+using SonarLint.VisualStudio.Core;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.Core.Notifications;
 using SonarLint.VisualStudio.Integration.Resources;
-using SonarLint.VisualStudio.Integration.SupportedLanguages;
 using SonarLint.VisualStudio.SLCore.Common.Helpers;
-using SonarLint.VisualStudio.SLCore.Common.Models;
 using SonarLint.VisualStudio.SLCore.Configuration;
-using SonarLint.VisualStudio.SLCore.Listener.Languages;
+using Language = SonarLint.VisualStudio.SLCore.Common.Models.Language;
 
-namespace SonarLint.VisualStudio.SLCore.Listeners.Implementation;
+namespace SonarLint.VisualStudio.Integration.SupportedLanguages;
 
-internal interface ISuggestEnablingLanguagesNotification
+public interface ISuggestEnablingLanguagesNotification
 {
-    void Suggest(string configurationScopeId, IReadOnlyCollection<Language> languages, LanguageEnablementTrigger trigger);
+    void Suggest(string configurationScopeId, IReadOnlyCollection<Language> languages);
 }
 
 [Export(typeof(ISuggestEnablingLanguagesNotification))]
@@ -40,22 +40,22 @@ internal interface ISuggestEnablingLanguagesNotification
 internal sealed class SuggestEnablingLanguagesNotification(
     INotificationService notificationService,
     IEnabledLanguagesService enabledLanguagesService,
-    ISLCoreLanguageProvider languageProvider,
-    // Lazy: the window service needs the SLCore handler, which needs the listeners, so importing it eagerly would be a cycle MEF rejects
-    Lazy<ISupportedLanguagesWindowService> supportedLanguagesWindowService) : ISuggestEnablingLanguagesNotification
+    IDisabledNotificationsStorage disabledNotificationsStorage,
+    IActiveConfigScopeTracker activeConfigScopeTracker,
+    ISupportedLanguagesWindowService supportedLanguagesWindowService) : ISuggestEnablingLanguagesNotification
 {
-    public void Suggest(string configurationScopeId, IReadOnlyCollection<Language> languages, LanguageEnablementTrigger trigger)
+    private const string NotificationId = "SuggestEnablingLanguages";
+
+    public void Suggest(string configurationScopeId, IReadOnlyCollection<Language> languages)
     {
-        if (languages == null || languages.Count == 0)
+        if (languages == null || languages.Count == 0 || activeConfigScopeTracker.Current?.Id != configurationScopeId)
         {
             return;
         }
 
-        var standalone = languageProvider.LanguagesInStandaloneMode.ToHashSet();
-        var enabled = enabledLanguagesService.EffectiveEnabledLanguages().ToHashSet();
-        var pending = languages
-            .Where(language => standalone.Contains(language) && !enabled.Contains(language) && !enabledLanguagesService.IsDismissed(language))
-            .Distinct()
+        var pending = enabledLanguagesService
+            .GetDisabledStandaloneLanguages(languages)
+            .Where(language => !disabledNotificationsStorage.IsNotificationDisabled(GetDontShowAgainId(language)))
             .ToList();
 
         if (pending.Count == 0)
@@ -63,20 +63,29 @@ internal sealed class SuggestEnablingLanguagesNotification(
             return;
         }
 
-        var notification = new VisualStudio.Core.Notifications.Notification(
-            id: $"SuggestEnablingLanguages.{configurationScopeId}.{trigger}.{string.Join(".", pending)}",
+        var notification = new Notification(
+            id: NotificationId,
             message: GetMessage(pending),
             actions:
             [
                 new NotificationAction(Strings.SuggestEnablingLanguages_Enable, _ => enabledLanguagesService.EnableLanguages(pending), true),
-                new NotificationAction(Strings.SuggestEnablingLanguages_ManageLanguages, _ => supportedLanguagesWindowService.Value.Show(), true),
-                new NotificationAction(Strings.SuggestEnablingLanguages_DontShowAgain, _ => enabledLanguagesService.Dismiss(pending), true)
+                new NotificationAction(Strings.SuggestEnablingLanguages_ManageLanguages, _ => supportedLanguagesWindowService.Show(), true),
+                new NotificationAction(CoreStrings.Notifications_DontShowAgainAction, _ => DontShowAgain(pending), true)
             ],
-            showOncePerSession: false,
-            closeOnSolutionClose: false);
+            showOncePerSession: false);
 
         notificationService.ShowNotification(notification);
     }
+
+    private void DontShowAgain(IEnumerable<Language> languages)
+    {
+        foreach (var language in languages)
+        {
+            disabledNotificationsStorage.DisableNotification(GetDontShowAgainId(language));
+        }
+    }
+
+    private static string GetDontShowAgainId(Language language) => $"{NotificationId}.{language}";
 
     private static string GetMessage(IReadOnlyCollection<Language> languages)
     {

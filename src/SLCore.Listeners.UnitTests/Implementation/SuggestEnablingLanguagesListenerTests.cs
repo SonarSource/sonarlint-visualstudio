@@ -18,6 +18,7 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+using SonarLint.VisualStudio.Integration.SupportedLanguages;
 using SonarLint.VisualStudio.SLCore.Common.Models;
 using SonarLint.VisualStudio.SLCore.Core;
 using SonarLint.VisualStudio.SLCore.Listener.Languages;
@@ -54,7 +55,6 @@ public class SuggestEnablingLanguagesListenerTests
 
         suggestEnablingLanguagesNotification.Received(1).Suggest(
             "CONFIGURATION_SCOPE_ID",
-            Arg.Is<IReadOnlyCollection<Language>>(languages => languages.SequenceEqual(parameters.languages)),
-            LanguageEnablementTrigger.PROJECT_FILES);
+            Arg.Is<IReadOnlyCollection<Language>>(languages => languages.SequenceEqual(parameters.languages)));
     }
 }

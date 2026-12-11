@@ -199,26 +199,27 @@ public class EnabledLanguagesServiceTests
 
         settings.Received(1).EnabledLanguages = "CS,JS,SECRETS,VBNET";
         pluginService.Received(1).SetStandaloneEnabledLanguages(Arg.Is<SetStandaloneEnabledLanguagesParams>(parameters =>
-            parameters.standaloneEnabledLanguages.SequenceEqual(new[] { Language.CS, Language.JS, Language.SECRETS, Language.VBNET })));
+            HasExactly(parameters, new[] { Language.CS, Language.JS, Language.SECRETS, Language.VBNET })));
     }
 
     [TestMethod]
-    public void Dismiss_PersistsLanguageNames()
+    public void EnableLanguages_WhenNoLanguageIsNew_DoesNotStoreNorSend()
     {
-        settings.DismissedLanguageSuggestions.Returns("JAVA");
+        settings.EnabledLanguages.Returns((string)null);
 
-        testSubject.Dismiss(new[] { Language.JS });
+        testSubject.EnableLanguages(new[] { Language.CS, Language.TSQL, Language.JAVA });
 
-        settings.Received(1).DismissedLanguageSuggestions = "JAVA,JS";
+        settings.DidNotReceiveWithAnyArgs().EnabledLanguages = default;
+        pluginService.DidNotReceiveWithAnyArgs().SetStandaloneEnabledLanguages(default);
     }
 
     [TestMethod]
-    public void IsDismissed_ReadsPersistedLanguageNames()
+    public void GetDisabledStandaloneLanguages_ReturnsOnlyStandaloneLanguagesThatAreNotEnabled()
     {
-        settings.DismissedLanguageSuggestions.Returns("JAVA");
+        settings.EnabledLanguages.Returns("CS,JS");
 
-        testSubject.IsDismissed(Language.JAVA).Should().BeTrue();
-        testSubject.IsDismissed(Language.JS).Should().BeFalse();
+        testSubject.GetDisabledStandaloneLanguages(new[] { Language.CS, Language.JS, Language.CSS, Language.CSS, Language.JAVA, Language.TSQL })
+            .Should().BeEquivalentTo(new[] { Language.CSS }, options => options.WithStrictOrdering());
     }
 
     private static bool HasExactly(SetStandaloneEnabledLanguagesParams parameters, Language[] expected) =>

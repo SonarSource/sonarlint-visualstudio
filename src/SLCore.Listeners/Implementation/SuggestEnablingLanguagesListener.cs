@@ -19,6 +19,7 @@
  */
 
 using System.ComponentModel.Composition;
+using SonarLint.VisualStudio.Integration.SupportedLanguages;
 using SonarLint.VisualStudio.SLCore.Core;
 using SonarLint.VisualStudio.SLCore.Listener.Languages;
 
@@ -30,5 +31,5 @@ namespace SonarLint.VisualStudio.SLCore.Listeners.Implementation;
 internal class SuggestEnablingLanguagesListener(ISuggestEnablingLanguagesNotification suggestEnablingLanguagesNotification) : ISuggestEnablingLanguagesListener
 {
     public void SuggestEnablingLanguages(SuggestEnablingLanguagesParams parameters) =>
-        suggestEnablingLanguagesNotification.Suggest(parameters.configurationScopeId, parameters.languages, parameters.trigger);
+        suggestEnablingLanguagesNotification.Suggest(parameters.configurationScopeId, parameters.languages);
 }

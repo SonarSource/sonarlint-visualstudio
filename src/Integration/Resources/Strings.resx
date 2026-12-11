@@ -258,9 +258,6 @@
   <data name="SuggestEnablingLanguages_ManageLanguages" xml:space="preserve">
     <value>Manage languages</value>
   </data>
-  <data name="SuggestEnablingLanguages_DontShowAgain" xml:space="preserve">
-    <value>Don't show this again</value>
-  </data>
   <data name="SuggestEnablingLanguages_Enable" xml:space="preserve">
     <value>Enable</value>
   </data>

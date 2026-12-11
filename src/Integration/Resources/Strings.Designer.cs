@@ -429,15 +429,6 @@ namespace SonarLint.VisualStudio.Integration.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Don't show this again.
-        /// </summary>
-        public static string SuggestEnablingLanguages_DontShowAgain {
-            get {
-                return ResourceManager.GetString("SuggestEnablingLanguages_DontShowAgain", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Enable.
         /// </summary>
         public static string SuggestEnablingLanguages_Enable {

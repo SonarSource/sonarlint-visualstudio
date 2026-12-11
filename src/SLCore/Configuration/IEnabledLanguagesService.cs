@@ -41,9 +41,13 @@ public interface IEnabledLanguagesService
     /// </summary>
     void SaveSelection(IReadOnlyCollection<Language> selected);
 
+    /// <summary>
+    /// Adds the standalone languages in <paramref name="languages"/> to the enabled ones. Nothing is stored or sent when none of them is new.
+    /// </summary>
     void EnableLanguages(IReadOnlyCollection<Language> languages);
 
-    bool IsDismissed(Language language);
-
-    void Dismiss(IReadOnlyCollection<Language> languages);
+    /// <summary>
+    /// The languages in <paramref name="languages"/> that can be enabled in standalone mode and are not enabled yet.
+    /// </summary>
+    IReadOnlyCollection<Language> GetDisabledStandaloneLanguages(IEnumerable<Language> languages);
 }
