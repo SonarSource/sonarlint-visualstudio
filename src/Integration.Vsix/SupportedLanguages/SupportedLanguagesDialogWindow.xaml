@@ -272,7 +272,7 @@
                           CellStyle="{StaticResource PluginDataGridCellStyle}"
                           ColumnHeaderStyle="{StaticResource PluginDataGridColumnHeaderStyle}"
                           AutoGenerateColumns="False"
-                          IsReadOnly="False"
+                          IsReadOnly="True"
                           CanUserAddRows="False"
                           CanUserDeleteRows="False"
                           CanUserReorderColumns="False"
@@ -287,8 +287,7 @@
                                     <CheckBox IsChecked="{Binding IsLanguageEnabled, UpdateSourceTrigger=PropertyChanged}"
                                               IsEnabled="{Binding IsToggleable}"
                                               HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"
-                                              PreviewMouseLeftButtonDown="LanguageEnabledCheckBox_PreviewMouseLeftButtonDown" />
+                                              VerticalAlignment="Center" />
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
@@ -302,7 +301,7 @@
                         <Style TargetType="StackPanel">
                             <Setter Property="Visibility" Value="Collapsed" />
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding DisplayedPlugins.Count}" Value="0">
+                                <DataTrigger Binding="{Binding LanguageRows.Count}" Value="0">
                                     <Setter Property="Visibility" Value="Visible" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -317,14 +316,14 @@
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
                     Margin="0,16,0,0">
-            <Button Command="{Binding ApplyCommand}"
+            <Button Click="Apply_Click"
+                    IsEnabled="{Binding HasPendingChanges}"
                     Content="{x:Static res:Strings.PluginStatuses_ApplyButton}"
                     Margin="0,0,8,0"
                     Padding="16,4"
                     MinWidth="80"
                     Style="{StaticResource ActionButtonStyle}" />
-            <Button Click="Close_Click"
-                    Content="{x:Static res:Strings.PluginStatuses_CloseButton}"
+            <Button Content="{x:Static res:Strings.PluginStatuses_CloseButton}"
                     Margin="0"
                     Padding="16,4"
                     MinWidth="80"

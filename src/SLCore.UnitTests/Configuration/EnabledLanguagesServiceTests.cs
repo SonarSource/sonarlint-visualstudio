@@ -74,6 +74,10 @@ public class EnabledLanguagesServiceTests
     public void MefCtor_CheckIsSingleton() => MefTestHelpers.CheckIsSingletonMefComponent<EnabledLanguagesService>();
 
     [TestMethod]
+    public void StandaloneLanguages_ReturnsTheLanguagesOfTheStandaloneCatalog() =>
+        testSubject.StandaloneLanguages.Should().BeEquivalentTo(new[] { Language.CS, Language.VBNET, Language.SECRETS, Language.JS, Language.CSS });
+
+    [TestMethod]
     public void EffectiveEnabledLanguages_WhenNothingIsSaved_ReturnsTheDefaultLanguages()
     {
         settings.EnabledLanguages.Returns((string)null);

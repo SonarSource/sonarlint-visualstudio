@@ -57,6 +57,8 @@ internal sealed class EnabledLanguagesService : IEnabledLanguagesService
         this.logger = logger.ForContext(nameof(EnabledLanguagesService));
     }
 
+    public IReadOnlyCollection<Language> StandaloneLanguages => languageProvider.LanguagesInStandaloneMode;
+
     public IReadOnlyCollection<Language> EffectiveEnabledLanguages()
     {
         var enabled = EnabledLanguagesSerializer.Deserialize(settings.EnabledLanguages) ?? DefaultLanguages;

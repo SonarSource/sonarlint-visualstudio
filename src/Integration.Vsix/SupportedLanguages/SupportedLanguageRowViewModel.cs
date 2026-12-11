@@ -19,7 +19,6 @@
  */
 
 using SonarLint.VisualStudio.Core.WPF;
-using SonarLint.VisualStudio.Integration.SupportedLanguages;
 using SonarLint.VisualStudio.SLCore.Service.Plugin.Models;
 using Language = SonarLint.VisualStudio.SLCore.Common.Models.Language;
 
@@ -27,32 +26,29 @@ namespace SonarLint.VisualStudio.Integration.Vsix.SupportedLanguages;
 
 internal sealed class SupportedLanguageRowViewModel : ViewModelBase
 {
+    private readonly Language language;
     private readonly Action<Language, bool> setLanguageEnabled;
-    private readonly bool isStandaloneLanguage;
     private bool isLanguageEnabled;
 
     public SupportedLanguageRowViewModel(
-        PluginStatusDisplay plugin,
+        PluginStatusDto plugin,
         Action<Language, bool> setLanguageEnabled,
-        bool isStandaloneLanguage = true,
-        bool isLanguageEnabled = false)
+        bool isToggleable,
+        bool isLanguageEnabled)
     {
-        Plugin = plugin;
+        language = plugin.language;
+        PluginName = plugin.pluginName;
+        State = plugin.state;
         this.setLanguageEnabled = setLanguageEnabled;
-        this.isStandaloneLanguage = isStandaloneLanguage;
-        this.isLanguageEnabled = isLanguageEnabled;
+        IsToggleable = isToggleable;
+        this.isLanguageEnabled = isToggleable && isLanguageEnabled;
     }
 
-    public PluginStatusDisplay Plugin { get; }
+    public string PluginName { get; }
 
-    public string PluginName => Plugin.PluginName;
+    public PluginStateDto State { get; }
 
-    public PluginStateDto State => Plugin.State;
-
-    public bool IsToggleable =>
-        isStandaloneLanguage
-        && Plugin.Language is not null
-        && Plugin.State is not PluginStateDto.PREMIUM and not PluginStateDto.UNSUPPORTED;
+    public bool IsToggleable { get; }
 
     public bool IsLanguageEnabled
     {
@@ -66,7 +62,7 @@ internal sealed class SupportedLanguageRowViewModel : ViewModelBase
 
             isLanguageEnabled = value;
             RaisePropertyChanged(nameof(IsLanguageEnabled));
-            setLanguageEnabled(Plugin.Language.Value, value);
+            setLanguageEnabled(language, value);
         }
     }
 }

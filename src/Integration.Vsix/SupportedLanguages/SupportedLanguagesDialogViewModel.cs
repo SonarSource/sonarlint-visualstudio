@@ -28,7 +28,6 @@ using SonarLint.VisualStudio.Core.Telemetry;
 using SonarLint.VisualStudio.Core.WPF;
 using SonarLint.VisualStudio.Integration.SupportedLanguages;
 using SonarLint.VisualStudio.Integration.Vsix.Resources;
-using SonarLint.VisualStudio.Integration.WPF;
 using SonarLint.VisualStudio.SLCore;
 using SonarLint.VisualStudio.SLCore.Configuration;
 using SonarLint.VisualStudio.SLCore.Service.Plugin.Models;
@@ -67,13 +66,9 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
     private readonly HashSet<Language> pendingSelection;
     private HashSet<Language> savedSelection;
 
-    public ObservableCollection<PluginStatusDisplay> AllPlugins { get; } = new ();
-
-    public ObservableCollection<PluginStatusDisplay> DisplayedPlugins { get; } = new ();
+    private IReadOnlyCollection<PluginStatusDto> allPlugins = [];
 
     public ObservableCollection<SupportedLanguageRowViewModel> LanguageRows { get; } = new ();
-
-    public RelayCommand ApplyCommand { get; }
 
     public bool HasPendingChanges => !pendingSelection.SetEquals(savedSelection);
 
@@ -81,17 +76,17 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
     {
         get
         {
-            var names = string.Join(", ", AllPlugins
-                .Where(p => p.State == PluginStateDto.PREMIUM)
-                .Select(p => p.PluginName)
+            var names = string.Join(", ", allPlugins
+                .Where(p => p.state == PluginStateDto.PREMIUM)
+                .Select(p => p.pluginName)
                 .Distinct());
             return names.Length == 0 ? string.Empty : string.Format(Strings.PluginStatuses_PremiumPluginsTooltip, names);
         }
     }
     public string FailedPluginsTooltip =>
-        string.Join(", ", AllPlugins
-            .Where(p => p.State == PluginStateDto.FAILED)
-            .Select(p => p.PluginName));
+        string.Join(", ", allPlugins
+            .Where(p => p.state == PluginStateDto.FAILED)
+            .Select(p => p.pluginName));
 
     public ConnectionBannerState BannerState { get; private set; }
     public bool IsBannerError => BannerState == ConnectionBannerState.PluginFailed;
@@ -104,22 +99,26 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
         };
 
     public SupportedLanguagesDialogViewModel(
-        SupportedLanguagesDialogDependencies dependencies,
-        ISLCoreLanguageProvider languageProvider,
+        IPluginStatusesStore pluginStatusesStore,
+        IActiveConfigScopeTracker activeConfigScopeTracker,
+        ISLCoreHandler slCoreHandler,
+        IServerConnectionsRepository serverConnectionsRepository,
+        IConnectedModeUIManager connectedModeUiManager,
+        IThreadHandling threadHandling,
+        ITelemetryManager telemetryManager,
         IEnabledLanguagesService enabledLanguagesService)
     {
-        pluginStatusesStore = dependencies.PluginStatusesStore;
-        activeConfigScopeTracker = dependencies.ActiveConfigScopeTracker;
-        slCoreHandler = dependencies.SlCoreHandler;
-        serverConnectionsRepository = dependencies.ServerConnectionsRepository;
-        connectedModeUiManager = dependencies.ConnectedModeUiManager;
-        threadHandling = dependencies.ThreadHandling;
-        telemetryManager = dependencies.TelemetryManager;
+        this.pluginStatusesStore = pluginStatusesStore;
+        this.activeConfigScopeTracker = activeConfigScopeTracker;
+        this.slCoreHandler = slCoreHandler;
+        this.serverConnectionsRepository = serverConnectionsRepository;
+        this.connectedModeUiManager = connectedModeUiManager;
+        this.threadHandling = threadHandling;
+        this.telemetryManager = telemetryManager;
         this.enabledLanguagesService = enabledLanguagesService;
-        standaloneLanguages = languageProvider.LanguagesInStandaloneMode.ToHashSet();
+        standaloneLanguages = enabledLanguagesService.StandaloneLanguages.ToHashSet();
         savedSelection = enabledLanguagesService.EffectiveEnabledLanguages().ToHashSet();
         pendingSelection = savedSelection.ToHashSet();
-        ApplyCommand = new RelayCommand(Apply, () => HasPendingChanges);
 
         pluginStatusesStore.PluginStatusesChanged += PluginStatusesStore_PluginStatusesChanged;
         serverConnectionsRepository.ConnectionChanged += ServerConnectionsRepository_ConnectionChanged;
@@ -144,7 +143,7 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
         enabledLanguagesService.SaveSelection(pendingSelection.ToList());
         savedSelection = pendingSelection.ToHashSet();
         RebuildLanguageRows();
-        OnPendingSelectionChanged();
+        RaisePropertyChanged(nameof(HasPendingChanges));
     }
 
     public void RestartBackend()
@@ -194,18 +193,7 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
 
     private void UpdatePlugins()
     {
-        AllPlugins.Clear();
-        foreach (var plugin in pluginStatusesStore.GetAll())
-        {
-            AllPlugins.Add(plugin);
-        }
-
-        DisplayedPlugins.Clear();
-        foreach (var plugin in AllPlugins.Where(IsDisplayed))
-        {
-            DisplayedPlugins.Add(plugin);
-        }
-
+        allPlugins = pluginStatusesStore.GetAll();
         RebuildLanguageRows();
         RaisePropertyChanged(nameof(PremiumPluginsTooltip));
         RaisePropertyChanged(nameof(FailedPluginsTooltip));
@@ -217,15 +205,16 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
     /// </summary>
     private void RebuildLanguageRows()
     {
-        var rows = DisplayedPlugins
+        var rows = allPlugins
+            .Where(IsDisplayed)
+            .OrderBy(plugin => !IsStandalone(plugin))
+            .ThenBy(plugin => !savedSelection.Contains(plugin.language))
+            .ThenBy(plugin => plugin.pluginName, StringComparer.OrdinalIgnoreCase)
             .Select(plugin => new SupportedLanguageRowViewModel(
                 plugin,
                 SetPendingLanguageEnabled,
                 IsStandalone(plugin),
-                plugin.Language is { } language && pendingSelection.Contains(language)))
-            .OrderBy(row => !IsStandalone(row.Plugin))
-            .ThenBy(row => !(row.Plugin.Language is { } language && savedSelection.Contains(language)))
-            .ThenBy(row => row.PluginName, StringComparer.OrdinalIgnoreCase)
+                pendingSelection.Contains(plugin.language)))
             .ToList();
 
         LanguageRows.Clear();
@@ -239,11 +228,11 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
     /// Without a connection the backend reports the languages only available when connected as PREMIUM:
     /// they are still listed, flagged as such. A PREMIUM standalone language has nothing to show.
     /// </summary>
-    private bool IsDisplayed(PluginStatusDisplay plugin) =>
-        DisplayedStates.Contains(plugin.State)
-        || (plugin.State == PluginStateDto.PREMIUM && plugin.Language is not null && !IsStandalone(plugin));
+    private bool IsDisplayed(PluginStatusDto plugin) =>
+        DisplayedStates.Contains(plugin.state)
+        || (plugin.state == PluginStateDto.PREMIUM && !IsStandalone(plugin));
 
-    private bool IsStandalone(PluginStatusDisplay plugin) => plugin.Language is { } language && standaloneLanguages.Contains(language);
+    private bool IsStandalone(PluginStatusDto plugin) => standaloneLanguages.Contains(plugin.language);
 
     private void SetPendingLanguageEnabled(Language language, bool enabled)
     {
@@ -256,18 +245,12 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
             pendingSelection.Remove(language);
         }
 
-        OnPendingSelectionChanged();
-    }
-
-    private void OnPendingSelectionChanged()
-    {
         RaisePropertyChanged(nameof(HasPendingChanges));
-        ApplyCommand.RequeryCanExecute();
     }
 
     private ConnectionBannerState GetConnectionBannerState(ConfigurationScope configScope)
     {
-        if (AllPlugins.Any(p => p.State == PluginStateDto.FAILED))
+        if (allPlugins.Any(p => p.state == PluginStateDto.FAILED))
         {
             return ConnectionBannerState.PluginFailed;
         }
@@ -283,12 +266,3 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
         return ConnectionBannerState.NoConnection;
     }
 }
-
-internal sealed record SupportedLanguagesDialogDependencies(
-    IPluginStatusesStore PluginStatusesStore,
-    IActiveConfigScopeTracker ActiveConfigScopeTracker,
-    ISLCoreHandler SlCoreHandler,
-    IServerConnectionsRepository ServerConnectionsRepository,
-    IConnectedModeUIManager ConnectedModeUiManager,
-    IThreadHandling ThreadHandling,
-    ITelemetryManager TelemetryManager);

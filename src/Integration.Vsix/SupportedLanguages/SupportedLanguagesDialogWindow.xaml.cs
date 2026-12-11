@@ -20,10 +20,6 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
-using SonarLint.VisualStudio.Integration.SupportedLanguages;
-using SonarLint.VisualStudio.SLCore.Configuration;
 
 namespace SonarLint.VisualStudio.Integration.Vsix.SupportedLanguages;
 
@@ -32,41 +28,15 @@ internal sealed partial class SupportedLanguagesDialogWindow : Window
 {
     public SupportedLanguagesDialogViewModel ViewModel { get; }
 
-    public SupportedLanguagesDialogWindow(
-        SupportedLanguagesDialogDependencies dependencies,
-        ISLCoreLanguageProvider languageProvider,
-        IEnabledLanguagesService enabledLanguagesService)
+    public SupportedLanguagesDialogWindow(SupportedLanguagesDialogViewModel viewModel)
     {
-        try
-        {
-            ViewModel = new SupportedLanguagesDialogViewModel(dependencies, languageProvider, enabledLanguagesService);
-            Closed += DisposeViewModel;
-            InitializeComponent();
-        }
-        catch (Exception)
-        {
-            Closed -= DisposeViewModel;
-            ViewModel?.Dispose();
-            throw;
-        }
+        ViewModel = viewModel;
+        InitializeComponent();
     }
-
-    private void DisposeViewModel(object sender, EventArgs args) => ViewModel.Dispose();
 
     private void SetUpConnection_Click(object sender, RoutedEventArgs e) => ViewModel.SetUpConnection();
 
     private void RestartBackend_Click(object sender, RoutedEventArgs e) => ViewModel.RestartBackend();
 
-    private void Close_Click(object sender, RoutedEventArgs e) => Close();
-
-    private void LanguageEnabledCheckBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (sender is not CheckBox { IsEnabled: true } checkBox)
-        {
-            return;
-        }
-
-        checkBox.IsChecked = checkBox.IsChecked != true;
-        e.Handled = true;
-    }
+    private void Apply_Click(object sender, RoutedEventArgs e) => ViewModel.Apply();
 }
