@@ -8,8 +8,10 @@
     <EmbeddedSonarAnalyzerVersion>10.38.0.16364</EmbeddedSonarAnalyzerVersion>
     <!-- sonar-cfamily-plugin, only used for integration tests -->
     <EmbeddedSonarCFamilyAnalyzerVersion>6.87.0.114102</EmbeddedSonarCFamilyAnalyzerVersion>
-    <!-- sonar-javascript-plugin, downloaded for integration tests, not packaged -->
+    <!-- sonar-javascript-plugin, not packaged: the ESLint bridge is extracted from it and packaged instead, so that SLCore can run
+         the JavaScript plugin of a connected-mode server. The jar is also used by the integration tests. -->
     <EmbeddedSonarJSAnalyzerVersion>14.6.0.46571</EmbeddedSonarJSAnalyzerVersion>
+    <EmbeddedEsLintBridgeVersion>1.0.0</EmbeddedEsLintBridgeVersion>
     <!-- sonar-html-plugin, downloaded for integration tests, not packaged -->
     <EmbeddedSonarHtmlAnalyzerVersion>3.28.0.8018</EmbeddedSonarHtmlAnalyzerVersion>
     <!-- sonar-text-plugin, downloaded for integration tests, not packaged -->

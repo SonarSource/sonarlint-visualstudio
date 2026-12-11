@@ -393,6 +393,15 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to ESlint bridge bundle not found at: {0}.
+        /// </summary>
+        public static string EsLintBridgeLocator_PathNotFound {
+            get {
+                return ResourceManager.GetString("EsLintBridgeLocator_PathNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Experimental.
         /// </summary>
         public static string ExperimentalGroupHeader {

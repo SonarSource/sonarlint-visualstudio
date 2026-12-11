@@ -26,6 +26,7 @@ using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.SLCore.Analysis;
 using SonarLint.VisualStudio.SLCore.Configuration;
 using SonarLint.VisualStudio.SLCore.Core;
+using SonarLint.VisualStudio.SLCore.EsLintBridge;
 using SonarLint.VisualStudio.SLCore.NodeJS;
 using SonarLint.VisualStudio.SLCore.State;
 
@@ -53,6 +54,7 @@ internal class SLCoreInstanceFactory : ISLCoreInstanceFactory
     private readonly IThreadHandling threadHandling;
     private readonly ISLCoreRuleSettingsProvider slCoreRuleSettingsProvider;
     private readonly ISlCoreTelemetryMigrationProvider telemetryMigrationProvider;
+    private readonly IEsLintBridgeLocator esLintBridgeLocator;
     private readonly IFocusOnNewCodeService focusOnNewCodeService;
     private readonly IEnabledLanguagesService enabledLanguagesService;
     private readonly ISonarLintSettings sonarLintSettings;
@@ -71,6 +73,7 @@ internal class SLCoreInstanceFactory : ISLCoreInstanceFactory
         IConfigScopeUpdater configScopeUpdater,
         ISLCoreRuleSettingsProvider slCoreRuleSettingsProvider,
         ISlCoreTelemetryMigrationProvider telemetryMigrationProvider,
+        IEsLintBridgeLocator esLintBridgeLocator,
         IFocusOnNewCodeService focusOnNewCodeService,
         IEnabledLanguagesService enabledLanguagesService,
         ISonarLintSettings sonarLintSettings,
@@ -88,6 +91,7 @@ internal class SLCoreInstanceFactory : ISLCoreInstanceFactory
         this.configScopeUpdater = configScopeUpdater;
         this.slCoreRuleSettingsProvider = slCoreRuleSettingsProvider;
         this.telemetryMigrationProvider = telemetryMigrationProvider;
+        this.esLintBridgeLocator = esLintBridgeLocator;
         this.focusOnNewCodeService = focusOnNewCodeService;
         this.enabledLanguagesService = enabledLanguagesService;
         this.sonarLintSettings = sonarLintSettings;
@@ -104,6 +108,7 @@ internal class SLCoreInstanceFactory : ISLCoreInstanceFactory
             serverConnectionConfigurationProvider,
             slCoreEmbeddedPluginProvider,
             nodeLocator,
+            esLintBridgeLocator,
             activeSolutionBoundTracker,
             configScopeUpdater,
             slCoreRuleSettingsProvider,

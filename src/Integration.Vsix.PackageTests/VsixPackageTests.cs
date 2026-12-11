@@ -73,8 +73,9 @@ public class VsixPackageTests
     }
 
     [TestMethod]
-    public void EsLintBridge_IsNotPackaged() =>
-        vsix.Entries.Should().NotContain(entry => entry.StartsWith("EmbeddedEsLintBridge/", StringComparison.OrdinalIgnoreCase));
+    public void EsLintBridge_IsPackaged() =>
+        vsix.Entries.Should().Contain(entry => entry.StartsWith("EmbeddedEsLintBridge/", StringComparison.OrdinalIgnoreCase),
+            "SLCore needs the bridge to run the JavaScript plugin of a connected-mode server");
 
     private static IEnumerable<string> FindSourceProblems(AsmRefBaseline baseline, Dictionary<string, AssemblyName> packaged)
     {

@@ -27,6 +27,7 @@ using SonarLint.VisualStudio.SLCore.Analysis;
 using SonarLint.VisualStudio.SLCore.Common.Helpers;
 using SonarLint.VisualStudio.SLCore.Configuration;
 using SonarLint.VisualStudio.SLCore.Core;
+using SonarLint.VisualStudio.SLCore.EsLintBridge;
 using SonarLint.VisualStudio.SLCore.NodeJS;
 using SonarLint.VisualStudio.SLCore.Service.Connection.Models;
 using SonarLint.VisualStudio.SLCore.Service.Lifecycle;
@@ -67,6 +68,7 @@ public class SLCoreInstanceHandleTests
     private IServerConnectionsProvider connectionsProvider;
     private ISLCoreEmbeddedPluginProvider jarProvider;
     private INodeLocationProvider nodeLocator;
+    private IEsLintBridgeLocator esLintBridgeLocator;
     private IActiveSolutionBoundTracker activeSolutionBoundTracker;
     private IConfigScopeUpdater configScopeUpdater;
     private IThreadHandling threadHandling;
@@ -88,6 +90,7 @@ public class SLCoreInstanceHandleTests
         connectionsProvider = Substitute.For<IServerConnectionsProvider>();
         jarProvider = Substitute.For<ISLCoreEmbeddedPluginProvider>();
         nodeLocator = Substitute.For<INodeLocationProvider>();
+        esLintBridgeLocator = Substitute.For<IEsLintBridgeLocator>();
         activeSolutionBoundTracker = Substitute.For<IActiveSolutionBoundTracker>();
         configScopeUpdater = Substitute.For<IConfigScopeUpdater>();
         threadHandling = Substitute.ForPartsOf<NoOpThreadHandler>();
@@ -109,6 +112,7 @@ public class SLCoreInstanceHandleTests
             connectionsProvider,
             jarProvider,
             nodeLocator,
+            esLintBridgeLocator,
             activeSolutionBoundTracker,
             configScopeUpdater,
             slCoreRuleSettingsProvider,
@@ -133,13 +137,14 @@ public class SLCoreInstanceHandleTests
     }
 
     [TestMethod]
-    [DataRow("some/node/path")]
-    [DataRow(null)]
-    public async Task Initialize_SuccessfullyInitializesInCorrectOrder(string nodeJsPath)
+    [DataRow("some/node/path", "vsix/esLintBridge")]
+    [DataRow(null, null)]
+    public async Task Initialize_SuccessfullyInitializesInCorrectOrder(string nodeJsPath, string esLintBridgePath)
     {
         SetUpLanguages([], []);
         SetUpFullConfiguration(out _);
         nodeLocator.Get().Returns(nodeJsPath);
+        esLintBridgeLocator.Get().Returns(esLintBridgePath);
         var telemetryMigrationDto = new TelemetryMigrationDto(default, default, default);
         telemetryMigrationProvider.Get().Returns(telemetryMigrationDto);
 
@@ -164,7 +169,7 @@ public class SLCoreInstanceHandleTests
                 && !parameters.isFocusOnNewCode
                 && parameters.telemetryConstantAttributes == TelemetryConstants
                 && parameters.languageSpecificRequirements.jsTsRequirements.clientNodeJsPath == nodeJsPath
-                && parameters.languageSpecificRequirements.jsTsRequirements.bundlePath == null
+                && parameters.languageSpecificRequirements.jsTsRequirements.bundlePath == esLintBridgePath
                 && parameters.telemetryMigration == telemetryMigrationDto
                 && parameters.automaticAnalysisEnabled
                 && parameters.logLevel == SlCoreBackendLogLevel.Info
