@@ -18,7 +18,8 @@ on:
         type: boolean
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # A fixed name, not github.workflow: when extension-e2e-label.yml calls this workflow, github.workflow is the caller's name
+  group: Build-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:

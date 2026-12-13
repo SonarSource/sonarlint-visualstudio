@@ -14,8 +14,8 @@ successful push build on `master`. PR builds run them automatically only when th
 PR changes `.github/workflows/extension-e2e.yml` or anything under `tests/e2e/`, or when the
 PR has the `e2e-all` label. Adding the label starts the `Extension E2E on label` workflow, which
 calls Build for the PR and runs the E2E jobs; pushes to the PR then keep running them from its own
-Build workflow while the label is set. Adding any other label starts nothing, and the `Build`
-check of the PR is never replaced.
+Build workflow while the label is set. Adding any other label only produces a skipped
+`Extension E2E on label` run, and the `Build` check of the PR is never replaced.
 They can also be enabled explicitly when manually dispatching Build on a PR branch.
 
 ## Scenario
