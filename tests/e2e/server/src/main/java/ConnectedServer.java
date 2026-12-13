@@ -46,7 +46,7 @@ public final class ConnectedServer {
       .setProperty("orchestrator.artifactory.accessToken", System.getenv("ARTIFACTORY_PASSWORD"))
       .setProperty("orchestrator.artifactory.apiKey", System.getenv("ARTIFACTORY_PASSWORD"));
     var server = OrchestratorExtension.builder(config.build())
-      .setSonarVersion("26.1.0.118079")
+      .setSonarVersion("26.7.0.124771")
       .setServerProperty("sonar.web.host", "127.0.0.1")
       .defaultForceAuthentication().keepBundledPlugins().useDefaultAdminCredentialsForBuilds(true).build();
     var stopped = new java.util.concurrent.atomic.AtomicBoolean();

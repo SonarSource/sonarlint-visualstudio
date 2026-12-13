@@ -47,7 +47,7 @@ it does not validate foreground/pixel rendering or a connection wizard.
 the same triggers, in parallel with the standalone test and on the same signed VSIX.
 It checks that the installed extension applies a bound server's quality profile.
 
-The test starts a disposable SonarQube Community Build 26.1 on loopback, using the
+The test starts a disposable SonarQube Community Build 26.7 on loopback, using the
 [Orchestrator](server/src/main/java/ConnectedServer.java) launcher (Orchestrator
 6.4.4.4797, JDK 21). `SonarQubeServer` starts the launcher the same way the product
 starts SLCore (`java -classpath … MainClass`) and stops it when the test ends.
