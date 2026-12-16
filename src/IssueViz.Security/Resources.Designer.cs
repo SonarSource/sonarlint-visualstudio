@@ -655,6 +655,15 @@ namespace SonarLint.VisualStudio.IssueVisualization.Security {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to [Open in IDE] Security Hotspots are not available for configuration scope {0}, the request is ignored.
+        /// </summary>
+        public static string OpenHotspotInIde_HotspotsNotAvailable {
+            get {
+                return ResourceManager.GetString("OpenHotspotInIde_HotspotsNotAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Reopen Issue.
         /// </summary>
         public static string ReopenIssueMenuItem {

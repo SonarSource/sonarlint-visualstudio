@@ -497,7 +497,8 @@
 
             <!--  Control templates  -->
             <ControlTemplate x:Key="IssueTypeFilterControlTemplate" TargetType="ContentControl">
-                <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal"
+                            Visibility="{Binding IsAvailable, Converter={StaticResource TrueToVisibleConverter}}">
                     <Border Style="{StaticResource FilterSeparatorBorderStyle}" />
                     <Button Style="{StaticResource FilterButtonStyle}"
                             Click="IssueTypeFilterButton_OnClick"

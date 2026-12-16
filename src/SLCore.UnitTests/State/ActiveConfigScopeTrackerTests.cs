@@ -199,6 +199,109 @@ public class ActiveConfigScopeTrackerTests
     }
 
     [TestMethod]
+    public void TryUpdateHotspotsAvailabilityOnCurrentConfigScope_ConfigScopeSame_Updates()
+    {
+        const string configScopeId = "myid";
+        const string connectionId = "connectionid";
+        const string sonarProjectKey = "projectkey";
+        const string root = "root";
+        const string baseDir = "basedir";
+        const string branch = "branch";
+        testSubject.CurrentConfigScope = new ConfigurationScope(configScopeId, connectionId, sonarProjectKey, root, baseDir, true, branch);
+
+        var result = testSubject.TryUpdateHotspotsAvailabilityOnCurrentConfigScope(configScopeId, false);
+
+        result.Should().BeTrue();
+        testSubject.CurrentConfigScope.Should().BeEquivalentTo(new ConfigurationScope(configScopeId, connectionId, sonarProjectKey, root, baseDir, true, branch, AreHotspotsAvailable: false));
+        VerifyCurrentConfigurationScopeChangedRaised(false);
+    }
+
+    [TestMethod]
+    public void TryUpdateHotspotsAvailabilityOnCurrentConfigScope_ConfigScopeDifferent_DoesNotUpdate()
+    {
+        const string configScopeId = "myid";
+        testSubject.CurrentConfigScope = new ConfigurationScope(configScopeId);
+
+        var result = testSubject.TryUpdateHotspotsAvailabilityOnCurrentConfigScope("some other id", false);
+
+        result.Should().BeFalse();
+        testSubject.CurrentConfigScope.AreHotspotsAvailable.Should().BeTrue();
+        VerifyCurrentConfigurationScopeChangedNotRaised();
+    }
+
+    [TestMethod]
+    public void TryUpdateHotspotsAvailabilityOnCurrentConfigScope_NoCurrentScope_DoesNotUpdate()
+    {
+        var result = testSubject.TryUpdateHotspotsAvailabilityOnCurrentConfigScope("myid", false);
+
+        result.Should().BeFalse();
+        testSubject.CurrentConfigScope.Should().BeNull();
+        VerifyCurrentConfigurationScopeChangedNotRaised();
+    }
+
+    [TestMethod]
+    public void SetCurrentConfigScope_CurrentScopeExists_KeepsHotspotsAvailability()
+    {
+        const string configScopeId = "myid";
+        testSubject.CurrentConfigScope = new ConfigurationScope(configScopeId, AreHotspotsAvailable: false);
+
+        testSubject.SetCurrentConfigScope(configScopeId, "myconid", "projectkey");
+
+        testSubject.CurrentConfigScope.AreHotspotsAvailable.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void AreHotspotsAvailable_NoCurrentScope_IsTrue() =>
+        testSubject.AreHotspotsAvailable.Should().BeTrue();
+
+    [TestMethod]
+    public void AreHotspotsAvailable_ScopeWithHotspotsAvailable_IsTrue()
+    {
+        testSubject.CurrentConfigScope = new ConfigurationScope("myid", AreHotspotsAvailable: true);
+
+        testSubject.AreHotspotsAvailable.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void AreHotspotsAvailable_ScopeWithHotspotsNotAvailable_IsFalse()
+    {
+        testSubject.CurrentConfigScope = new ConfigurationScope("myid", AreHotspotsAvailable: false);
+
+        testSubject.AreHotspotsAvailable.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void AreHotspotsAvailable_CanBeReadOnTheUIThreadWithoutTakingTheLock()
+    {
+        testSubject.CurrentConfigScope = new ConfigurationScope("myid", AreHotspotsAvailable: false);
+        asyncLock.ClearReceivedCalls();
+        threadHandling.ClearReceivedCalls();
+
+        _ = testSubject.AreHotspotsAvailable;
+
+        asyncLock.DidNotReceive().Acquire();
+        threadHandling.DidNotReceive().ThrowIfOnUIThread();
+    }
+
+    [TestMethod]
+    public void AreHotspotsAvailable_AfterUpdate_IsFalse()
+    {
+        testSubject.CurrentConfigScope = new ConfigurationScope("myid");
+
+        testSubject.TryUpdateHotspotsAvailabilityOnCurrentConfigScope("myid", false);
+
+        testSubject.AreHotspotsAvailable.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void SetCurrentConfigScope_NewScope_HotspotsAreAvailable()
+    {
+        testSubject.SetCurrentConfigScope("myid");
+
+        testSubject.CurrentConfigScope.AreHotspotsAvailable.Should().BeTrue();
+    }
+
+    [TestMethod]
     public void SetCurrentConfigScope_SetsBoundScope()
     {
         const string configScopeId = "myid";

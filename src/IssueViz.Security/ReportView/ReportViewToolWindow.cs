@@ -25,6 +25,7 @@ using Microsoft.VisualStudio.Shell;
 using SonarLint.VisualStudio.ConnectedMode.ReviewStatus;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Binding;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.Core.Initialization;
 using SonarLint.VisualStudio.Core.Telemetry;
 using SonarLint.VisualStudio.Infrastructure.VS;
@@ -69,6 +70,7 @@ internal class ReportViewToolWindow : ToolWindowPane
             componentModel?.GetService<IThreadHandling>(),
             componentModel?.GetService<IInitializationProcessorFactory>(),
             componentModel?.GetService<IFocusOnNewCodeServiceUpdater>(),
+            componentModel?.GetService<IActiveConfigScopeTracker>(),
             componentModel?.GetService<ILogger>());
     }
 }

@@ -24,6 +24,12 @@ public interface IActiveConfigScopeTracker : IDisposable
 {
     ConfigurationScope Current { get; }
 
+    /// <summary>
+    /// Whether Security Hotspots are possible in the current configuration scope. True until SLCore says otherwise.
+    /// Unlike <see cref="Current"/> this does not take the lock, so it can be read on any thread, including the UI thread.
+    /// </summary>
+    bool AreHotspotsAvailable { get; }
+
     void SetCurrentConfigScope(string id, string connectionId = null, string sonarProjectKey = null);
 
     void Reset();
@@ -35,6 +41,8 @@ public interface IActiveConfigScopeTracker : IDisposable
     bool TryUpdateAnalysisReadinessOnCurrentConfigScope(string id, bool isReady);
 
     bool TryUpdateMatchedBranchOnCurrentConfigScope(string id, string branch);
+
+    bool TryUpdateHotspotsAvailabilityOnCurrentConfigScope(string id, bool areAvailable);
 
     event EventHandler<ConfigurationScopeChangedEventArgs> CurrentConfigurationScopeChanged;
 }

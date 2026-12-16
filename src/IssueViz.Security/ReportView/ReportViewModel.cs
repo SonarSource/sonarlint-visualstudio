@@ -20,6 +20,7 @@
 
 using System.Collections.ObjectModel;
 using SonarLint.VisualStudio.Core;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.Core.Binding;
 using SonarLint.VisualStudio.Core.Initialization;
 using SonarLint.VisualStudio.Core.Telemetry;
@@ -76,6 +77,7 @@ internal class
         IActiveDocumentTracker activeDocumentTracker,
         IDocumentTracker documentTracker,
         IFocusOnNewCodeServiceUpdater focusOnNewCodeService,
+        IActiveConfigScopeTracker activeConfigScopeTracker,
         IThreadHandling threadHandling,
         IInitializationProcessorFactory initializationProcessorFactory) : base(activeSolutionBoundTracker, initializationProcessorFactory)
     {
@@ -93,10 +95,11 @@ internal class
         this.issuesReportViewModel = issuesReportViewModel;
         NavigateToRuleDescriptionCommand = navigateToRuleDescriptionCommand;
         AllGroupViewModels = new ObservableCollection<IGroupViewModel>();
-        ReportViewFilter = new ReportViewFilterViewModel(focusOnNewCodeService, threadHandling);
+        ReportViewFilter = new ReportViewFilterViewModel(focusOnNewCodeService, activeConfigScopeTracker, threadHandling);
         FilteredGroupViewModels = new ObservableCollection<IGroupViewModel>();
 
         hotspotsReportViewModel.IssuesChanged += ViewModel_AnalysisIssuesChanged;
+        ReportViewFilter.HotspotsAvailabilityChanged += ReportViewFilter_HotspotsAvailabilityChanged;
         dependencyRisksReportViewModel.DependencyRisksChanged += DependencyRisksViewModel_DependencyRisksChanged;
         fileAwareTaintsReportViewModel.IssuesChanged += ViewModel_AnalysisIssuesChanged;
         taintsReportViewModel.IssuesChanged += TaintReportViewModel_IssuesChanged;
@@ -210,6 +213,7 @@ internal class
     protected override void Dispose(bool disposing)
     {
         hotspotsReportViewModel.IssuesChanged -= ViewModel_AnalysisIssuesChanged;
+        ReportViewFilter.HotspotsAvailabilityChanged -= ReportViewFilter_HotspotsAvailabilityChanged;
         hotspotsReportViewModel.Dispose();
 
         dependencyRisksReportViewModel.DependencyRisksChanged -= DependencyRisksViewModel_DependencyRisksChanged;
@@ -292,6 +296,15 @@ internal class
 
     private void ViewModel_AnalysisIssuesChanged(object sender, ViewModelAnalysisIssuesChangedEventArgs e) =>
         UpdateChangedIssues(e.AddedIssues, e.RemovedIssues);
+
+    private void ReportViewFilter_HotspotsAvailabilityChanged(object sender, EventArgs e)
+    {
+        if (!ReportViewFilter.AreHotspotsAvailable && SelectedItem is { IssueType: IssueType.SecurityHotspot })
+        {
+            SelectedItem = null;
+        }
+        ApplyFilter();
+    }
 
     private void UpdateChangedIssues(IEnumerable<IIssueViewModel> addedIssueViewModels, HashSet<Guid> removedIssues)
     {

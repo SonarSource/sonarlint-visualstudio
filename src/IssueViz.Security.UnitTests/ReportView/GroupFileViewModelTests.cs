@@ -20,6 +20,7 @@
 
 using System.ComponentModel;
 using SonarLint.VisualStudio.Core;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.IssueVisualization.Security.ReportView;
 using SonarLint.VisualStudio.IssueVisualization.Security.ReportView.Filters;
 using SonarLint.VisualStudio.TestInfrastructure;
@@ -41,12 +42,19 @@ public class GroupFileViewModelTests
     private IFocusOnNewCodeServiceUpdater focusOnNewCodeService;
     private GroupFileViewModel testSubject;
 
+    private static IActiveConfigScopeTracker CreateConfigScopeTracker()
+    {
+        var tracker = Substitute.For<IActiveConfigScopeTracker>();
+        tracker.AreHotspotsAvailable.Returns(true);
+        return tracker;
+    }
+
     [TestInitialize]
     public void TestInitialize()
     {
         focusOnNewCodeService = Substitute.For<IFocusOnNewCodeServiceUpdater>();
         focusOnNewCodeService.Current.Returns(new FocusOnNewCodeStatus(false));
-        reportViewFilterViewModel = new(focusOnNewCodeService, Substitute.ForPartsOf<NoOpThreadHandler>());
+        reportViewFilterViewModel = new(focusOnNewCodeService, CreateConfigScopeTracker(), Substitute.ForPartsOf<NoOpThreadHandler>());
         allIssues = [hotspotInfo, hotspotLow, taintMedium, taintHigh, taintBlocker];
         testSubject = new GroupFileViewModel(filePath, allIssues);
         eventHandler = Substitute.For<PropertyChangedEventHandler>();
@@ -74,6 +82,18 @@ public class GroupFileViewModelTests
 
         testSubject.FilteredIssues.Should().HaveCount(2);
         testSubject.FilteredIssues.Should().OnlyContain(i => i.IssueType == IssueType.SecurityHotspot);
+        VerifyAllIssuesUnchanged();
+    }
+
+    [TestMethod]
+    public void ApplyFilter_HotspotsNotAvailable_ExcludesHotspotsFromPreFilteredAndFilteredIssues()
+    {
+        reportViewFilterViewModel.IssueTypeFilters.Single(f => f.IssueType == IssueType.SecurityHotspot).IsAvailable = false;
+
+        testSubject.ApplyFilter(reportViewFilterViewModel);
+
+        testSubject.PreFilteredIssues.Should().HaveCount(3).And.OnlyContain(i => i.IssueType == IssueType.TaintVulnerability);
+        testSubject.FilteredIssues.Should().HaveCount(3).And.OnlyContain(i => i.IssueType == IssueType.TaintVulnerability);
         VerifyAllIssuesUnchanged();
     }
 

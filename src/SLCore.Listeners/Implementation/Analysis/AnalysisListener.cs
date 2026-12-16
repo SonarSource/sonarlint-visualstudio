@@ -56,4 +56,12 @@ internal class AnalysisListener(
     public void RaiseIssues(RaiseFindingParams<RaisedIssueDto> parameters) => raisedFindingProcessor.RaiseFinding(parameters, issuePublisher);
 
     public void RaiseHotspots(RaiseHotspotParams parameters) => raisedFindingProcessor.RaiseFinding(parameters, hotspotPublisher);
+
+    public void DidChangeHotspotsAvailability(DidChangeHotspotsAvailabilityParams parameters)
+    {
+        if (!activeConfigScopeTracker.TryUpdateHotspotsAvailabilityOnCurrentConfigScope(parameters.configurationScopeId, parameters.available))
+        {
+            logger.WriteLine(SLCoreStrings.ConfigScopeConflict);
+        }
+    }
 }

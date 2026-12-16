@@ -21,6 +21,7 @@
 using System.Collections.ObjectModel;
 using Microsoft.VisualStudio.Threading;
 using SonarLint.VisualStudio.Core;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.Core.WPF;
 
 namespace SonarLint.VisualStudio.IssueVisualization.Security.ReportView.Filters;
@@ -38,11 +39,13 @@ public enum DisplayStatus
 internal sealed class ReportViewFilterViewModel : ViewModelBase, IDisposable
 {
     private readonly IFocusOnNewCodeServiceUpdater focusOnNewCodeService;
+    private readonly IActiveConfigScopeTracker activeConfigScopeTracker;
     private readonly IThreadHandling threadHandling;
     private LocationFilterViewModel selectedLocationFilter;
     private DisplaySeverity selectedSeverityFilter = DisplaySeverity.Info;
     private DisplayStatus selectedStatusFilter = DisplayStatus.Open;
     private bool showAdvancedFilters;
+    private bool disposed;
 
     public ObservableCollection<LocationFilterViewModel> LocationFilters { get; } =
     [
@@ -110,13 +113,40 @@ internal sealed class ReportViewFilterViewModel : ViewModelBase, IDisposable
         }
     }
 
-    public ReportViewFilterViewModel(IFocusOnNewCodeServiceUpdater focusOnNewCodeService, IThreadHandling threadHandling)
+    /// <summary>
+    /// Whether Security Hotspots are possible in the active configuration scope. Raised on the UI thread, only when the value changes.
+    /// </summary>
+    public event EventHandler HotspotsAvailabilityChanged;
+
+    public bool AreHotspotsAvailable => HotspotsFilter.IsAvailable;
+
+    private IssueTypeFilterViewModel HotspotsFilter => IssueTypeFilters.Single(x => x.IssueType == IssueType.SecurityHotspot);
+
+    public ReportViewFilterViewModel(IFocusOnNewCodeServiceUpdater focusOnNewCodeService, IActiveConfigScopeTracker activeConfigScopeTracker, IThreadHandling threadHandling)
     {
         SelectedLocationFilter = GetDefaultLocationFilter();
         this.focusOnNewCodeService = focusOnNewCodeService;
+        this.activeConfigScopeTracker = activeConfigScopeTracker;
         this.threadHandling = threadHandling;
         focusOnNewCodeService.Changed += FocusOnNewCodeService_Changed;
+        activeConfigScopeTracker.CurrentConfigurationScopeChanged += ActiveConfigScopeTracker_CurrentConfigurationScopeChanged;
+        HotspotsFilter.IsAvailable = activeConfigScopeTracker.AreHotspotsAvailable;
         InitializeAsync().Forget();
+    }
+
+    // What the tracker says when the callback runs, not when the change happened, so a callback that comes late cannot bring back an older value
+    private void ActiveConfigScopeTracker_CurrentConfigurationScopeChanged(object sender, ConfigurationScopeChangedEventArgs e) =>
+        threadHandling.RunOnUIThreadAsync(() => SetHotspotsAvailable(activeConfigScopeTracker.AreHotspotsAvailable)).Forget();
+
+    private void SetHotspotsAvailable(bool areAvailable)
+    {
+        if (disposed || AreHotspotsAvailable == areAvailable)
+        {
+            return;
+        }
+
+        HotspotsFilter.IsAvailable = areAvailable;
+        HotspotsAvailabilityChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private async Task InitializeAsync()
@@ -147,6 +177,8 @@ internal sealed class ReportViewFilterViewModel : ViewModelBase, IDisposable
 
     public void Dispose()
     {
+        disposed = true;
         focusOnNewCodeService.Changed -= FocusOnNewCodeService_Changed;
+        activeConfigScopeTracker.CurrentConfigurationScopeChanged -= ActiveConfigScopeTracker_CurrentConfigurationScopeChanged;
     }
 }

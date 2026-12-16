@@ -26,11 +26,13 @@ internal interface IIssueTypeFilterViewModel
 {
     IssueType IssueType { get; }
     bool IsSelected { get; set; }
+    bool IsAvailable { get; }
 }
 
 internal class IssueTypeFilterViewModel(IssueType issueType) : ViewModelBase, IIssueTypeFilterViewModel
 {
     private bool isSelected = true;
+    private bool isAvailable = true;
     public IssueType IssueType { get; } = issueType;
 
     public bool IsSelected
@@ -39,6 +41,19 @@ internal class IssueTypeFilterViewModel(IssueType issueType) : ViewModelBase, II
         set
         {
             isSelected = value;
+            RaisePropertyChanged();
+        }
+    }
+
+    /// <summary>
+    /// When false, the filter is hidden and the issues of its type are not shown, whatever <see cref="IsSelected"/> is
+    /// </summary>
+    public bool IsAvailable
+    {
+        get => isAvailable;
+        set
+        {
+            isAvailable = value;
             RaisePropertyChanged();
         }
     }

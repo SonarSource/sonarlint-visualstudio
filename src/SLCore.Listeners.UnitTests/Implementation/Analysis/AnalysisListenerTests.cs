@@ -80,6 +80,45 @@ public class AnalysisListenerTests
     }
 
     [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void DidChangeHotspotsAvailability_UpdatesCurrentConfigScope(bool available)
+    {
+        var activeConfigScopeTracker = Substitute.For<IActiveConfigScopeTracker>();
+        var testSubject = CreateTestSubject(activeConfigScopeTracker);
+
+        testSubject.DidChangeHotspotsAvailability(new DidChangeHotspotsAvailabilityParams("id", available));
+
+        activeConfigScopeTracker.Received(1).TryUpdateHotspotsAvailabilityOnCurrentConfigScope("id", available);
+    }
+
+    [TestMethod]
+    public void DidChangeHotspotsAvailability_ConfigScopeNotUpdated_LogsConflict()
+    {
+        var activeConfigScopeTracker = Substitute.For<IActiveConfigScopeTracker>();
+        activeConfigScopeTracker.TryUpdateHotspotsAvailabilityOnCurrentConfigScope(Arg.Any<string>(), Arg.Any<bool>()).Returns(false);
+        var testLogger = new TestLogger();
+        var testSubject = CreateTestSubject(activeConfigScopeTracker, logger: testLogger);
+
+        testSubject.DidChangeHotspotsAvailability(new DidChangeHotspotsAvailabilityParams("id", false));
+
+        testLogger.AssertPartialOutputStringExists(SLCoreStrings.ConfigScopeConflict);
+    }
+
+    [TestMethod]
+    public void DidChangeHotspotsAvailability_ConfigScopeUpdated_DoesNotLogConflict()
+    {
+        var activeConfigScopeTracker = Substitute.For<IActiveConfigScopeTracker>();
+        activeConfigScopeTracker.TryUpdateHotspotsAvailabilityOnCurrentConfigScope(Arg.Any<string>(), Arg.Any<bool>()).Returns(true);
+        var testLogger = new TestLogger();
+        var testSubject = CreateTestSubject(activeConfigScopeTracker, logger: testLogger);
+
+        testSubject.DidChangeHotspotsAvailability(new DidChangeHotspotsAvailabilityParams("id", false));
+
+        testLogger.AssertPartialOutputStringDoesNotExist(SLCoreStrings.ConfigScopeConflict);
+    }
+
+    [TestMethod]
     public void RaiseIssues_RaisesFinding()
     {
         var raiseIssueParams = new RaiseFindingParams<RaisedIssueDto>(default, default, default, default);

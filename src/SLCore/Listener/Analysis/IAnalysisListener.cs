@@ -30,4 +30,6 @@ internal interface IAnalysisListener : ISLCoreListener
     void RaiseIssues(RaiseFindingParams<RaisedIssueDto> parameters);
 
     void RaiseHotspots(RaiseHotspotParams parameters);
+
+    void DidChangeHotspotsAvailability(DidChangeHotspotsAvailabilityParams parameters);
 }

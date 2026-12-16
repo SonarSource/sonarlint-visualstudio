@@ -30,6 +30,7 @@ using SonarLint.VisualStudio.ConnectedMode.ReviewStatus;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Analysis;
 using SonarLint.VisualStudio.Core.Binding;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.Core.Initialization;
 using SonarLint.VisualStudio.Core.Telemetry;
 using SonarLint.VisualStudio.Infrastructure.VS;
@@ -83,6 +84,7 @@ internal sealed partial class ReportViewControl : UserControl
         IThreadHandling threadHandling,
         IInitializationProcessorFactory initializationProcessorFactory,
         IFocusOnNewCodeServiceUpdater focusOnNewCodeServiceUpdater,
+        IActiveConfigScopeTracker activeConfigScopeTracker,
         ILogger logger)
     {
         this.browserService = browserService;
@@ -105,7 +107,7 @@ internal sealed partial class ReportViewControl : UserControl
             activeDocumentLocator,
             activeDocumentTracker,
             documentTracker,
-            focusOnNewCodeServiceUpdater, threadHandling, initializationProcessorFactory);
+            focusOnNewCodeServiceUpdater, activeConfigScopeTracker, threadHandling, initializationProcessorFactory);
         InitializeComponent();
     }
 

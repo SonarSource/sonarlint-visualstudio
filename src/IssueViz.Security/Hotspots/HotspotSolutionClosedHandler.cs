@@ -20,11 +20,13 @@
 
 using System;
 using System.ComponentModel.Composition;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.Threading;
 using SonarLint.VisualStudio.ConnectedMode.Hotspots;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Binding;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 
 namespace SonarLint.VisualStudio.IssueVisualization.Security.Hotspots
 {
@@ -34,22 +36,38 @@ namespace SonarLint.VisualStudio.IssueVisualization.Security.Hotspots
     {
         private readonly ILocalHotspotsStoreUpdater localHotspotsStore;
         private readonly IActiveSolutionBoundTracker activeSolutionBoundTracker;
+        private readonly IActiveConfigScopeTracker activeConfigScopeTracker;
         private readonly IThreadHandling threadHandling;
+        private int hotspotsAvailable = 1;
 
         [ImportingConstructor]
         internal HotspotSolutionClosedHandler(ILocalHotspotsStoreUpdater localHotspotsStore,
             IActiveSolutionBoundTracker activeSolutionBoundTracker,
+            IActiveConfigScopeTracker activeConfigScopeTracker,
             IThreadHandling threadHandling)
         {
             this.localHotspotsStore = localHotspotsStore;
             this.activeSolutionBoundTracker = activeSolutionBoundTracker;
+            this.activeConfigScopeTracker = activeConfigScopeTracker;
             this.threadHandling = threadHandling;
             this.activeSolutionBoundTracker.SolutionBindingChanged += OnBindingChanged;
+            this.activeConfigScopeTracker.CurrentConfigurationScopeChanged += OnConfigurationScopeChanged;
         }
 
         private void OnBindingChanged(object sender, ActiveSolutionBindingEventArgs e)
         {
             if (e.Configuration.Mode == SonarLintMode.Standalone)
+            {
+                ClearStoreAsync().Forget();
+            }
+        }
+
+        // Hotspots that were raised before SLCore said they are not possible anymore, for example after binding to a server without them
+        private void OnConfigurationScopeChanged(object sender, ConfigurationScopeChangedEventArgs e)
+        {
+            var areAvailable = activeConfigScopeTracker.AreHotspotsAvailable;
+            var wasAvailable = Interlocked.Exchange(ref hotspotsAvailable, areAvailable ? 1 : 0) == 1;
+            if (wasAvailable && !areAvailable)
             {
                 ClearStoreAsync().Forget();
             }
@@ -67,6 +85,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.Security.Hotspots
         public void Dispose()
         {
             activeSolutionBoundTracker.SolutionBindingChanged -= OnBindingChanged;
+            activeConfigScopeTracker.CurrentConfigurationScopeChanged -= OnConfigurationScopeChanged;
         }
     }
 }
