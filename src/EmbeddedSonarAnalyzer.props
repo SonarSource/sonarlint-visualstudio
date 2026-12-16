@@ -17,6 +17,6 @@
     <!-- sonarqube-ide-visualstudio-roslyn --> 
     <EmbeddedSonarSqvsRoslynJarVersion>1.2.0.364</EmbeddedSonarSqvsRoslynJarVersion>
     <!-- SLOOP: Binaries for SonarLint Out Of Process -->
-    <EmbeddedSloopVersion>12.6.0.88628</EmbeddedSloopVersion>
+    <EmbeddedSloopVersion>12.6.0.88777</EmbeddedSloopVersion>
   </PropertyGroup>
 </Project>

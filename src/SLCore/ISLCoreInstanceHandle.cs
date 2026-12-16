@@ -89,7 +89,7 @@ internal sealed class SLCoreInstanceHandle(
             isFocusOnNewCode: focusOnNewCodeService.Current.IsEnabled,
             constantsProvider.TelemetryConstants,
             telemetryMigrationProvider.Get(),
-            new LanguageSpecificRequirements(new JsTsRequirementsDto(nodeLocator.Get(), null)),
+            new LanguageSpecificRequirements(new JsTsRequirementsDto(nodeLocator.Get(), null), CSharpRuntime.ROSLYN),
             automaticAnalysisEnabled: true,
             SlCoreBackendLogLevel.FromDaemonLogLevel(sonarLintSettings.DaemonLogLevel),
             standaloneEnabledLanguages: enabledLanguagesService.EffectiveEnabledLanguages());

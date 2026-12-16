@@ -165,6 +165,7 @@ public class SLCoreInstanceHandleTests
                 && parameters.telemetryConstantAttributes == TelemetryConstants
                 && parameters.languageSpecificRequirements.jsTsRequirements.clientNodeJsPath == nodeJsPath
                 && parameters.languageSpecificRequirements.jsTsRequirements.bundlePath == null
+                && parameters.languageSpecificRequirements.csharpRuntime == CSharpRuntime.ROSLYN
                 && parameters.telemetryMigration == telemetryMigrationDto
                 && parameters.automaticAnalysisEnabled
                 && parameters.logLevel == SlCoreBackendLogLevel.Info
