@@ -261,4 +261,7 @@
   <data name="SuggestEnablingLanguages_Enable" xml:space="preserve">
     <value>Enable</value>
   </data>
+  <data name="HotspotsMigrationNotification_LearnMoreAction" xml:space="preserve">
+    <value>Learn more</value>
+  </data>
 </root>

@@ -168,6 +168,15 @@ namespace SonarLint.VisualStudio.Integration.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Learn more.
+        /// </summary>
+        public static string HotspotsMigrationNotification_LearnMoreAction {
+            get {
+                return ResourceManager.GetString("HotspotsMigrationNotification_LearnMoreAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Checking if file exists before importing targets. File: {0}.
         /// </summary>
         public static string ImportBeforeFileGenerator_CheckingIfFileExists {

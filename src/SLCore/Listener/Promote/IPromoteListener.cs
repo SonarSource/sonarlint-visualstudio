@@ -29,4 +29,6 @@ public interface IPromoteListener : ISLCoreListener
     Task<ShowMessageRequestResponse> ShowMessageRequestAsync(ShowMessageRequestParams parameters);
 
     void ShowSoonUnsupportedMessage(ShowSoonUnsupportedMessageParams parameters);
+
+    void ShowHotspotsMigrationMessage(ShowHotspotsMigrationMessageParams parameters);
 }

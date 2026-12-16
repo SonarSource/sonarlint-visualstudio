@@ -32,7 +32,8 @@ namespace SonarLint.VisualStudio.SLCore.Listeners.Implementation;
 [method: ImportingConstructor]
 public class PromoteListener(IPromoteNotification promoteNotification,
     IShowMessageNotification showMessageNotification,
-    IShowServerSoonUnsupportedNotification showServerSoonUnsupportedNotification) : IPromoteListener
+    IShowServerSoonUnsupportedNotification showServerSoonUnsupportedNotification,
+    IShowHotspotsMigrationNotification showHotspotsMigrationNotification) : IPromoteListener
 {
     public void PromoteExtraEnabledLanguagesInConnectedMode(PromoteExtraEnabledLanguagesInConnectedModeParams parameters)
     {
@@ -50,4 +51,7 @@ public class PromoteListener(IPromoteNotification promoteNotification,
 
     public void ShowSoonUnsupportedMessage(ShowSoonUnsupportedMessageParams parameters) =>
         showServerSoonUnsupportedNotification.ShowSoonUnsupportedMessage(parameters.text, parameters.doNotShowAgainId);
+
+    public void ShowHotspotsMigrationMessage(ShowHotspotsMigrationMessageParams parameters) =>
+        showHotspotsMigrationNotification.ShowHotspotsMigrationMessage(parameters.text, parameters.docsUrl, parameters.doNotShowAgainId);
 }
