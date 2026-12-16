@@ -36,11 +36,13 @@ public class ShowHotspotsMigrationNotificationTests
     private IDoNotShowAgainNotificationAction doNotShowAgainNotificationAction;
     private IBrowserService browserService;
     private ShowHotspotsMigrationNotification testSubject;
+    private INotification shownNotification;
 
     [TestInitialize]
     public void TestInitialize()
     {
         notificationService = Substitute.For<INotificationService>();
+        notificationService.When(x => x.ShowNotification(Arg.Any<INotification>())).Do(call => shownNotification = call.Arg<INotification>());
         doNotShowAgainNotificationAction = Substitute.For<IDoNotShowAgainNotificationAction>();
         browserService = Substitute.For<IBrowserService>();
         testSubject = new ShowHotspotsMigrationNotification(notificationService, doNotShowAgainNotificationAction, browserService);
@@ -101,8 +103,5 @@ public class ShowHotspotsMigrationNotificationTests
         browserService.Received(1).Navigate(DocsUrl);
     }
 
-    private INotification GetNotification() =>
-        notificationService.ReceivedCalls()
-            .Select(call => call.GetArguments()[0] as INotification)
-            .First();
+    private INotification GetNotification() => shownNotification;
 }
