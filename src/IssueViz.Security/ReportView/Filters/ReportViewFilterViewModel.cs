@@ -20,6 +20,7 @@
 
 using System.Collections.ObjectModel;
 using Microsoft.VisualStudio.Threading;
+using SonarLint.VisualStudio.ConnectedMode.Hotspots;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.Core.WPF;
@@ -121,6 +122,11 @@ internal sealed class ReportViewFilterViewModel : ViewModelBase, IDisposable
     public bool AreHotspotsAvailable => HotspotsFilter.IsAvailable;
 
     private IssueTypeFilterViewModel HotspotsFilter => IssueTypeFilters.Single(x => x.IssueType == IssueType.SecurityHotspot);
+
+    /// <summary>
+    /// Whether issues of the given type can be shown at all. False hides the type's filter and its issues, whatever the filter selection is.
+    /// </summary>
+    public bool IsIssueTypeAvailable(IssueType issueType) => IssueTypeFilters.Single(x => x.IssueType == issueType).IsAvailable;
 
     public ReportViewFilterViewModel(IFocusOnNewCodeServiceUpdater focusOnNewCodeService, IHotspotsAvailabilityStore hotspotsAvailabilityStore, IThreadHandling threadHandling)
     {

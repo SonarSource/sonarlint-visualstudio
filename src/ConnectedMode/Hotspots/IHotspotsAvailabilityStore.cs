@@ -18,7 +18,7 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
-namespace SonarLint.VisualStudio.Core.ConfigurationScope;
+namespace SonarLint.VisualStudio.ConnectedMode.Hotspots;
 
 /// <summary>
 /// Whether Security Hotspots are possible in the active configuration scope, as SLCore last told. True until it says otherwise.

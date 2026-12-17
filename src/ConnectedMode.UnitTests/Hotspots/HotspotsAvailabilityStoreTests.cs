@@ -18,10 +18,11 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+using SonarLint.VisualStudio.ConnectedMode.Hotspots;
 using SonarLint.VisualStudio.Core.ConfigurationScope;
-using SonarLint.VisualStudio.SLCore.State;
+using SonarLint.VisualStudio.TestInfrastructure;
 
-namespace SonarLint.VisualStudio.SLCore.UnitTests.State;
+namespace SonarLint.VisualStudio.ConnectedMode.UnitTests.Hotspots;
 
 [TestClass]
 public class HotspotsAvailabilityStoreTests
@@ -204,7 +205,7 @@ public class HotspotsAvailabilityStoreTests
     }
 
     private void SetCurrentScope(string id) =>
-        activeConfigScopeTracker.Current.Returns(id is null ? null : new ConfigurationScope(id));
+        activeConfigScopeTracker.Current.Returns(id is null ? null : new Core.ConfigurationScope.ConfigurationScope(id));
 
     private void RaiseDefinitionChanged(string newScopeId)
     {

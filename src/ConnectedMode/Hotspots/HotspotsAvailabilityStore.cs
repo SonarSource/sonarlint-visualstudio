@@ -21,7 +21,7 @@
 using System.ComponentModel.Composition;
 using SonarLint.VisualStudio.Core.ConfigurationScope;
 
-namespace SonarLint.VisualStudio.SLCore.State;
+namespace SonarLint.VisualStudio.ConnectedMode.Hotspots;
 
 [Export(typeof(IHotspotsAvailabilityStore))]
 [PartCreationPolicy(CreationPolicy.Shared)]

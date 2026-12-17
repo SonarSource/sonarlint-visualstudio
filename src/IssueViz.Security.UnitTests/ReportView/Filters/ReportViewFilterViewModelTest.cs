@@ -20,6 +20,7 @@
 
 using System.ComponentModel;
 using NSubstitute.ClearExtensions;
+using SonarLint.VisualStudio.ConnectedMode.Hotspots;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.IssueVisualization.Security.ReportView;
