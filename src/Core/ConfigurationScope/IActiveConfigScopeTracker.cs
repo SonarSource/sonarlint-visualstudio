@@ -62,7 +62,8 @@ public record ConfigurationScope(
     string RootPath = null,
     string CommandsBaseDir = null,
     bool IsReadyForAnalysis = false,
-    string MatchedBranch = null)
+    string MatchedBranch = null,
+    bool AreHotspotsAvailable = true)
 {
     public string Id { get; } = Id ?? throw new ArgumentNullException(nameof(Id));
 }

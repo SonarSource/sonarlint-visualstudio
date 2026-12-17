@@ -38,7 +38,8 @@ namespace SonarLint.VisualStudio.IssueVisualization.Security.Hotspots
         private readonly IActiveSolutionBoundTracker activeSolutionBoundTracker;
         private readonly IActiveConfigScopeTracker activeConfigScopeTracker;
         private readonly IThreadHandling threadHandling;
-        private int hotspotsAvailable = 1;
+        private readonly object availabilityLock = new();
+        private bool hotspotsAvailable = true;
 
         [ImportingConstructor]
         internal HotspotSolutionClosedHandler(ILocalHotspotsStoreUpdater localHotspotsStore,
@@ -65,9 +66,15 @@ namespace SonarLint.VisualStudio.IssueVisualization.Security.Hotspots
         // Hotspots that were raised before SLCore said they are not possible anymore, for example after binding to a server without them
         private void OnConfigurationScopeChanged(object sender, ConfigurationScopeChangedEventArgs e)
         {
-            var areAvailable = activeConfigScopeTracker.AreHotspotsAvailable;
-            var wasAvailable = Interlocked.Exchange(ref hotspotsAvailable, areAvailable ? 1 : 0) == 1;
-            if (wasAvailable && !areAvailable)
+            bool shouldClear;
+            lock (availabilityLock)
+            {
+                var areAvailable = activeConfigScopeTracker.AreHotspotsAvailable;
+                shouldClear = hotspotsAvailable && !areAvailable;
+                hotspotsAvailable = areAvailable;
+            }
+
+            if (shouldClear)
             {
                 ClearStoreAsync().Forget();
             }
