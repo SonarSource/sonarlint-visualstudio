@@ -105,13 +105,13 @@
       },
       "Microsoft.VSSDK.BuildTools": {
         "type": "Direct",
-        "requested": "[18.12.1606, )",
-        "resolved": "18.12.1606",
-        "contentHash": "omsTevTdKYqkCnm9uVu5axAoli1eHy056Bgxgw8o+V55E7iCcBurxjh/Cg0LX8BgGuApIX5vfJLBJjrqVKBxKQ==",
+        "requested": "[18.13.1091, )",
+        "resolved": "18.13.1091",
+        "contentHash": "h8cyO9QtVx4u8JVVH2WubwCN5cqSTwPZwlWCFEUlsk1TjYSAk6gPSljiDgIdKcXcICxXIsOO3WzLQshxI6CLrw==",
         "dependencies": {
           "Microsoft.CodeAnalysis.BannedApiAnalyzers": "5.6.0",
-          "Microsoft.VisualStudio.SDK.Analyzers": "17.7.179",
-          "Microsoft.VsSDK.CompatibilityAnalyzer": "18.12.1583"
+          "Microsoft.VisualStudio.SDK.Analyzers": "17.7.184",
+          "Microsoft.VsSDK.CompatibilityAnalyzer": "18.13.1091"
         }
       },
       "Microsoft.VSSDK.VsixSignTool": {
@@ -683,8 +683,8 @@
       },
       "Microsoft.VisualStudio.SDK.Analyzers": {
         "type": "Transitive",
-        "resolved": "17.7.179",
-        "contentHash": "sBLqLoF6d8WqJeWR1JsHvunxSo6eQDqZ8k5iAttvGKBTvfJq0YiQsfETx4x/eUM8AIVmjfX2XWgJT65ptwH+tg==",
+        "resolved": "17.7.184",
+        "contentHash": "1M+0AGTBYbaDPav8cszRkA+Z/woCb9VAybP6D0pMpY4sTZKg/+zjFwCx83w9tDZXXcBX03TYq5NTmNYvci6Sbg==",
         "dependencies": {
           "Microsoft.CodeAnalysis.BannedApiAnalyzers": "5.6.0"
         }
@@ -1011,8 +1011,8 @@
       },
       "Microsoft.VsSDK.CompatibilityAnalyzer": {
         "type": "Transitive",
-        "resolved": "18.12.1583",
-        "contentHash": "k2jb2VQv7UHgETDlcT2cBL6Glu+5taYgzJckAU271wVStXWED9mhnOQ20hanb6AwMqHDOXpn7MGRIsA82uTVHg=="
+        "resolved": "18.13.1091",
+        "contentHash": "BwNZ2T1AbQipRhom6oXWlMeF8WAXFGi2H2lAW09TgUhJs0YDfDEMm7/dxd1jleegHFNNKiSAvf6+nKzF9iCJdA=="
       },
       "Microsoft.Win32.Primitives": {
         "type": "Transitive",
