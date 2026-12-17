@@ -126,7 +126,7 @@ internal sealed class ReportViewFilterViewModel : ViewModelBase, IDisposable
     /// <summary>
     /// Whether issues of the given type can be shown at all. False hides the type's filter and its issues, whatever the filter selection is.
     /// </summary>
-    public bool IsIssueTypeAvailable(IssueType issueType) => IssueTypeFilters.Single(x => x.IssueType == issueType).IsAvailable;
+    public bool IsIssueTypeAvailable(IssueType issueType) => IssueTypeFilters.FirstOrDefault(x => x.IssueType == issueType)?.IsAvailable ?? true;
 
     public ReportViewFilterViewModel(IFocusOnNewCodeServiceUpdater focusOnNewCodeService, IHotspotsAvailabilityStore hotspotsAvailabilityStore, IThreadHandling threadHandling)
     {

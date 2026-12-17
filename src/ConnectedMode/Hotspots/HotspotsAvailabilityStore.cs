@@ -40,6 +40,8 @@ internal sealed class HotspotsAvailabilityStore : IHotspotsAvailabilityStore, ID
 
     public bool AreAvailable => Volatile.Read(ref availability).Available;
 
+    public event EventHandler AvailabilityChanged;
+
     public bool IsAvailable(string configurationScopeId)
     {
         var current = Volatile.Read(ref availability);
@@ -67,14 +69,12 @@ internal sealed class HotspotsAvailabilityStore : IHotspotsAvailabilityStore, ID
         return true;
     }
 
-    public event EventHandler? AvailabilityChanged;
-
     public void Dispose() =>
         activeConfigScopeTracker.CurrentConfigurationScopeChanged -= OnCurrentConfigurationScopeChanged;
 
     // What SLCore said about a scope that is gone does not apply to the next one. The scope is compared under the lock,
     // so a value SLCore sent for the new scope before this ran is kept.
-    private void OnCurrentConfigurationScopeChanged(object? sender, ConfigurationScopeChangedEventArgs e)
+    private void OnCurrentConfigurationScopeChanged(object sender, ConfigurationScopeChangedEventArgs e)
     {
         if (!e.DefinitionChanged)
         {
@@ -100,5 +100,5 @@ internal sealed class HotspotsAvailabilityStore : IHotspotsAvailabilityStore, ID
         }
     }
 
-    private sealed record Availability(string? ConfigurationScopeId, bool Available);
+    private sealed record Availability(string ConfigurationScopeId, bool Available);
 }
