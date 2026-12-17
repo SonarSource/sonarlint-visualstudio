@@ -76,7 +76,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.Security.Hotspots
 
             if (shouldClear)
             {
-                ClearStoreAsync().Forget();
+                ClearStoreIfHotspotsUnavailableAsync().Forget();
             }
         }
 
@@ -85,6 +85,19 @@ namespace SonarLint.VisualStudio.IssueVisualization.Security.Hotspots
             return threadHandling.RunOnBackgroundThread(() =>
             {
                 localHotspotsStore.Clear();
+                return Task.FromResult(true);
+            });
+        }
+
+        // The clear runs on a background thread, so availability is re-checked here: if it was restored (and new hotspots raised) before this ran, a stale clear must not wipe them
+        private Task ClearStoreIfHotspotsUnavailableAsync()
+        {
+            return threadHandling.RunOnBackgroundThread(() =>
+            {
+                if (!activeConfigScopeTracker.AreHotspotsAvailable)
+                {
+                    localHotspotsStore.Clear();
+                }
                 return Task.FromResult(true);
             });
         }

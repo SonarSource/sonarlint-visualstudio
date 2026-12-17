@@ -90,6 +90,20 @@ public class HotspotSolutionClosedHandlerTests
     }
 
     [TestMethod]
+    public void HotspotsRestoredBeforeQueuedClearRuns_DoesNotClearTheStore()
+    {
+        var localHotspotStoreUpdaterMock = new Mock<ILocalHotspotsStoreUpdater>();
+        var activeConfigScopeTrackerMock = new Mock<IActiveConfigScopeTracker>();
+        // the first read decides to clear (unavailable); by the time the background clear re-checks, availability has been restored
+        activeConfigScopeTrackerMock.SetupSequence(x => x.AreHotspotsAvailable).Returns(false).Returns(true);
+        CreateTestSubject(localHotspotStoreUpdaterMock.Object, activeConfigScopeTracker: activeConfigScopeTrackerMock.Object);
+
+        activeConfigScopeTrackerMock.Raise(x => x.CurrentConfigurationScopeChanged += null, new ConfigurationScopeChangedEventArgs(false));
+
+        localHotspotStoreUpdaterMock.Verify(x => x.Clear(), Times.Never);
+    }
+
+    [TestMethod]
     public void HotspotsBecomeUnavailableAgainAfterBeingAvailable_ClearsTheStoreAgain()
     {
         var localHotspotStoreUpdaterMock = new Mock<ILocalHotspotsStoreUpdater>();
