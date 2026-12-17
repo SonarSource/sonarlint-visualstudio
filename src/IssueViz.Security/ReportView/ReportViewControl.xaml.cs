@@ -27,9 +27,11 @@ using System.Windows.Navigation;
 using Microsoft.VisualStudio.Imaging;
 using Microsoft.VisualStudio.Threading;
 using SonarLint.VisualStudio.ConnectedMode.ReviewStatus;
+using SonarLint.VisualStudio.ConnectedMode.Hotspots;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Analysis;
 using SonarLint.VisualStudio.Core.Binding;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.Core.Initialization;
 using SonarLint.VisualStudio.Core.Telemetry;
 using SonarLint.VisualStudio.Infrastructure.VS;
@@ -83,6 +85,7 @@ internal sealed partial class ReportViewControl : UserControl
         IThreadHandling threadHandling,
         IInitializationProcessorFactory initializationProcessorFactory,
         IFocusOnNewCodeServiceUpdater focusOnNewCodeServiceUpdater,
+        IHotspotsAvailabilityStore hotspotsAvailabilityStore,
         ILogger logger)
     {
         this.browserService = browserService;
@@ -105,7 +108,7 @@ internal sealed partial class ReportViewControl : UserControl
             activeDocumentLocator,
             activeDocumentTracker,
             documentTracker,
-            focusOnNewCodeServiceUpdater, threadHandling, initializationProcessorFactory);
+            focusOnNewCodeServiceUpdater, hotspotsAvailabilityStore, threadHandling, initializationProcessorFactory);
         InitializeComponent();
     }
 

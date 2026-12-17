@@ -27,6 +27,7 @@ using Moq;
 using SonarLint.VisualStudio.ConnectedMode.Hotspots;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Binding;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.IssueVisualization.Security.Hotspots;
 using SonarLint.VisualStudio.TestInfrastructure;
 
@@ -40,6 +41,7 @@ public class HotspotSolutionClosedHandlerTests
         =>  MefTestHelpers.CheckTypeCanBeImported<HotspotSolutionClosedHandler, IHotspotSolutionClosedHandler>(
             MefTestHelpers.CreateExport<IActiveSolutionBoundTracker>(),
             MefTestHelpers.CreateExport<ILocalHotspotsStoreUpdater>(),
+            MefTestHelpers.CreateExport<IHotspotsAvailabilityStore>(),
             MefTestHelpers.CreateExport<IThreadHandling>());
 
     [TestMethod]
@@ -60,6 +62,44 @@ public class HotspotSolutionClosedHandlerTests
         RaiseSolutionEvent(activeSolutionBoundTrackerMock, mode);
 
         localHotspotStoreUpdaterMock.Verify(x => x.Clear(), shouldBeCleared ? Times.Once : Times.Never);
+    }
+
+    [TestMethod]
+    public void HotspotsBecomeUnavailable_ClearsTheStore()
+    {
+        var localHotspotStoreUpdaterMock = new Mock<ILocalHotspotsStoreUpdater>();
+        var hotspotsAvailabilityStoreMock = CreateAvailabilityStore(areAvailable: false);
+        CreateTestSubject(localHotspotStoreUpdaterMock.Object, hotspotsAvailabilityStore: hotspotsAvailabilityStoreMock.Object);
+
+        hotspotsAvailabilityStoreMock.Raise(x => x.AvailabilityChanged += null, EventArgs.Empty);
+
+        localHotspotStoreUpdaterMock.Verify(x => x.Clear(), Times.Once);
+    }
+
+    [TestMethod]
+    public void HotspotsBecomeAvailable_DoesNotClearTheStore()
+    {
+        var localHotspotStoreUpdaterMock = new Mock<ILocalHotspotsStoreUpdater>();
+        var hotspotsAvailabilityStoreMock = CreateAvailabilityStore(areAvailable: true);
+        CreateTestSubject(localHotspotStoreUpdaterMock.Object, hotspotsAvailabilityStore: hotspotsAvailabilityStoreMock.Object);
+
+        hotspotsAvailabilityStoreMock.Raise(x => x.AvailabilityChanged += null, EventArgs.Empty);
+
+        localHotspotStoreUpdaterMock.Verify(x => x.Clear(), Times.Never);
+    }
+
+    [TestMethod]
+    public void HotspotsRestoredBeforeQueuedClearRuns_DoesNotClearTheStore()
+    {
+        var localHotspotStoreUpdaterMock = new Mock<ILocalHotspotsStoreUpdater>();
+        var hotspotsAvailabilityStoreMock = new Mock<IHotspotsAvailabilityStore>();
+        // the first read decides to clear (unavailable); by the time the background clear re-checks, availability has been restored
+        hotspotsAvailabilityStoreMock.SetupSequence(x => x.AreAvailable).Returns(false).Returns(true);
+        CreateTestSubject(localHotspotStoreUpdaterMock.Object, hotspotsAvailabilityStore: hotspotsAvailabilityStoreMock.Object);
+
+        hotspotsAvailabilityStoreMock.Raise(x => x.AvailabilityChanged += null, EventArgs.Empty);
+
+        localHotspotStoreUpdaterMock.Verify(x => x.Clear(), Times.Never);
     }
 
     [TestMethod]
@@ -104,6 +144,24 @@ public class HotspotSolutionClosedHandlerTests
             .VerifyRemove(x => x.SolutionBindingChanged -= It.IsAny<EventHandler<ActiveSolutionBindingEventArgs>>(), Times.Once);
     }
 
+    [TestMethod]
+    public void Dispose_AvailabilityEventHandlerIsUnregistered()
+    {
+        var hotspotsAvailabilityStoreMock = new Mock<IHotspotsAvailabilityStore>();
+        var testSubject = CreateTestSubject(hotspotsAvailabilityStore: hotspotsAvailabilityStoreMock.Object);
+
+        testSubject.Dispose();
+
+        hotspotsAvailabilityStoreMock.VerifyRemove(x => x.AvailabilityChanged -= It.IsAny<EventHandler>(), Times.Once);
+    }
+
+    private static Mock<IHotspotsAvailabilityStore> CreateAvailabilityStore(bool areAvailable)
+    {
+        var hotspotsAvailabilityStoreMock = new Mock<IHotspotsAvailabilityStore>();
+        hotspotsAvailabilityStoreMock.SetupGet(x => x.AreAvailable).Returns(areAvailable);
+        return hotspotsAvailabilityStoreMock;
+    }
+
     private static void RaiseSolutionEvent(Mock<IActiveSolutionBoundTracker> activeSolutionBoundTrackerMock, SonarLintMode mode)
         => activeSolutionBoundTrackerMock
             .Raise(x => x.SolutionBindingChanged += null,
@@ -111,10 +169,12 @@ public class HotspotSolutionClosedHandlerTests
 
     private static HotspotSolutionClosedHandler CreateTestSubject(ILocalHotspotsStoreUpdater localHotspotsStoreUpdater = null,
         IActiveSolutionBoundTracker activeSolutionBoundTracker = null,
-        IThreadHandling threadHandling = null)
+        IThreadHandling threadHandling = null,
+        IHotspotsAvailabilityStore hotspotsAvailabilityStore = null)
     {
         return new HotspotSolutionClosedHandler(localHotspotsStoreUpdater ?? Mock.Of<ILocalHotspotsStoreUpdater>(),
             activeSolutionBoundTracker ?? Mock.Of<IActiveSolutionBoundTracker>(),
+            hotspotsAvailabilityStore ?? Mock.Of<IHotspotsAvailabilityStore>(),
             threadHandling ?? new NoOpThreadHandler());
     }
 }

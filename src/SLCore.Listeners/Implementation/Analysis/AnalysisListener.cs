@@ -19,6 +19,7 @@
  */
 
 using System.ComponentModel.Composition;
+using SonarLint.VisualStudio.ConnectedMode.Hotspots;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Analysis;
 using SonarLint.VisualStudio.Core.ConfigurationScope;
@@ -33,6 +34,7 @@ namespace SonarLint.VisualStudio.SLCore.Listeners.Implementation.Analysis;
 [method: ImportingConstructor]
 internal class AnalysisListener(
     IActiveConfigScopeTracker activeConfigScopeTracker,
+    IHotspotsAvailabilityStore hotspotsAvailabilityStore,
     IRaisedFindingProcessor raisedFindingProcessor,
     IIssuePublisher issuePublisher,
     IHotspotPublisher hotspotPublisher,
@@ -56,4 +58,12 @@ internal class AnalysisListener(
     public void RaiseIssues(RaiseFindingParams<RaisedIssueDto> parameters) => raisedFindingProcessor.RaiseFinding(parameters, issuePublisher);
 
     public void RaiseHotspots(RaiseHotspotParams parameters) => raisedFindingProcessor.RaiseFinding(parameters, hotspotPublisher);
+
+    public void DidChangeHotspotsAvailability(DidChangeHotspotsAvailabilityParams parameters)
+    {
+        if (!hotspotsAvailabilityStore.TryUpdate(parameters.configurationScopeId, parameters.available))
+        {
+            logger.WriteLine(SLCoreStrings.ConfigScopeConflict);
+        }
+    }
 }

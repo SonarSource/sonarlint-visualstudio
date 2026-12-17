@@ -18,6 +18,7 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+using SonarLint.VisualStudio.ConnectedMode.Hotspots;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Analysis;
 using SonarLint.VisualStudio.Core.ConfigurationScope;
@@ -36,6 +37,7 @@ public class AnalysisListenerTests
     {
         MefTestHelpers.CheckTypeCanBeImported<AnalysisListener, ISLCoreListener>(
             MefTestHelpers.CreateExport<IActiveConfigScopeTracker>(),
+            MefTestHelpers.CreateExport<IHotspotsAvailabilityStore>(),
             MefTestHelpers.CreateExport<IRaisedFindingProcessor>(),
             MefTestHelpers.CreateExport<IIssuePublisher>(),
             MefTestHelpers.CreateExport<IHotspotPublisher>(),
@@ -80,6 +82,45 @@ public class AnalysisListenerTests
     }
 
     [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void DidChangeHotspotsAvailability_UpdatesTheStore(bool available)
+    {
+        var hotspotsAvailabilityStore = Substitute.For<IHotspotsAvailabilityStore>();
+        var testSubject = CreateTestSubject(hotspotsAvailabilityStore: hotspotsAvailabilityStore);
+
+        testSubject.DidChangeHotspotsAvailability(new DidChangeHotspotsAvailabilityParams("id", available));
+
+        hotspotsAvailabilityStore.Received(1).TryUpdate("id", available);
+    }
+
+    [TestMethod]
+    public void DidChangeHotspotsAvailability_NotUpdated_LogsConflict()
+    {
+        var hotspotsAvailabilityStore = Substitute.For<IHotspotsAvailabilityStore>();
+        hotspotsAvailabilityStore.TryUpdate(Arg.Any<string>(), Arg.Any<bool>()).Returns(false);
+        var testLogger = new TestLogger();
+        var testSubject = CreateTestSubject(hotspotsAvailabilityStore: hotspotsAvailabilityStore, logger: testLogger);
+
+        testSubject.DidChangeHotspotsAvailability(new DidChangeHotspotsAvailabilityParams("id", false));
+
+        testLogger.AssertPartialOutputStringExists(SLCoreStrings.ConfigScopeConflict);
+    }
+
+    [TestMethod]
+    public void DidChangeHotspotsAvailability_Updated_DoesNotLogConflict()
+    {
+        var hotspotsAvailabilityStore = Substitute.For<IHotspotsAvailabilityStore>();
+        hotspotsAvailabilityStore.TryUpdate(Arg.Any<string>(), Arg.Any<bool>()).Returns(true);
+        var testLogger = new TestLogger();
+        var testSubject = CreateTestSubject(hotspotsAvailabilityStore: hotspotsAvailabilityStore, logger: testLogger);
+
+        testSubject.DidChangeHotspotsAvailability(new DidChangeHotspotsAvailabilityParams("id", false));
+
+        testLogger.AssertPartialOutputStringDoesNotExist(SLCoreStrings.ConfigScopeConflict);
+    }
+
+    [TestMethod]
     public void RaiseIssues_RaisesFinding()
     {
         var raiseIssueParams = new RaiseFindingParams<RaisedIssueDto>(default, default, default, default);
@@ -107,11 +148,13 @@ public class AnalysisListenerTests
 
     private AnalysisListener CreateTestSubject(
         IActiveConfigScopeTracker activeConfigScopeTracker = null,
+        IHotspotsAvailabilityStore hotspotsAvailabilityStore = null,
         IRaisedFindingProcessor raisedFindingProcessor = null,
         IIssuePublisher issuePublisher = null,
         IHotspotPublisher hotspotPublisher = null,
         ILogger logger = null) =>
         new(activeConfigScopeTracker ?? Substitute.For<IActiveConfigScopeTracker>(),
+            hotspotsAvailabilityStore ?? Substitute.For<IHotspotsAvailabilityStore>(),
             raisedFindingProcessor ?? Substitute.For<IRaisedFindingProcessor>(),
             issuePublisher ?? Substitute.For<IIssuePublisher>(),
             hotspotPublisher ?? Substitute.For<IHotspotPublisher>(),

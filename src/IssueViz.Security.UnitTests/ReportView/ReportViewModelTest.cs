@@ -20,9 +20,11 @@
 
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using SonarLint.VisualStudio.ConnectedMode.Hotspots;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Analysis;
 using SonarLint.VisualStudio.Core.Binding;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.Core.Telemetry;
 using SonarLint.VisualStudio.Infrastructure.VS;
 using SonarLint.VisualStudio.Infrastructure.VS.DocumentEvents;
@@ -61,6 +63,7 @@ public class ReportViewModelTest
     private IActiveDocumentTracker activeDocumentTracker;
     private IDocumentTracker documentTracker;
     private IFocusOnNewCodeServiceUpdater focusOnNewCodeService;
+    private IHotspotsAvailabilityStore hotspotsAvailabilityStore;
 
     [TestInitialize]
     public void Initialize()
@@ -88,6 +91,8 @@ public class ReportViewModelTest
         issuesReportViewModel.GetIssueViewModels().Returns([]);
         focusOnNewCodeService = Substitute.For<IFocusOnNewCodeServiceUpdater>();
         focusOnNewCodeService.Current.Returns(new FocusOnNewCodeStatus(false));
+        hotspotsAvailabilityStore = Substitute.For<IHotspotsAvailabilityStore>();
+        hotspotsAvailabilityStore.AreAvailable.Returns(true);
 
         CreateTestSubject();
     }
@@ -1037,10 +1042,41 @@ public class ReportViewModelTest
             activeDocumentTracker,
             documentTracker,
             focusOnNewCodeService,
+            hotspotsAvailabilityStore,
             threadHandling,
             MockableInitializationProcessor.CreateFactory<ServerViewModel>(Substitute.ForPartsOf<NoOpThreadHandler>(), Substitute.For<ILogger>()));
         reportViewModel.PropertyChanged += eventHandler;
         testSubject = reportViewModel;
+    }
+
+    [TestMethod]
+    public void HotspotsBecomeUnavailable_HotspotIsSelected_ClearsSelection()
+    {
+        var hotspotViewModel = CreateHotspotViewModel(CreateHotspotVisualization(Guid.NewGuid(), "serverKey", filePath: "myFile.cs"));
+        testSubject.SelectedItem = hotspotViewModel;
+
+        RaiseHotspotsAvailabilityChanged(areAvailable: false);
+
+        testSubject.SelectedItem.Should().BeNull();
+        selectionService.SelectedIssue.Should().BeNull();
+    }
+
+    [TestMethod]
+    public void HotspotsBecomeUnavailable_OtherItemIsSelected_KeepsSelection()
+    {
+        var riskViewModel = Substitute.For<IIssueViewModel>();
+        riskViewModel.IssueType.Returns(IssueType.DependencyRisk);
+        testSubject.SelectedItem = riskViewModel;
+
+        RaiseHotspotsAvailabilityChanged(areAvailable: false);
+
+        testSubject.SelectedItem.Should().BeSameAs(riskViewModel);
+    }
+
+    private void RaiseHotspotsAvailabilityChanged(bool areAvailable)
+    {
+        hotspotsAvailabilityStore.AreAvailable.Returns(areAvailable);
+        hotspotsAvailabilityStore.AvailabilityChanged += Raise.EventWith(EventArgs.Empty);
     }
 
     private static IDependencyRisk CreateDependencyRisk(Guid? id = null, bool isResolved = false)

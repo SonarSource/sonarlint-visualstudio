@@ -42,6 +42,7 @@ public class IssueTypeFilterViewModelTest
 
         issueTypeFilterViewModel.IssueType.Should().Be(issueType);
         issueTypeFilterViewModel.IsSelected.Should().BeTrue();
+        issueTypeFilterViewModel.IsAvailable.Should().BeTrue();
     }
 
     [TestMethod]
@@ -54,5 +55,17 @@ public class IssueTypeFilterViewModelTest
         testSubject.IsSelected = !testSubject.IsSelected;
 
         eventHandler.Received(1).Invoke(testSubject, Arg.Is<PropertyChangedEventArgs>(args => args.PropertyName == nameof(testSubject.IsSelected)));
+    }
+
+    [TestMethod]
+    public void IsAvailable_Setter_RaisesPropertyChanged()
+    {
+        var eventHandler = Substitute.For<PropertyChangedEventHandler>();
+        testSubject.PropertyChanged += eventHandler;
+
+        testSubject.IsAvailable = false;
+
+        testSubject.IsAvailable.Should().BeFalse();
+        eventHandler.Received(1).Invoke(testSubject, Arg.Is<PropertyChangedEventArgs>(args => args.PropertyName == nameof(testSubject.IsAvailable)));
     }
 }

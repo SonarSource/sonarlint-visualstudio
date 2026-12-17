@@ -497,4 +497,7 @@ Please check the logs for more details.</value>
   <data name="ReopenTaintMenuItem" xml:space="preserve">
     <value>Reopen Issue</value>
   </data>
+  <data name="OpenHotspotInIde_HotspotsNotAvailable" xml:space="preserve">
+    <value>[Open in IDE] Security Hotspots are not available for configuration scope {0}, the request is ignored</value>
+  </data>
 </root>

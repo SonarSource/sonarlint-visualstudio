@@ -25,6 +25,7 @@ using Microsoft.VisualStudio.Threading;
 using SonarLint.VisualStudio.ConnectedMode.Hotspots;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Binding;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 
 namespace SonarLint.VisualStudio.IssueVisualization.Security.Hotspots
 {
@@ -34,17 +35,21 @@ namespace SonarLint.VisualStudio.IssueVisualization.Security.Hotspots
     {
         private readonly ILocalHotspotsStoreUpdater localHotspotsStore;
         private readonly IActiveSolutionBoundTracker activeSolutionBoundTracker;
+        private readonly IHotspotsAvailabilityStore hotspotsAvailabilityStore;
         private readonly IThreadHandling threadHandling;
 
         [ImportingConstructor]
         internal HotspotSolutionClosedHandler(ILocalHotspotsStoreUpdater localHotspotsStore,
             IActiveSolutionBoundTracker activeSolutionBoundTracker,
+            IHotspotsAvailabilityStore hotspotsAvailabilityStore,
             IThreadHandling threadHandling)
         {
             this.localHotspotsStore = localHotspotsStore;
             this.activeSolutionBoundTracker = activeSolutionBoundTracker;
+            this.hotspotsAvailabilityStore = hotspotsAvailabilityStore;
             this.threadHandling = threadHandling;
             this.activeSolutionBoundTracker.SolutionBindingChanged += OnBindingChanged;
+            this.hotspotsAvailabilityStore.AvailabilityChanged += OnAvailabilityChanged;
         }
 
         private void OnBindingChanged(object sender, ActiveSolutionBindingEventArgs e)
@@ -52,6 +57,15 @@ namespace SonarLint.VisualStudio.IssueVisualization.Security.Hotspots
             if (e.Configuration.Mode == SonarLintMode.Standalone)
             {
                 ClearStoreAsync().Forget();
+            }
+        }
+
+        // Hotspots that were raised before SLCore said they are not possible anymore, for example after binding to a server without them
+        private void OnAvailabilityChanged(object sender, EventArgs e)
+        {
+            if (!hotspotsAvailabilityStore.AreAvailable)
+            {
+                ClearStoreIfHotspotsUnavailableAsync().Forget();
             }
         }
 
@@ -64,9 +78,23 @@ namespace SonarLint.VisualStudio.IssueVisualization.Security.Hotspots
             });
         }
 
+        // The clear runs on a background thread, so availability is re-checked here: if it was restored (and new hotspots raised) before this ran, a stale clear must not wipe them
+        private Task ClearStoreIfHotspotsUnavailableAsync()
+        {
+            return threadHandling.RunOnBackgroundThread(() =>
+            {
+                if (!hotspotsAvailabilityStore.AreAvailable)
+                {
+                    localHotspotsStore.Clear();
+                }
+                return Task.FromResult(true);
+            });
+        }
+
         public void Dispose()
         {
             activeSolutionBoundTracker.SolutionBindingChanged -= OnBindingChanged;
+            hotspotsAvailabilityStore.AvailabilityChanged -= OnAvailabilityChanged;
         }
     }
 }

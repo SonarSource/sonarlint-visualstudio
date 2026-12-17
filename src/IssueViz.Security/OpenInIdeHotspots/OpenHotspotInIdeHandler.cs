@@ -19,6 +19,9 @@
  */
 
 using System.ComponentModel.Composition;
+using SonarLint.VisualStudio.ConnectedMode.Hotspots;
+using SonarLint.VisualStudio.Core;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.IssueVisualization.OpenInIde;
 using SonarLint.VisualStudio.SLCore.Common.Helpers;
 using SonarLint.VisualStudio.SLCore.Listener.Visualization.Models;
@@ -31,14 +34,30 @@ internal class OpenHotspotInIdeHandler : IOpenHotspotInIdeHandler
 {
     private readonly IHotspotDetailsDtoToHotspotConverter converter;
     private readonly IOpenInIdeHandlerImplementation openInIdeHandlerImplementation;
+    private readonly IHotspotsAvailabilityStore hotspotsAvailabilityStore;
+    private readonly ILogger logger;
 
     [ImportingConstructor]
-    public OpenHotspotInIdeHandler(IOpenInIdeHandlerImplementation openInIdeHandlerImplementation, IHotspotDetailsDtoToHotspotConverter converter)
+    public OpenHotspotInIdeHandler(
+        IOpenInIdeHandlerImplementation openInIdeHandlerImplementation,
+        IHotspotDetailsDtoToHotspotConverter converter,
+        IHotspotsAvailabilityStore hotspotsAvailabilityStore,
+        ILogger logger)
     {
         this.openInIdeHandlerImplementation = openInIdeHandlerImplementation;
         this.converter = converter;
+        this.hotspotsAvailabilityStore = hotspotsAvailabilityStore;
+        this.logger = logger;
     }
 
-    public void Show(HotspotDetailsDto hotspotDetailsDto, string configurationScope) =>
+    public void Show(HotspotDetailsDto hotspotDetailsDto, string configurationScope)
+    {
+        if (!hotspotsAvailabilityStore.IsAvailable(configurationScope))
+        {
+            logger.WriteLine(Resources.OpenHotspotInIde_HotspotsNotAvailable, configurationScope);
+            return;
+        }
+
         openInIdeHandlerImplementation.ShowIssue(hotspotDetailsDto, configurationScope, converter, IssueListIds.ReportToolWindowId);
+    }
 }

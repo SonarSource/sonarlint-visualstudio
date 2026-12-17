@@ -20,7 +20,9 @@
 
 using System.ComponentModel;
 using NSubstitute.ClearExtensions;
+using SonarLint.VisualStudio.ConnectedMode.Hotspots;
 using SonarLint.VisualStudio.Core;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.IssueVisualization.Security.ReportView;
 using SonarLint.VisualStudio.IssueVisualization.Security.ReportView.Filters;
 using SonarLint.VisualStudio.TestInfrastructure;
@@ -31,6 +33,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.Security.UnitTests.ReportVie
 public class ReportViewFilterViewModelTest
 {
     private IFocusOnNewCodeServiceUpdater focusOnNewCodeService;
+    private IHotspotsAvailabilityStore hotspotsAvailabilityStore;
     private NoOpThreadHandler threadHandling;
     private ReportViewFilterViewModel testSubject;
 
@@ -38,13 +41,103 @@ public class ReportViewFilterViewModelTest
     public void TestInitialize()
     {
         focusOnNewCodeService = Substitute.For<IFocusOnNewCodeServiceUpdater>();
+        hotspotsAvailabilityStore = Substitute.For<IHotspotsAvailabilityStore>();
+        hotspotsAvailabilityStore.AreAvailable.Returns(true);
         CreateTestSubject();
     }
 
     private void CreateTestSubject()
     {
         threadHandling = Substitute.ForPartsOf<NoOpThreadHandler>();
-        testSubject = new ReportViewFilterViewModel(focusOnNewCodeService, threadHandling);
+        testSubject = new ReportViewFilterViewModel(focusOnNewCodeService, hotspotsAvailabilityStore, threadHandling);
+    }
+
+    [TestMethod]
+    public void Ctor_HotspotsAvailable_AllFiltersAreAvailable()
+    {
+        testSubject.AreHotspotsAvailable.Should().BeTrue();
+        testSubject.IssueTypeFilters.Should().OnlyContain(x => x.IsAvailable);
+    }
+
+    [TestMethod]
+    public void Ctor_HotspotsNotAvailable_MakesHotspotsFilterUnavailableImmediately()
+    {
+        hotspotsAvailabilityStore.AreAvailable.Returns(false);
+
+        CreateTestSubject();
+
+        testSubject.AreHotspotsAvailable.Should().BeFalse();
+        testSubject.IssueTypeFilters.Single(x => x.IssueType == IssueType.SecurityHotspot).IsAvailable.Should().BeFalse();
+        testSubject.IssueTypeFilters.Where(x => x.IssueType != IssueType.SecurityHotspot).Should().OnlyContain(x => x.IsAvailable);
+    }
+
+    [TestMethod]
+    public void AvailabilityChanged_HotspotsBecomeUnavailable_UpdatesFilterAndRaisesEvent()
+    {
+        var eventHandler = Substitute.For<EventHandler>();
+        testSubject.HotspotsAvailabilityChanged += eventHandler;
+
+        RaiseScopeChanged(areHotspotsAvailable: false);
+
+        testSubject.AreHotspotsAvailable.Should().BeFalse();
+        eventHandler.Received(1).Invoke(testSubject, EventArgs.Empty);
+    }
+
+    [TestMethod]
+    public void AvailabilityChanged_AvailabilityDoesNotChange_DoesNotRaiseEvent()
+    {
+        var eventHandler = Substitute.For<EventHandler>();
+        testSubject.HotspotsAvailabilityChanged += eventHandler;
+
+        RaiseScopeChanged(areHotspotsAvailable: true);
+
+        eventHandler.DidNotReceiveWithAnyArgs().Invoke(default, default);
+    }
+
+    [TestMethod]
+    public void AvailabilityChanged_HotspotsAvailableAgain_MakesHotspotsFilterAvailable()
+    {
+        RaiseScopeChanged(areHotspotsAvailable: false);
+
+        RaiseScopeChanged(areHotspotsAvailable: true);
+
+        testSubject.AreHotspotsAvailable.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void AvailabilityChanged_UsesTheAvailabilityWhenTheCallbackRuns()
+    {
+        var uiCallbacks = new List<Action>();
+        var deferredThreadHandling = Substitute.For<IThreadHandling>();
+        deferredThreadHandling.RunOnUIThreadAsync(Arg.Do<Action>(uiCallbacks.Add)).Returns(Task.CompletedTask);
+        testSubject = new ReportViewFilterViewModel(focusOnNewCodeService, hotspotsAvailabilityStore, deferredThreadHandling);
+        hotspotsAvailabilityStore.AreAvailable.Returns(true);
+        hotspotsAvailabilityStore.AvailabilityChanged += Raise.EventWith(EventArgs.Empty);
+        hotspotsAvailabilityStore.AreAvailable.Returns(false);
+        hotspotsAvailabilityStore.AvailabilityChanged += Raise.EventWith(EventArgs.Empty);
+
+        uiCallbacks.ForEach(callback => callback());
+
+        testSubject.AreHotspotsAvailable.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void Dispose_UnsubscribesFromConfigurationScopeChanges()
+    {
+        var eventHandler = Substitute.For<EventHandler>();
+        testSubject.HotspotsAvailabilityChanged += eventHandler;
+
+        testSubject.Dispose();
+        RaiseScopeChanged(areHotspotsAvailable: false);
+
+        hotspotsAvailabilityStore.Received(1).AvailabilityChanged -= Arg.Any<EventHandler>();
+        eventHandler.DidNotReceiveWithAnyArgs().Invoke(default, default);
+    }
+
+    private void RaiseScopeChanged(bool areHotspotsAvailable)
+    {
+        hotspotsAvailabilityStore.AreAvailable.Returns(areHotspotsAvailable);
+        hotspotsAvailabilityStore.AvailabilityChanged += Raise.EventWith(EventArgs.Empty);
     }
 
     [TestMethod]
@@ -181,6 +274,7 @@ public class ReportViewFilterViewModelTest
     {
         var eventHandler = Substitute.For<PropertyChangedEventHandler>();
         testSubject.PropertyChanged += eventHandler;
+        threadHandling.ClearReceivedCalls();
 
         focusOnNewCodeService.Changed += Raise.EventWith(new NewCodeStatusChangedEventArgs(new FocusOnNewCodeStatus(true)));
 

@@ -20,7 +20,9 @@
 
 using System.ComponentModel;
 using Microsoft.VisualStudio.Text;
+using SonarLint.VisualStudio.ConnectedMode.Hotspots;
 using SonarLint.VisualStudio.Core;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.Core.Analysis;
 using SonarLint.VisualStudio.Core.Binding;
 using SonarLint.VisualStudio.Core.Telemetry;
@@ -71,6 +73,7 @@ public class FilteringTests
     private IThreadHandling threadHandling;
     private ReportViewModel testSubject;
     private IFocusOnNewCodeServiceUpdater focusOnNewCodeService;
+    private IHotspotsAvailabilityStore hotspotsAvailabilityStore;
 
     private readonly IIssueViewModel solutionTaint1 = CreateMockedIssueViewModel(IssueType.TaintVulnerability, null, DisplaySeverity.Medium, DisplayStatus.Open, false);
     private readonly IIssueViewModel solutionTaint2 = CreateMockedIssueViewModel(IssueType.TaintVulnerability, null, DisplaySeverity.High, DisplayStatus.Resolved, true);
@@ -102,6 +105,8 @@ public class FilteringTests
         dependencyRisksReportViewModel.GetDependencyRiskViewModels().Returns([dependencyRisk]);
         focusOnNewCodeService = Substitute.For<IFocusOnNewCodeServiceUpdater>();
         focusOnNewCodeService.Current.Returns(new FocusOnNewCodeStatus(false));
+        hotspotsAvailabilityStore = Substitute.For<IHotspotsAvailabilityStore>();
+        hotspotsAvailabilityStore.AreAvailable.Returns(true);
         CreateTestSubject();
         ClearCallsForReportsViewModels();
     }
@@ -158,6 +163,31 @@ public class FilteringTests
         testSubject.FilteredGroupViewModels.Should().HaveCount(1);
         VerifyIsExpectedGroup(TsFilePath, tsTaintHigh, tsHotspotMedium);
         VerifyHasGroupsUpdated();
+    }
+
+    [TestMethod]
+    public void HotspotsNotAvailable_HidesHotspotsEvenWhenTheirFilterIsSelected()
+    {
+        SetIssueTypeFilter(IssueType.SecurityHotspot, isSelected: true);
+
+        RaiseHotspotsAvailabilityChanged(areAvailable: false);
+
+        testSubject.FilteredGroupViewModels.Should().HaveCount(4);
+        VerifyIsExpectedGroup(null, dependencyRisk, solutionTaint1, solutionTaint2);
+        VerifyIsExpectedGroup(CsharpFilePath, csharpTaintLow, csharpIssueHigh);
+        VerifyIsExpectedGroup(TsFilePath, tsTaintHigh);
+        VerifyIsExpectedGroup(CppFilePath, cppIssueMedium);
+        testSubject.AllGroupViewModels.SelectMany(x => x.PreFilteredIssues).Should().NotContain(x => x.IssueType == IssueType.SecurityHotspot);
+    }
+
+    [TestMethod]
+    public void HotspotsAvailableAgain_ShowsHotspots()
+    {
+        RaiseHotspotsAvailabilityChanged(areAvailable: false);
+
+        RaiseHotspotsAvailabilityChanged(areAvailable: true);
+
+        VerifyAllIssuesAreShown();
     }
 
     [TestMethod]
@@ -420,6 +450,7 @@ public class FilteringTests
             activeDocumentTracker,
             documentTracker,
             focusOnNewCodeService,
+            hotspotsAvailabilityStore,
             threadHandling,
             MockableInitializationProcessor.CreateFactory<ServerViewModel>(Substitute.ForPartsOf<NoOpThreadHandler>(), Substitute.For<ILogger>()));
         reportViewModel.PropertyChanged += eventHandler;
@@ -429,6 +460,12 @@ public class FilteringTests
 
     private void ApplyLocationFilter(LocationFilter filter) =>
         testSubject.ReportViewFilter.SelectedLocationFilter = testSubject.ReportViewFilter.LocationFilters.Single(f => f.LocationFilter == filter);
+
+    private void RaiseHotspotsAvailabilityChanged(bool areAvailable)
+    {
+        hotspotsAvailabilityStore.AreAvailable.Returns(areAvailable);
+        hotspotsAvailabilityStore.AvailabilityChanged += Raise.EventWith(EventArgs.Empty);
+    }
 
     private void SetIssueTypeFilter(IssueType issueType, bool isSelected)
     {

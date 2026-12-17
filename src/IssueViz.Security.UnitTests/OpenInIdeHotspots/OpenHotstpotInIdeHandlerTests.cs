@@ -18,6 +18,9 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+using SonarLint.VisualStudio.ConnectedMode.Hotspots;
+using SonarLint.VisualStudio.Core;
+using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.IssueVisualization.OpenInIde;
 using SonarLint.VisualStudio.IssueVisualization.Security.OpenInIdeHotspots;
 using SonarLint.VisualStudio.SLCore.Common.Helpers;
@@ -29,12 +32,34 @@ namespace SonarLint.VisualStudio.IssueVisualization.Security.UnitTests.OpenInIde
 [TestClass]
 public class OpenIssueInIdeHandlerTests
 {
+    private const string ConfigScope = "configscope";
+    private readonly HotspotDetailsDto hotspot = new(default, default, default, default, default,
+        default, default, default, default);
+    private IOpenInIdeHandlerImplementation openInIdeHandlerImplementation;
+    private IHotspotDetailsDtoToHotspotConverter converter;
+    private IHotspotsAvailabilityStore hotspotsAvailabilityStore;
+    private TestLogger logger;
+    private OpenHotspotInIdeHandler testSubject;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        openInIdeHandlerImplementation = Substitute.For<IOpenInIdeHandlerImplementation>();
+        converter = Substitute.For<IHotspotDetailsDtoToHotspotConverter>();
+        hotspotsAvailabilityStore = Substitute.For<IHotspotsAvailabilityStore>();
+        hotspotsAvailabilityStore.IsAvailable(Arg.Any<string>()).Returns(true);
+        logger = new TestLogger();
+        testSubject = new OpenHotspotInIdeHandler(openInIdeHandlerImplementation, converter, hotspotsAvailabilityStore, logger);
+    }
+
     [TestMethod]
     public void MefCtor_CheckIsExported()
     {
         MefTestHelpers.CheckTypeCanBeImported<OpenHotspotInIdeHandler, IOpenHotspotInIdeHandler>(
             MefTestHelpers.CreateExport<IOpenInIdeHandlerImplementation>(),
-            MefTestHelpers.CreateExport<IHotspotDetailsDtoToHotspotConverter>());
+            MefTestHelpers.CreateExport<IHotspotDetailsDtoToHotspotConverter>(),
+            MefTestHelpers.CreateExport<IHotspotsAvailabilityStore>(),
+            MefTestHelpers.CreateExport<ILogger>());
     }
 
     [TestMethod]
@@ -44,24 +69,21 @@ public class OpenIssueInIdeHandlerTests
     }
 
     [TestMethod]
-    public void Show_CallsBaseHandler()
+    public void Show_HotspotsAvailable_CallsBaseHandler()
     {
-        const string configScope = "configscope";
-        var issue = new HotspotDetailsDto(default, default, default, default, default,
-            default, default, default, default);
-        var testSubject = CreateTestSubject(out var handler, out var converter);
+        testSubject.Show(hotspot, ConfigScope);
 
-        testSubject.Show(issue, configScope);
-
-        handler.Received().ShowIssue(issue, configScope, converter, IssueListIds.ReportToolWindowId);
+        openInIdeHandlerImplementation.Received().ShowIssue(hotspot, ConfigScope, converter, IssueListIds.ReportToolWindowId);
     }
 
-    private OpenHotspotInIdeHandler CreateTestSubject(
-        out IOpenInIdeHandlerImplementation openInIdeHandlerImplementation,
-        out IHotspotDetailsDtoToHotspotConverter hotspotOpenInIdeConverter)
+    [TestMethod]
+    public void Show_HotspotsNotAvailable_IgnoresRequestAndLogs()
     {
-        openInIdeHandlerImplementation = Substitute.For<IOpenInIdeHandlerImplementation>();
-        hotspotOpenInIdeConverter = Substitute.For<IHotspotDetailsDtoToHotspotConverter>();
-        return new OpenHotspotInIdeHandler(openInIdeHandlerImplementation, hotspotOpenInIdeConverter);
+        hotspotsAvailabilityStore.IsAvailable(ConfigScope).Returns(false);
+
+        testSubject.Show(hotspot, ConfigScope);
+
+        openInIdeHandlerImplementation.DidNotReceiveWithAnyArgs().ShowIssue<HotspotDetailsDto>(default, default, default, default);
+        logger.AssertPartialOutputStringExists(string.Format(Resources.OpenHotspotInIde_HotspotsNotAvailable, ConfigScope));
     }
 }

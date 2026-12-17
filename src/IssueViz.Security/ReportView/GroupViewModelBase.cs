@@ -65,6 +65,8 @@ internal class GroupViewModelBase(string title, string filePath, List<IIssueView
 
     private static IEnumerable<IIssueViewModel> PreFilter(ReportViewFilterViewModel reportViewFilter, IEnumerable<IIssueViewModel> issuesToShow)
     {
+        issuesToShow = issuesToShow.Where(vm => reportViewFilter.IsIssueTypeAvailable(vm.IssueType));
+
         if (reportViewFilter.SelectedStatusFilter != DisplayStatus.Any)
         {
             issuesToShow = issuesToShow.Where(vm => vm.Status == reportViewFilter.SelectedStatusFilter);
