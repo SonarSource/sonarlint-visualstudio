@@ -32,6 +32,7 @@ public class PromoteListenerTests
     private IPromoteNotification promoteNotification;
     private IShowMessageNotification showMessageNotification;
     private IShowServerSoonUnsupportedNotification showServerSoonUnsupportedNotification;
+    private IShowHotspotsMigrationNotification showHotspotsMigrationNotification;
     private PromoteListener testSubject;
 
     [TestInitialize]
@@ -40,7 +41,8 @@ public class PromoteListenerTests
         promoteNotification = Substitute.For<IPromoteNotification>();
         showMessageNotification = Substitute.For<IShowMessageNotification>();
         showServerSoonUnsupportedNotification = Substitute.For<IShowServerSoonUnsupportedNotification>();
-        testSubject = new PromoteListener(promoteNotification, showMessageNotification, showServerSoonUnsupportedNotification);
+        showHotspotsMigrationNotification = Substitute.For<IShowHotspotsMigrationNotification>();
+        testSubject = new PromoteListener(promoteNotification, showMessageNotification, showServerSoonUnsupportedNotification, showHotspotsMigrationNotification);
     }
 
     [TestMethod]
@@ -48,7 +50,8 @@ public class PromoteListenerTests
         MefTestHelpers.CheckTypeCanBeImported<PromoteListener, ISLCoreListener>(
             MefTestHelpers.CreateExport<IPromoteNotification>(),
             MefTestHelpers.CreateExport<IShowMessageNotification>(),
-            MefTestHelpers.CreateExport<IShowServerSoonUnsupportedNotification>());
+            MefTestHelpers.CreateExport<IShowServerSoonUnsupportedNotification>(),
+            MefTestHelpers.CreateExport<IShowHotspotsMigrationNotification>());
 
     [TestMethod]
     public void MefCtor_CheckIsSingleton() => MefTestHelpers.CheckIsSingletonMefComponent<PromoteListener>();
@@ -90,6 +93,16 @@ public class PromoteListenerTests
         testSubject.ShowSoonUnsupportedMessage(parameters);
 
         showServerSoonUnsupportedNotification.Received().ShowSoonUnsupportedMessage("Server will soon be unsupported", "DO_NOT_SHOW_AGAIN_ID");
+    }
+
+    [TestMethod]
+    public void ShowHotspotsMigrationMessage_PassesTextDocsUrlAndDoNotShowAgainIdToNotification()
+    {
+        var parameters = new ShowHotspotsMigrationMessageParams("DO_NOT_SHOW_AGAIN_ID", "CONFIGURATION_SCOPE_ID", "Hotspots need migrating", "https://docs.example.com/migration");
+
+        testSubject.ShowHotspotsMigrationMessage(parameters);
+
+        showHotspotsMigrationNotification.Received().ShowHotspotsMigrationMessage("Hotspots need migrating", "https://docs.example.com/migration", "DO_NOT_SHOW_AGAIN_ID");
     }
 
     private static List<MessageActionItem> CreateActions(int count)
