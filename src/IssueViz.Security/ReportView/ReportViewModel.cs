@@ -77,7 +77,7 @@ internal class
         IActiveDocumentTracker activeDocumentTracker,
         IDocumentTracker documentTracker,
         IFocusOnNewCodeServiceUpdater focusOnNewCodeService,
-        IActiveConfigScopeTracker activeConfigScopeTracker,
+        IHotspotsAvailabilityStore hotspotsAvailabilityStore,
         IThreadHandling threadHandling,
         IInitializationProcessorFactory initializationProcessorFactory) : base(activeSolutionBoundTracker, initializationProcessorFactory)
     {
@@ -95,7 +95,7 @@ internal class
         this.issuesReportViewModel = issuesReportViewModel;
         NavigateToRuleDescriptionCommand = navigateToRuleDescriptionCommand;
         AllGroupViewModels = new ObservableCollection<IGroupViewModel>();
-        ReportViewFilter = new ReportViewFilterViewModel(focusOnNewCodeService, activeConfigScopeTracker, threadHandling);
+        ReportViewFilter = new ReportViewFilterViewModel(focusOnNewCodeService, hotspotsAvailabilityStore, threadHandling);
         FilteredGroupViewModels = new ObservableCollection<IGroupViewModel>();
 
         hotspotsReportViewModel.IssuesChanged += ViewModel_AnalysisIssuesChanged;

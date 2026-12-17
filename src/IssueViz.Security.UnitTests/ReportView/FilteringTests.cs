@@ -72,7 +72,7 @@ public class FilteringTests
     private IThreadHandling threadHandling;
     private ReportViewModel testSubject;
     private IFocusOnNewCodeServiceUpdater focusOnNewCodeService;
-    private IActiveConfigScopeTracker activeConfigScopeTracker;
+    private IHotspotsAvailabilityStore hotspotsAvailabilityStore;
 
     private readonly IIssueViewModel solutionTaint1 = CreateMockedIssueViewModel(IssueType.TaintVulnerability, null, DisplaySeverity.Medium, DisplayStatus.Open, false);
     private readonly IIssueViewModel solutionTaint2 = CreateMockedIssueViewModel(IssueType.TaintVulnerability, null, DisplaySeverity.High, DisplayStatus.Resolved, true);
@@ -104,8 +104,8 @@ public class FilteringTests
         dependencyRisksReportViewModel.GetDependencyRiskViewModels().Returns([dependencyRisk]);
         focusOnNewCodeService = Substitute.For<IFocusOnNewCodeServiceUpdater>();
         focusOnNewCodeService.Current.Returns(new FocusOnNewCodeStatus(false));
-        activeConfigScopeTracker = Substitute.For<IActiveConfigScopeTracker>();
-        activeConfigScopeTracker.AreHotspotsAvailable.Returns(true);
+        hotspotsAvailabilityStore = Substitute.For<IHotspotsAvailabilityStore>();
+        hotspotsAvailabilityStore.AreAvailable.Returns(true);
         CreateTestSubject();
         ClearCallsForReportsViewModels();
     }
@@ -449,7 +449,7 @@ public class FilteringTests
             activeDocumentTracker,
             documentTracker,
             focusOnNewCodeService,
-            activeConfigScopeTracker,
+            hotspotsAvailabilityStore,
             threadHandling,
             MockableInitializationProcessor.CreateFactory<ServerViewModel>(Substitute.ForPartsOf<NoOpThreadHandler>(), Substitute.For<ILogger>()));
         reportViewModel.PropertyChanged += eventHandler;
@@ -462,8 +462,8 @@ public class FilteringTests
 
     private void RaiseHotspotsAvailabilityChanged(bool areAvailable)
     {
-        activeConfigScopeTracker.AreHotspotsAvailable.Returns(areAvailable);
-        activeConfigScopeTracker.CurrentConfigurationScopeChanged += Raise.EventWith(new ConfigurationScopeChangedEventArgs(false));
+        hotspotsAvailabilityStore.AreAvailable.Returns(areAvailable);
+        hotspotsAvailabilityStore.AvailabilityChanged += Raise.EventWith(EventArgs.Empty);
     }
 
     private void SetIssueTypeFilter(IssueType issueType, bool isSelected)

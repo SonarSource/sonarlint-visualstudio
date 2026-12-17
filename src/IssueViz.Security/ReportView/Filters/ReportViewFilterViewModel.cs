@@ -39,7 +39,7 @@ public enum DisplayStatus
 internal sealed class ReportViewFilterViewModel : ViewModelBase, IDisposable
 {
     private readonly IFocusOnNewCodeServiceUpdater focusOnNewCodeService;
-    private readonly IActiveConfigScopeTracker activeConfigScopeTracker;
+    private readonly IHotspotsAvailabilityStore hotspotsAvailabilityStore;
     private readonly IThreadHandling threadHandling;
     private LocationFilterViewModel selectedLocationFilter;
     private DisplaySeverity selectedSeverityFilter = DisplaySeverity.Info;
@@ -122,21 +122,21 @@ internal sealed class ReportViewFilterViewModel : ViewModelBase, IDisposable
 
     private IssueTypeFilterViewModel HotspotsFilter => IssueTypeFilters.Single(x => x.IssueType == IssueType.SecurityHotspot);
 
-    public ReportViewFilterViewModel(IFocusOnNewCodeServiceUpdater focusOnNewCodeService, IActiveConfigScopeTracker activeConfigScopeTracker, IThreadHandling threadHandling)
+    public ReportViewFilterViewModel(IFocusOnNewCodeServiceUpdater focusOnNewCodeService, IHotspotsAvailabilityStore hotspotsAvailabilityStore, IThreadHandling threadHandling)
     {
         SelectedLocationFilter = GetDefaultLocationFilter();
         this.focusOnNewCodeService = focusOnNewCodeService;
-        this.activeConfigScopeTracker = activeConfigScopeTracker;
+        this.hotspotsAvailabilityStore = hotspotsAvailabilityStore;
         this.threadHandling = threadHandling;
         focusOnNewCodeService.Changed += FocusOnNewCodeService_Changed;
-        activeConfigScopeTracker.CurrentConfigurationScopeChanged += ActiveConfigScopeTracker_CurrentConfigurationScopeChanged;
-        HotspotsFilter.IsAvailable = activeConfigScopeTracker.AreHotspotsAvailable;
+        hotspotsAvailabilityStore.AvailabilityChanged += HotspotsAvailabilityStore_AvailabilityChanged;
+        HotspotsFilter.IsAvailable = hotspotsAvailabilityStore.AreAvailable;
         InitializeAsync().Forget();
     }
 
-    // What the tracker says when the callback runs, not when the change happened, so a callback that comes late cannot bring back an older value
-    private void ActiveConfigScopeTracker_CurrentConfigurationScopeChanged(object sender, ConfigurationScopeChangedEventArgs e) =>
-        threadHandling.RunOnUIThreadAsync(() => SetHotspotsAvailable(activeConfigScopeTracker.AreHotspotsAvailable)).Forget();
+    // What the store says when the callback runs, not when the change happened, so a callback that comes late cannot bring back an older value
+    private void HotspotsAvailabilityStore_AvailabilityChanged(object sender, EventArgs e) =>
+        threadHandling.RunOnUIThreadAsync(() => SetHotspotsAvailable(hotspotsAvailabilityStore.AreAvailable)).Forget();
 
     private void SetHotspotsAvailable(bool areAvailable)
     {
@@ -179,6 +179,6 @@ internal sealed class ReportViewFilterViewModel : ViewModelBase, IDisposable
     {
         disposed = true;
         focusOnNewCodeService.Changed -= FocusOnNewCodeService_Changed;
-        activeConfigScopeTracker.CurrentConfigurationScopeChanged -= ActiveConfigScopeTracker_CurrentConfigurationScopeChanged;
+        hotspotsAvailabilityStore.AvailabilityChanged -= HotspotsAvailabilityStore_AvailabilityChanged;
     }
 }

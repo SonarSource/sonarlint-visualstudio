@@ -84,7 +84,7 @@ internal sealed partial class ReportViewControl : UserControl
         IThreadHandling threadHandling,
         IInitializationProcessorFactory initializationProcessorFactory,
         IFocusOnNewCodeServiceUpdater focusOnNewCodeServiceUpdater,
-        IActiveConfigScopeTracker activeConfigScopeTracker,
+        IHotspotsAvailabilityStore hotspotsAvailabilityStore,
         ILogger logger)
     {
         this.browserService = browserService;
@@ -107,7 +107,7 @@ internal sealed partial class ReportViewControl : UserControl
             activeDocumentLocator,
             activeDocumentTracker,
             documentTracker,
-            focusOnNewCodeServiceUpdater, activeConfigScopeTracker, threadHandling, initializationProcessorFactory);
+            focusOnNewCodeServiceUpdater, hotspotsAvailabilityStore, threadHandling, initializationProcessorFactory);
         InitializeComponent();
     }
 

@@ -62,7 +62,7 @@ public class ReportViewModelTest
     private IActiveDocumentTracker activeDocumentTracker;
     private IDocumentTracker documentTracker;
     private IFocusOnNewCodeServiceUpdater focusOnNewCodeService;
-    private IActiveConfigScopeTracker activeConfigScopeTracker;
+    private IHotspotsAvailabilityStore hotspotsAvailabilityStore;
 
     [TestInitialize]
     public void Initialize()
@@ -90,8 +90,8 @@ public class ReportViewModelTest
         issuesReportViewModel.GetIssueViewModels().Returns([]);
         focusOnNewCodeService = Substitute.For<IFocusOnNewCodeServiceUpdater>();
         focusOnNewCodeService.Current.Returns(new FocusOnNewCodeStatus(false));
-        activeConfigScopeTracker = Substitute.For<IActiveConfigScopeTracker>();
-        activeConfigScopeTracker.AreHotspotsAvailable.Returns(true);
+        hotspotsAvailabilityStore = Substitute.For<IHotspotsAvailabilityStore>();
+        hotspotsAvailabilityStore.AreAvailable.Returns(true);
 
         CreateTestSubject();
     }
@@ -1041,7 +1041,7 @@ public class ReportViewModelTest
             activeDocumentTracker,
             documentTracker,
             focusOnNewCodeService,
-            activeConfigScopeTracker,
+            hotspotsAvailabilityStore,
             threadHandling,
             MockableInitializationProcessor.CreateFactory<ServerViewModel>(Substitute.ForPartsOf<NoOpThreadHandler>(), Substitute.For<ILogger>()));
         reportViewModel.PropertyChanged += eventHandler;
@@ -1074,8 +1074,8 @@ public class ReportViewModelTest
 
     private void RaiseHotspotsAvailabilityChanged(bool areAvailable)
     {
-        activeConfigScopeTracker.AreHotspotsAvailable.Returns(areAvailable);
-        activeConfigScopeTracker.CurrentConfigurationScopeChanged += Raise.EventWith(new ConfigurationScopeChangedEventArgs(false));
+        hotspotsAvailabilityStore.AreAvailable.Returns(areAvailable);
+        hotspotsAvailabilityStore.AvailabilityChanged += Raise.EventWith(EventArgs.Empty);
     }
 
     private static IDependencyRisk CreateDependencyRisk(Guid? id = null, bool isResolved = false)

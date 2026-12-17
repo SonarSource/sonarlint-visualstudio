@@ -42,11 +42,11 @@ public class GroupFileViewModelTests
     private IFocusOnNewCodeServiceUpdater focusOnNewCodeService;
     private GroupFileViewModel testSubject;
 
-    private static IActiveConfigScopeTracker CreateConfigScopeTracker()
+    private static IHotspotsAvailabilityStore CreateAvailabilityStore()
     {
-        var tracker = Substitute.For<IActiveConfigScopeTracker>();
-        tracker.AreHotspotsAvailable.Returns(true);
-        return tracker;
+        var store = Substitute.For<IHotspotsAvailabilityStore>();
+        store.AreAvailable.Returns(true);
+        return store;
     }
 
     [TestInitialize]
@@ -54,7 +54,7 @@ public class GroupFileViewModelTests
     {
         focusOnNewCodeService = Substitute.For<IFocusOnNewCodeServiceUpdater>();
         focusOnNewCodeService.Current.Returns(new FocusOnNewCodeStatus(false));
-        reportViewFilterViewModel = new(focusOnNewCodeService, CreateConfigScopeTracker(), Substitute.ForPartsOf<NoOpThreadHandler>());
+        reportViewFilterViewModel = new(focusOnNewCodeService, CreateAvailabilityStore(), Substitute.ForPartsOf<NoOpThreadHandler>());
         allIssues = [hotspotInfo, hotspotLow, taintMedium, taintHigh, taintBlocker];
         testSubject = new GroupFileViewModel(filePath, allIssues);
         eventHandler = Substitute.For<PropertyChangedEventHandler>();

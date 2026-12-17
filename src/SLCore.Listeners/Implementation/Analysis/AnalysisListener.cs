@@ -33,6 +33,7 @@ namespace SonarLint.VisualStudio.SLCore.Listeners.Implementation.Analysis;
 [method: ImportingConstructor]
 internal class AnalysisListener(
     IActiveConfigScopeTracker activeConfigScopeTracker,
+    IHotspotsAvailabilityStore hotspotsAvailabilityStore,
     IRaisedFindingProcessor raisedFindingProcessor,
     IIssuePublisher issuePublisher,
     IHotspotPublisher hotspotPublisher,
@@ -59,7 +60,7 @@ internal class AnalysisListener(
 
     public void DidChangeHotspotsAvailability(DidChangeHotspotsAvailabilityParams parameters)
     {
-        if (!activeConfigScopeTracker.TryUpdateHotspotsAvailabilityOnCurrentConfigScope(parameters.configurationScopeId, parameters.available))
+        if (!hotspotsAvailabilityStore.TryUpdate(parameters.configurationScopeId, parameters.available))
         {
             logger.WriteLine(SLCoreStrings.ConfigScopeConflict);
         }

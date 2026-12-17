@@ -70,7 +70,7 @@ internal class ReportViewToolWindow : ToolWindowPane
             componentModel?.GetService<IThreadHandling>(),
             componentModel?.GetService<IInitializationProcessorFactory>(),
             componentModel?.GetService<IFocusOnNewCodeServiceUpdater>(),
-            componentModel?.GetService<IActiveConfigScopeTracker>(),
+            componentModel?.GetService<IHotspotsAvailabilityStore>(),
             componentModel?.GetService<ILogger>());
     }
 }

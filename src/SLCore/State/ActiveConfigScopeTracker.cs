@@ -57,9 +57,6 @@ internal sealed class ActiveConfigScopeTracker(
         }
     }
 
-    // The scope is an immutable record that is replaced as a whole, so reading the reference needs no lock
-    public bool AreHotspotsAvailable => Volatile.Read(ref CurrentConfigScope) is not { AreHotspotsAvailable: false };
-
     public void SetCurrentConfigScope(string id, string? connectionId = null, string? sonarProjectKey = null)
     {
         threadHandling.ThrowIfOnUIThread();
@@ -160,9 +157,6 @@ internal sealed class ActiveConfigScopeTracker(
             CurrentConfigScope = CurrentConfigScope! with { MatchedBranch = branch };
             logger.WriteLine(SLCoreStrings.ConfigScope_UpdatedSonarBranch, id, branch);
         });
-
-    public bool TryUpdateHotspotsAvailabilityOnCurrentConfigScope(string? id, bool areAvailable) =>
-        UpdateCurrentScope(id, () => CurrentConfigScope = CurrentConfigScope! with { AreHotspotsAvailable = areAvailable });
 
     private bool UpdateCurrentScope(string? id, Action update)
     {

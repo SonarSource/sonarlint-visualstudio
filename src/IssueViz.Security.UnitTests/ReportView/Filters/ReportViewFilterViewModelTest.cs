@@ -32,7 +32,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.Security.UnitTests.ReportVie
 public class ReportViewFilterViewModelTest
 {
     private IFocusOnNewCodeServiceUpdater focusOnNewCodeService;
-    private IActiveConfigScopeTracker activeConfigScopeTracker;
+    private IHotspotsAvailabilityStore hotspotsAvailabilityStore;
     private NoOpThreadHandler threadHandling;
     private ReportViewFilterViewModel testSubject;
 
@@ -40,15 +40,15 @@ public class ReportViewFilterViewModelTest
     public void TestInitialize()
     {
         focusOnNewCodeService = Substitute.For<IFocusOnNewCodeServiceUpdater>();
-        activeConfigScopeTracker = Substitute.For<IActiveConfigScopeTracker>();
-        activeConfigScopeTracker.AreHotspotsAvailable.Returns(true);
+        hotspotsAvailabilityStore = Substitute.For<IHotspotsAvailabilityStore>();
+        hotspotsAvailabilityStore.AreAvailable.Returns(true);
         CreateTestSubject();
     }
 
     private void CreateTestSubject()
     {
         threadHandling = Substitute.ForPartsOf<NoOpThreadHandler>();
-        testSubject = new ReportViewFilterViewModel(focusOnNewCodeService, activeConfigScopeTracker, threadHandling);
+        testSubject = new ReportViewFilterViewModel(focusOnNewCodeService, hotspotsAvailabilityStore, threadHandling);
     }
 
     [TestMethod]
@@ -61,7 +61,7 @@ public class ReportViewFilterViewModelTest
     [TestMethod]
     public void Ctor_HotspotsNotAvailable_MakesHotspotsFilterUnavailableImmediately()
     {
-        activeConfigScopeTracker.AreHotspotsAvailable.Returns(false);
+        hotspotsAvailabilityStore.AreAvailable.Returns(false);
 
         CreateTestSubject();
 
@@ -71,7 +71,7 @@ public class ReportViewFilterViewModelTest
     }
 
     [TestMethod]
-    public void ConfigurationScopeChanged_HotspotsBecomeUnavailable_UpdatesFilterAndRaisesEvent()
+    public void AvailabilityChanged_HotspotsBecomeUnavailable_UpdatesFilterAndRaisesEvent()
     {
         var eventHandler = Substitute.For<EventHandler>();
         testSubject.HotspotsAvailabilityChanged += eventHandler;
@@ -83,7 +83,7 @@ public class ReportViewFilterViewModelTest
     }
 
     [TestMethod]
-    public void ConfigurationScopeChanged_AvailabilityDoesNotChange_DoesNotRaiseEvent()
+    public void AvailabilityChanged_AvailabilityDoesNotChange_DoesNotRaiseEvent()
     {
         var eventHandler = Substitute.For<EventHandler>();
         testSubject.HotspotsAvailabilityChanged += eventHandler;
@@ -94,7 +94,7 @@ public class ReportViewFilterViewModelTest
     }
 
     [TestMethod]
-    public void ConfigurationScopeChanged_HotspotsAvailableAgain_MakesHotspotsFilterAvailable()
+    public void AvailabilityChanged_HotspotsAvailableAgain_MakesHotspotsFilterAvailable()
     {
         RaiseScopeChanged(areHotspotsAvailable: false);
 
@@ -104,16 +104,16 @@ public class ReportViewFilterViewModelTest
     }
 
     [TestMethod]
-    public void ConfigurationScopeChanged_UsesTheAvailabilityWhenTheCallbackRuns()
+    public void AvailabilityChanged_UsesTheAvailabilityWhenTheCallbackRuns()
     {
         var uiCallbacks = new List<Action>();
         var deferredThreadHandling = Substitute.For<IThreadHandling>();
         deferredThreadHandling.RunOnUIThreadAsync(Arg.Do<Action>(uiCallbacks.Add)).Returns(Task.CompletedTask);
-        testSubject = new ReportViewFilterViewModel(focusOnNewCodeService, activeConfigScopeTracker, deferredThreadHandling);
-        activeConfigScopeTracker.AreHotspotsAvailable.Returns(true);
-        activeConfigScopeTracker.CurrentConfigurationScopeChanged += Raise.EventWith(new ConfigurationScopeChangedEventArgs(false));
-        activeConfigScopeTracker.AreHotspotsAvailable.Returns(false);
-        activeConfigScopeTracker.CurrentConfigurationScopeChanged += Raise.EventWith(new ConfigurationScopeChangedEventArgs(false));
+        testSubject = new ReportViewFilterViewModel(focusOnNewCodeService, hotspotsAvailabilityStore, deferredThreadHandling);
+        hotspotsAvailabilityStore.AreAvailable.Returns(true);
+        hotspotsAvailabilityStore.AvailabilityChanged += Raise.EventWith(EventArgs.Empty);
+        hotspotsAvailabilityStore.AreAvailable.Returns(false);
+        hotspotsAvailabilityStore.AvailabilityChanged += Raise.EventWith(EventArgs.Empty);
 
         uiCallbacks.ForEach(callback => callback());
 
@@ -129,14 +129,14 @@ public class ReportViewFilterViewModelTest
         testSubject.Dispose();
         RaiseScopeChanged(areHotspotsAvailable: false);
 
-        activeConfigScopeTracker.Received(1).CurrentConfigurationScopeChanged -= Arg.Any<EventHandler<ConfigurationScopeChangedEventArgs>>();
+        hotspotsAvailabilityStore.Received(1).AvailabilityChanged -= Arg.Any<EventHandler>();
         eventHandler.DidNotReceiveWithAnyArgs().Invoke(default, default);
     }
 
     private void RaiseScopeChanged(bool areHotspotsAvailable)
     {
-        activeConfigScopeTracker.AreHotspotsAvailable.Returns(areHotspotsAvailable);
-        activeConfigScopeTracker.CurrentConfigurationScopeChanged += Raise.EventWith(new ConfigurationScopeChangedEventArgs(false));
+        hotspotsAvailabilityStore.AreAvailable.Returns(areHotspotsAvailable);
+        hotspotsAvailabilityStore.AvailabilityChanged += Raise.EventWith(EventArgs.Empty);
     }
 
     [TestMethod]

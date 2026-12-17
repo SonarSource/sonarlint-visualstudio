@@ -41,7 +41,7 @@ public class HotspotSolutionClosedHandlerTests
         =>  MefTestHelpers.CheckTypeCanBeImported<HotspotSolutionClosedHandler, IHotspotSolutionClosedHandler>(
             MefTestHelpers.CreateExport<IActiveSolutionBoundTracker>(),
             MefTestHelpers.CreateExport<ILocalHotspotsStoreUpdater>(),
-            MefTestHelpers.CreateExport<IActiveConfigScopeTracker>(),
+            MefTestHelpers.CreateExport<IHotspotsAvailabilityStore>(),
             MefTestHelpers.CreateExport<IThreadHandling>());
 
     [TestMethod]
@@ -65,26 +65,25 @@ public class HotspotSolutionClosedHandlerTests
     }
 
     [TestMethod]
-    public void HotspotsBecomeUnavailable_ClearsTheStoreOnce()
+    public void HotspotsBecomeUnavailable_ClearsTheStore()
     {
         var localHotspotStoreUpdaterMock = new Mock<ILocalHotspotsStoreUpdater>();
-        var activeConfigScopeTrackerMock = new Mock<IActiveConfigScopeTracker>();
-        CreateTestSubject(localHotspotStoreUpdaterMock.Object, activeConfigScopeTracker: activeConfigScopeTrackerMock.Object);
+        var hotspotsAvailabilityStoreMock = CreateAvailabilityStore(areAvailable: false);
+        CreateTestSubject(localHotspotStoreUpdaterMock.Object, hotspotsAvailabilityStore: hotspotsAvailabilityStoreMock.Object);
 
-        RaiseConfigScopeEvent(activeConfigScopeTrackerMock, areHotspotsAvailable: false);
-        RaiseConfigScopeEvent(activeConfigScopeTrackerMock, areHotspotsAvailable: false);
+        hotspotsAvailabilityStoreMock.Raise(x => x.AvailabilityChanged += null, EventArgs.Empty);
 
         localHotspotStoreUpdaterMock.Verify(x => x.Clear(), Times.Once);
     }
 
     [TestMethod]
-    public void HotspotsStayAvailable_DoesNotClearTheStore()
+    public void HotspotsBecomeAvailable_DoesNotClearTheStore()
     {
         var localHotspotStoreUpdaterMock = new Mock<ILocalHotspotsStoreUpdater>();
-        var activeConfigScopeTrackerMock = new Mock<IActiveConfigScopeTracker>();
-        CreateTestSubject(localHotspotStoreUpdaterMock.Object, activeConfigScopeTracker: activeConfigScopeTrackerMock.Object);
+        var hotspotsAvailabilityStoreMock = CreateAvailabilityStore(areAvailable: true);
+        CreateTestSubject(localHotspotStoreUpdaterMock.Object, hotspotsAvailabilityStore: hotspotsAvailabilityStoreMock.Object);
 
-        RaiseConfigScopeEvent(activeConfigScopeTrackerMock, areHotspotsAvailable: true);
+        hotspotsAvailabilityStoreMock.Raise(x => x.AvailabilityChanged += null, EventArgs.Empty);
 
         localHotspotStoreUpdaterMock.Verify(x => x.Clear(), Times.Never);
     }
@@ -93,28 +92,14 @@ public class HotspotSolutionClosedHandlerTests
     public void HotspotsRestoredBeforeQueuedClearRuns_DoesNotClearTheStore()
     {
         var localHotspotStoreUpdaterMock = new Mock<ILocalHotspotsStoreUpdater>();
-        var activeConfigScopeTrackerMock = new Mock<IActiveConfigScopeTracker>();
+        var hotspotsAvailabilityStoreMock = new Mock<IHotspotsAvailabilityStore>();
         // the first read decides to clear (unavailable); by the time the background clear re-checks, availability has been restored
-        activeConfigScopeTrackerMock.SetupSequence(x => x.AreHotspotsAvailable).Returns(false).Returns(true);
-        CreateTestSubject(localHotspotStoreUpdaterMock.Object, activeConfigScopeTracker: activeConfigScopeTrackerMock.Object);
+        hotspotsAvailabilityStoreMock.SetupSequence(x => x.AreAvailable).Returns(false).Returns(true);
+        CreateTestSubject(localHotspotStoreUpdaterMock.Object, hotspotsAvailabilityStore: hotspotsAvailabilityStoreMock.Object);
 
-        activeConfigScopeTrackerMock.Raise(x => x.CurrentConfigurationScopeChanged += null, new ConfigurationScopeChangedEventArgs(false));
+        hotspotsAvailabilityStoreMock.Raise(x => x.AvailabilityChanged += null, EventArgs.Empty);
 
         localHotspotStoreUpdaterMock.Verify(x => x.Clear(), Times.Never);
-    }
-
-    [TestMethod]
-    public void HotspotsBecomeUnavailableAgainAfterBeingAvailable_ClearsTheStoreAgain()
-    {
-        var localHotspotStoreUpdaterMock = new Mock<ILocalHotspotsStoreUpdater>();
-        var activeConfigScopeTrackerMock = new Mock<IActiveConfigScopeTracker>();
-        CreateTestSubject(localHotspotStoreUpdaterMock.Object, activeConfigScopeTracker: activeConfigScopeTrackerMock.Object);
-
-        RaiseConfigScopeEvent(activeConfigScopeTrackerMock, areHotspotsAvailable: false);
-        RaiseConfigScopeEvent(activeConfigScopeTrackerMock, areHotspotsAvailable: true);
-        RaiseConfigScopeEvent(activeConfigScopeTrackerMock, areHotspotsAvailable: false);
-
-        localHotspotStoreUpdaterMock.Verify(x => x.Clear(), Times.Exactly(2));
     }
 
     [TestMethod]
@@ -160,22 +145,21 @@ public class HotspotSolutionClosedHandlerTests
     }
 
     [TestMethod]
-    public void Dispose_ConfigScopeEventHandlerIsUnregistered()
+    public void Dispose_AvailabilityEventHandlerIsUnregistered()
     {
-        var activeConfigScopeTrackerMock = new Mock<IActiveConfigScopeTracker>();
-        var localHotspotStoreUpdaterMock = new Mock<ILocalHotspotsStoreUpdater>();
-        var testSubject = CreateTestSubject(localHotspotStoreUpdaterMock.Object, activeConfigScopeTracker: activeConfigScopeTrackerMock.Object);
+        var hotspotsAvailabilityStoreMock = new Mock<IHotspotsAvailabilityStore>();
+        var testSubject = CreateTestSubject(hotspotsAvailabilityStore: hotspotsAvailabilityStoreMock.Object);
 
         testSubject.Dispose();
 
-        activeConfigScopeTrackerMock
-            .VerifyRemove(x => x.CurrentConfigurationScopeChanged -= It.IsAny<EventHandler<ConfigurationScopeChangedEventArgs>>(), Times.Once);
+        hotspotsAvailabilityStoreMock.VerifyRemove(x => x.AvailabilityChanged -= It.IsAny<EventHandler>(), Times.Once);
     }
 
-    private static void RaiseConfigScopeEvent(Mock<IActiveConfigScopeTracker> activeConfigScopeTrackerMock, bool areHotspotsAvailable)
+    private static Mock<IHotspotsAvailabilityStore> CreateAvailabilityStore(bool areAvailable)
     {
-        activeConfigScopeTrackerMock.SetupGet(x => x.AreHotspotsAvailable).Returns(areHotspotsAvailable);
-        activeConfigScopeTrackerMock.Raise(x => x.CurrentConfigurationScopeChanged += null, new ConfigurationScopeChangedEventArgs(false));
+        var hotspotsAvailabilityStoreMock = new Mock<IHotspotsAvailabilityStore>();
+        hotspotsAvailabilityStoreMock.SetupGet(x => x.AreAvailable).Returns(areAvailable);
+        return hotspotsAvailabilityStoreMock;
     }
 
     private static void RaiseSolutionEvent(Mock<IActiveSolutionBoundTracker> activeSolutionBoundTrackerMock, SonarLintMode mode)
@@ -186,11 +170,11 @@ public class HotspotSolutionClosedHandlerTests
     private static HotspotSolutionClosedHandler CreateTestSubject(ILocalHotspotsStoreUpdater localHotspotsStoreUpdater = null,
         IActiveSolutionBoundTracker activeSolutionBoundTracker = null,
         IThreadHandling threadHandling = null,
-        IActiveConfigScopeTracker activeConfigScopeTracker = null)
+        IHotspotsAvailabilityStore hotspotsAvailabilityStore = null)
     {
         return new HotspotSolutionClosedHandler(localHotspotsStoreUpdater ?? Mock.Of<ILocalHotspotsStoreUpdater>(),
             activeSolutionBoundTracker ?? Mock.Of<IActiveSolutionBoundTracker>(),
-            activeConfigScopeTracker ?? Mock.Of<IActiveConfigScopeTracker>(),
+            hotspotsAvailabilityStore ?? Mock.Of<IHotspotsAvailabilityStore>(),
             threadHandling ?? new NoOpThreadHandler());
     }
 }

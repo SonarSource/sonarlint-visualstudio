@@ -36,8 +36,7 @@ public class OpenIssueInIdeHandlerTests
         default, default, default, default);
     private IOpenInIdeHandlerImplementation openInIdeHandlerImplementation;
     private IHotspotDetailsDtoToHotspotConverter converter;
-    private IActiveConfigScopeTracker activeConfigScopeTracker;
-    private IThreadHandling threadHandling;
+    private IHotspotsAvailabilityStore hotspotsAvailabilityStore;
     private TestLogger logger;
     private OpenHotspotInIdeHandler testSubject;
 
@@ -46,10 +45,10 @@ public class OpenIssueInIdeHandlerTests
     {
         openInIdeHandlerImplementation = Substitute.For<IOpenInIdeHandlerImplementation>();
         converter = Substitute.For<IHotspotDetailsDtoToHotspotConverter>();
-        activeConfigScopeTracker = Substitute.For<IActiveConfigScopeTracker>();
-        threadHandling = Substitute.ForPartsOf<NoOpThreadHandler>();
+        hotspotsAvailabilityStore = Substitute.For<IHotspotsAvailabilityStore>();
+        hotspotsAvailabilityStore.IsAvailable(Arg.Any<string>()).Returns(true);
         logger = new TestLogger();
-        testSubject = new OpenHotspotInIdeHandler(openInIdeHandlerImplementation, converter, activeConfigScopeTracker, threadHandling, logger);
+        testSubject = new OpenHotspotInIdeHandler(openInIdeHandlerImplementation, converter, hotspotsAvailabilityStore, logger);
     }
 
     [TestMethod]
@@ -58,8 +57,7 @@ public class OpenIssueInIdeHandlerTests
         MefTestHelpers.CheckTypeCanBeImported<OpenHotspotInIdeHandler, IOpenHotspotInIdeHandler>(
             MefTestHelpers.CreateExport<IOpenInIdeHandlerImplementation>(),
             MefTestHelpers.CreateExport<IHotspotDetailsDtoToHotspotConverter>(),
-            MefTestHelpers.CreateExport<IActiveConfigScopeTracker>(),
-            MefTestHelpers.CreateExport<IThreadHandling>(),
+            MefTestHelpers.CreateExport<IHotspotsAvailabilityStore>(),
             MefTestHelpers.CreateExport<ILogger>());
     }
 
@@ -70,36 +68,8 @@ public class OpenIssueInIdeHandlerTests
     }
 
     [TestMethod]
-    public void Show_ReadsTheCurrentConfigScopeOnABackgroundThread()
-    {
-        testSubject.Show(hotspot, ConfigScope);
-
-        threadHandling.Received(1).RunOnBackgroundThread(Arg.Any<Func<Task<int>>>());
-    }
-
-    [TestMethod]
-    public void Show_NoCurrentConfigScope_CallsBaseHandler()
-    {
-        testSubject.Show(hotspot, ConfigScope);
-
-        openInIdeHandlerImplementation.Received().ShowIssue(hotspot, ConfigScope, converter, IssueListIds.ReportToolWindowId);
-    }
-
-    [TestMethod]
     public void Show_HotspotsAvailable_CallsBaseHandler()
     {
-        activeConfigScopeTracker.Current.Returns(new ConfigurationScope(ConfigScope, AreHotspotsAvailable: true));
-
-        testSubject.Show(hotspot, ConfigScope);
-
-        openInIdeHandlerImplementation.Received().ShowIssue(hotspot, ConfigScope, converter, IssueListIds.ReportToolWindowId);
-    }
-
-    [TestMethod]
-    public void Show_HotspotsNotAvailableForAnotherConfigScope_CallsBaseHandler()
-    {
-        activeConfigScopeTracker.Current.Returns(new ConfigurationScope("another config scope", AreHotspotsAvailable: false));
-
         testSubject.Show(hotspot, ConfigScope);
 
         openInIdeHandlerImplementation.Received().ShowIssue(hotspot, ConfigScope, converter, IssueListIds.ReportToolWindowId);
@@ -108,7 +78,7 @@ public class OpenIssueInIdeHandlerTests
     [TestMethod]
     public void Show_HotspotsNotAvailable_IgnoresRequestAndLogs()
     {
-        activeConfigScopeTracker.Current.Returns(new ConfigurationScope(ConfigScope, AreHotspotsAvailable: false));
+        hotspotsAvailabilityStore.IsAvailable(ConfigScope).Returns(false);
 
         testSubject.Show(hotspot, ConfigScope);
 

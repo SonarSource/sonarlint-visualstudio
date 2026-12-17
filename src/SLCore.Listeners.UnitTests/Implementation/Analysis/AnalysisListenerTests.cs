@@ -36,6 +36,7 @@ public class AnalysisListenerTests
     {
         MefTestHelpers.CheckTypeCanBeImported<AnalysisListener, ISLCoreListener>(
             MefTestHelpers.CreateExport<IActiveConfigScopeTracker>(),
+            MefTestHelpers.CreateExport<IHotspotsAvailabilityStore>(),
             MefTestHelpers.CreateExport<IRaisedFindingProcessor>(),
             MefTestHelpers.CreateExport<IIssuePublisher>(),
             MefTestHelpers.CreateExport<IHotspotPublisher>(),
@@ -82,23 +83,23 @@ public class AnalysisListenerTests
     [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
-    public void DidChangeHotspotsAvailability_UpdatesCurrentConfigScope(bool available)
+    public void DidChangeHotspotsAvailability_UpdatesTheStore(bool available)
     {
-        var activeConfigScopeTracker = Substitute.For<IActiveConfigScopeTracker>();
-        var testSubject = CreateTestSubject(activeConfigScopeTracker);
+        var hotspotsAvailabilityStore = Substitute.For<IHotspotsAvailabilityStore>();
+        var testSubject = CreateTestSubject(hotspotsAvailabilityStore: hotspotsAvailabilityStore);
 
         testSubject.DidChangeHotspotsAvailability(new DidChangeHotspotsAvailabilityParams("id", available));
 
-        activeConfigScopeTracker.Received(1).TryUpdateHotspotsAvailabilityOnCurrentConfigScope("id", available);
+        hotspotsAvailabilityStore.Received(1).TryUpdate("id", available);
     }
 
     [TestMethod]
-    public void DidChangeHotspotsAvailability_ConfigScopeNotUpdated_LogsConflict()
+    public void DidChangeHotspotsAvailability_NotUpdated_LogsConflict()
     {
-        var activeConfigScopeTracker = Substitute.For<IActiveConfigScopeTracker>();
-        activeConfigScopeTracker.TryUpdateHotspotsAvailabilityOnCurrentConfigScope(Arg.Any<string>(), Arg.Any<bool>()).Returns(false);
+        var hotspotsAvailabilityStore = Substitute.For<IHotspotsAvailabilityStore>();
+        hotspotsAvailabilityStore.TryUpdate(Arg.Any<string>(), Arg.Any<bool>()).Returns(false);
         var testLogger = new TestLogger();
-        var testSubject = CreateTestSubject(activeConfigScopeTracker, logger: testLogger);
+        var testSubject = CreateTestSubject(hotspotsAvailabilityStore: hotspotsAvailabilityStore, logger: testLogger);
 
         testSubject.DidChangeHotspotsAvailability(new DidChangeHotspotsAvailabilityParams("id", false));
 
@@ -106,12 +107,12 @@ public class AnalysisListenerTests
     }
 
     [TestMethod]
-    public void DidChangeHotspotsAvailability_ConfigScopeUpdated_DoesNotLogConflict()
+    public void DidChangeHotspotsAvailability_Updated_DoesNotLogConflict()
     {
-        var activeConfigScopeTracker = Substitute.For<IActiveConfigScopeTracker>();
-        activeConfigScopeTracker.TryUpdateHotspotsAvailabilityOnCurrentConfigScope(Arg.Any<string>(), Arg.Any<bool>()).Returns(true);
+        var hotspotsAvailabilityStore = Substitute.For<IHotspotsAvailabilityStore>();
+        hotspotsAvailabilityStore.TryUpdate(Arg.Any<string>(), Arg.Any<bool>()).Returns(true);
         var testLogger = new TestLogger();
-        var testSubject = CreateTestSubject(activeConfigScopeTracker, logger: testLogger);
+        var testSubject = CreateTestSubject(hotspotsAvailabilityStore: hotspotsAvailabilityStore, logger: testLogger);
 
         testSubject.DidChangeHotspotsAvailability(new DidChangeHotspotsAvailabilityParams("id", false));
 
@@ -146,11 +147,13 @@ public class AnalysisListenerTests
 
     private AnalysisListener CreateTestSubject(
         IActiveConfigScopeTracker activeConfigScopeTracker = null,
+        IHotspotsAvailabilityStore hotspotsAvailabilityStore = null,
         IRaisedFindingProcessor raisedFindingProcessor = null,
         IIssuePublisher issuePublisher = null,
         IHotspotPublisher hotspotPublisher = null,
         ILogger logger = null) =>
         new(activeConfigScopeTracker ?? Substitute.For<IActiveConfigScopeTracker>(),
+            hotspotsAvailabilityStore ?? Substitute.For<IHotspotsAvailabilityStore>(),
             raisedFindingProcessor ?? Substitute.For<IRaisedFindingProcessor>(),
             issuePublisher ?? Substitute.For<IIssuePublisher>(),
             hotspotPublisher ?? Substitute.For<IHotspotPublisher>(),

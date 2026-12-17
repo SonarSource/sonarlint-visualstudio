@@ -19,8 +19,6 @@
  */
 
 using System.ComponentModel.Composition;
-using System.Threading.Tasks;
-using Microsoft.VisualStudio.Threading;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.IssueVisualization.OpenInIde;
@@ -35,36 +33,30 @@ internal class OpenHotspotInIdeHandler : IOpenHotspotInIdeHandler
 {
     private readonly IHotspotDetailsDtoToHotspotConverter converter;
     private readonly IOpenInIdeHandlerImplementation openInIdeHandlerImplementation;
-    private readonly IActiveConfigScopeTracker activeConfigScopeTracker;
-    private readonly IThreadHandling threadHandling;
+    private readonly IHotspotsAvailabilityStore hotspotsAvailabilityStore;
     private readonly ILogger logger;
 
     [ImportingConstructor]
     public OpenHotspotInIdeHandler(
         IOpenInIdeHandlerImplementation openInIdeHandlerImplementation,
         IHotspotDetailsDtoToHotspotConverter converter,
-        IActiveConfigScopeTracker activeConfigScopeTracker,
-        IThreadHandling threadHandling,
+        IHotspotsAvailabilityStore hotspotsAvailabilityStore,
         ILogger logger)
     {
         this.openInIdeHandlerImplementation = openInIdeHandlerImplementation;
         this.converter = converter;
-        this.activeConfigScopeTracker = activeConfigScopeTracker;
-        this.threadHandling = threadHandling;
+        this.hotspotsAvailabilityStore = hotspotsAvailabilityStore;
         this.logger = logger;
     }
 
-    public void Show(HotspotDetailsDto hotspotDetailsDto, string configurationScope) =>
-        // the tracker can only be read off the UI thread, and the request can come from any thread
-        threadHandling.RunOnBackgroundThread(() =>
+    public void Show(HotspotDetailsDto hotspotDetailsDto, string configurationScope)
+    {
+        if (!hotspotsAvailabilityStore.IsAvailable(configurationScope))
         {
-            if (activeConfigScopeTracker.Current is { AreHotspotsAvailable: false } currentConfigScope && currentConfigScope.Id == configurationScope)
-            {
-                logger.WriteLine(Resources.OpenHotspotInIde_HotspotsNotAvailable, configurationScope);
-                return Task.FromResult(0);
-            }
+            logger.WriteLine(Resources.OpenHotspotInIde_HotspotsNotAvailable, configurationScope);
+            return;
+        }
 
-            openInIdeHandlerImplementation.ShowIssue(hotspotDetailsDto, configurationScope, converter, IssueListIds.ReportToolWindowId);
-            return Task.FromResult(0);
-        }).Forget();
+        openInIdeHandlerImplementation.ShowIssue(hotspotDetailsDto, configurationScope, converter, IssueListIds.ReportToolWindowId);
+    }
 }
