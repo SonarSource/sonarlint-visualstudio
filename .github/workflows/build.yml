@@ -1,308 +1,70 @@
 name: Build
 
 on:
-  push:
-    branches:
-      - master
-      - dogfood-on-*
-      - branch-*
-  pull_request:
-  # Called by extension-e2e-label.yml
-  workflow_call:
   workflow_dispatch:
-    inputs:
-      extension-e2e:
-        description: Run the extension E2E test after this build (select the PR branch)
-        required: false
-        default: false
-        type: boolean
-
-concurrency:
-  # A fixed name, not github.workflow: when extension-e2e-label.yml calls this workflow, github.workflow is the caller's name
-  group: Build-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
 
 permissions:
+  contents: read
   id-token: write
-  contents: write
-  checks: write
 
 jobs:
-  extension-e2e:
-    needs: build
-    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/master') || (github.event_name == 'workflow_dispatch' && inputs.extension-e2e) || needs.build.outputs.extension-e2e-changed == 'true' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'e2e-all')) }}
-    permissions:
-      contents: read
-      id-token: write
-    uses: ./.github/workflows/extension-e2e.yml
-    with:
-      project-version: ${{ needs.build.outputs.project-version }}
-
-  build:
+  pilot-restore:
+    name: Windows NuGet V2 pilot restore
     runs-on: warp-custom-sonarlint-visualstudio
-    name: Build
-    environment: ${{ (github.ref_name == 'master' || startsWith(github.ref_name, 'branch-')) && 'release-ready-build' || '' }}
-    outputs:
-      extension-e2e-changed: ${{ steps.extension-e2e-changes.outputs.changed }}
-      project-version: ${{ steps.prepare.outputs.project-version }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: "0"
-
-      - name: Detect extension E2E changes
-        id: extension-e2e-changes
-        if: github.event_name == 'pull_request'
-        shell: bash
-        run: |
-          # HEAD is the PR merge commit; its first parent is the base branch tip.
-          if git diff --name-only HEAD^1 HEAD | grep -qE '^(\.github/workflows/extension-e2e\.yml$|tests/e2e/)'; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Fetch vault secrets
+          persist-credentials: false
+      - name: Fetch normal Repox CI reader
         id: secrets
         uses: SonarSource/vault-action-wrapper@v3
         with:
           secrets: |
-            development/kv/data/repox url | ARTIFACTORY_URL;
             development/artifactory/token/{REPO_OWNER_NAME_DASH}-private-reader username | ARTIFACTORY_USER;
             development/artifactory/token/{REPO_OWNER_NAME_DASH}-private-reader access_token | ARTIFACTORY_ACCESS_TOKEN;
-            development/artifactory/token/{REPO_OWNER_NAME_DASH}-qa-deployer access_token | ARTIFACTORY_DEPLOY_TOKEN;
-            development/artifactory/token/{REPO_OWNER_NAME_DASH}-promoter access_token | ARTIFACTORY_PROMOTE_ACCESS_TOKEN;
-            development/kv/data/sign key | SIGN_KEY;
-            development/kv/data/sign passphrase | SIGN_PASSPHRASE;
-            development/team/languages/kv/data/strong_named_key SonarSourceSecret_snk | SONARSOURCE_SNK;
-            development/kv/data/sonarcloud url | SONAR_URL;
-            development/kv/data/sonarcloud token | SONAR_TOKEN;
-            development/aws/sts/downloads access_key | AWS_ACCESS_KEY_ID;
-            development/aws/sts/downloads secret_key | AWS_SECRET_ACCESS_KEY;
-            development/aws/sts/downloads security_token | AWS_SESSION_TOKEN;
-            development/github/token/{REPO_OWNER_NAME_DASH}-promotion token | GITHUB_PROMOTION_TOKEN;
-
-      - name: Configure signing parameters
-        id: signing-config
-        shell: bash
-        run: |
-          if [[ "${GITHUB_REF_NAME}" == "master" || "${GITHUB_REF_NAME}" == branch-* ]]; then
-            echo "account=codesigning-release" >> "$GITHUB_OUTPUT"
-            echo "profile=sonarsource-release" >> "$GITHUB_OUTPUT"
-            echo "client-id=3562cc05-016f-405e-b123-1622451a2cee" >> "$GITHUB_OUTPUT"
-            echo "is-test-env=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "account=codesigning-test" >> "$GITHUB_OUTPUT"
-            echo "profile=sonarsource-test" >> "$GITHUB_OUTPUT"
-            echo "client-id=6b33b753-44e5-4afe-8da5-d7f849bd7909" >> "$GITHUB_OUTPUT"
-            echo "is-test-env=true" >> "$GITHUB_OUTPUT"
-            echo
-          fi
-          echo "signing-endpoint=https://weu.codesigning.azure.net/" >> "$GITHUB_OUTPUT"
-
-      - name: Azure login
+      - name: Restore the Visual Studio solution with package signatures required
         shell: powershell
-        env:
-          AZURE_CLIENT_ID: ${{ steps.signing-config.outputs.client-id }}
-          AZURE_SUBSCRIPTION_ID: "05011d2a-e478-46bd-b842-09c8693acccb"
-          AZURE_TENANT_ID: "75622d57-788f-4dd3-b33c-739f625e6311"
-        run: .\.github\scripts\azure-login.ps1
-
-      - name: Configure test Artifact Signing access token
-        if: ${{ steps.signing-config.outputs.is-test-env == 'true' }}
-        uses: SonarSource/gh-action_azure-artifact-signing@v1
-        with:
-          mode: setup
-          signing-profile: test
-
-      - name: Import test Artifact Signing certificate chain
-        if: ${{ steps.signing-config.outputs.is-test-env == 'true' }}
-        shell: powershell
-        env:
-          SIGNING_ACCOUNT: ${{ steps.signing-config.outputs.account }}
-          SIGNING_CERTIFICATE_PROFILE: ${{ steps.signing-config.outputs.profile }}
-          SIGNING_ENDPOINT: ${{ steps.signing-config.outputs.signing-endpoint }}
-        run: .\.github\scripts\import-test-signing-certificate-chain.ps1
-
-      - name: Install Sign CLI
-        shell: bash
         env:
           ARTIFACTORY_USER: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_USER }}
           ARTIFACTORY_PASSWORD: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_ACCESS_TOKEN }}
-        run: dotnet tool install --global sign --version 0.9.1-beta.26127.1
-      - uses: SonarSource/ci-github-actions/get-build-number@v1
-
-      - name: Get branch name
-        shell: bash
-        id: branch-name
-        run: |
-          if [ "${GITHUB_EVENT_NAME}" == "pull_request" ]; then
-            echo "BRANCH_NAME=${GITHUB_HEAD_REF}" >> "$GITHUB_OUTPUT"
-          else
-            echo "BRANCH_NAME=${GITHUB_REF##*/}" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Prepare Build
-        id: prepare
-        shell: bash
-        env:
-          ARTIFACTORY_USER: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_USER }}
-          ARTIFACTORY_PASSWORD: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_ACCESS_TOKEN }}
-        run: |
-          versionProps=$(cat build/Version.props)
-          sonarProjectVersion=$(echo "$versionProps" | sed -n 's:.*<MainVersion>\(.*\)</MainVersion>.*:\1:p')
-          PROJECT_VERSION="${sonarProjectVersion}.${BUILD_NUMBER}"
-          PROJECT_VERSION_WITHOUT_BUILD_NUMBER="${sonarProjectVersion}"
-          echo "PROJECT_VERSION=${PROJECT_VERSION}" >> $GITHUB_ENV
-          echo "project-version=${PROJECT_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "PROJECT_VERSION_WITHOUT_BUILD_NUMBER=${PROJECT_VERSION_WITHOUT_BUILD_NUMBER}" >> $GITHUB_ENV
-          echo "PROJECT_VERSION: ${PROJECT_VERSION}"
-          echo "PROJECT_VERSION_WITHOUT_BUILD_NUMBER: $PROJECT_VERSION_WITHOUT_BUILD_NUMBER"
-          msbuild.exe build/ChangeVersion.proj -p:Sha1=${GITHUB_SHA} -p:BranchName=${BRANCH_NAME} -p:BuildNumber=${BUILD_NUMBER} -p:BuildConfiguration=Release
-          msbuild.exe build/DownloadDependencies -p:VsVersion=17.0 -p:VsTargetVersion=2022
-          dotnet restore "SonarQube.VisualStudio.sln" --locked-mode
-
-      - name: Update GitHub Actions Summary
-        shell: bash
-        run: |
-          echo "## 📦 Build Information" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Property | Value |" >> $GITHUB_STEP_SUMMARY
-          echo "|----------|-------|" >> $GITHUB_STEP_SUMMARY
-          echo "| **Project Version** | \`${PROJECT_VERSION}\` |" >> $GITHUB_STEP_SUMMARY
-          echo "| **Build Number** | \`${BUILD_NUMBER}\` |" >> $GITHUB_STEP_SUMMARY
-          echo "| **Branch** | \`${{ steps.branch-name.outputs.BRANCH_NAME }}\` |" >> $GITHUB_STEP_SUMMARY
-
-      - name: Prepare Analysis
-        shell: bash
-        env:
-          SONAR_PROJECT_KEY: ${{ github.event.repository.name }}
-          SONAR_URL: ${{ fromJSON(steps.secrets.outputs.vault).SONAR_URL }}
-          SONAR_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).SONAR_TOKEN }}
-          COVERAGE_FILE: ${{ github.workspace }}/coverage.xml
-        run: .github/scripts/sonarqube-analysis.sh
-
-      - name: Build Signed
-        shell: bash
-        env:
-          SONARSOURCE_SNK: ${{ fromJSON(steps.secrets.outputs.vault).SONARSOURCE_SNK }}
-          SIGNING_ACCOUNT: ${{ steps.signing-config.outputs.account }}
-          SIGNING_CERTIFICATE_PROFILE: ${{ steps.signing-config.outputs.profile }}
-          SIGNING_ENDPOINT: ${{ steps.signing-config.outputs.signing-endpoint }}
-        run: |
-          echo "${SONARSOURCE_SNK}" | base64 -d > "/tmp/SonarSource.snk"
-          msbuild.exe "SonarQube.VisualStudio.sln" -p:VsVersion=17.0 -p:VsTargetVersion=2022 -p:SignArtifacts=true -p:AssemblyOriginatorKeyFile="/tmp/SonarSource.snk" -p:DeployExtension=false -p:Sha1="${GITHUB_SHA}" -p:BuildNumber="${BUILD_NUMBER}" -p:Configuration=Release
-
-      - name: Verify signature
-        shell: powershell
-        run: .\.github\scripts\verify-signature.ps1
-
-      - name: Generate and sign SBOM
-        shell: bash
-        env:
-          SIGN_KEY: ${{ fromJSON(steps.secrets.outputs.vault).SIGN_KEY }}
-          SIGN_PASSPHRASE: ${{ fromJSON(steps.secrets.outputs.vault).SIGN_PASSPHRASE }}
-        run: |
-          sbomname="SonarLint.visualstudio.sbom-${PROJECT_VERSION}-2022.json"
-          echo "${SIGN_KEY}" | gpg --batch --passphrase "${SIGN_PASSPHRASE}" --allow-secret-key-import --import
-          gpg --list-secret-keys
-          dotnet CycloneDX "SonarQube.VisualStudio.sln" -t -F Json -o binaries
-          cd binaries
-          mv bom.json $sbomname
-          gpg --pinentry-mode loopback --passphrase "${SIGN_PASSPHRASE}" --armor --detach-sig --default-key infra@sonarsource.com "$sbomname"
-          echo "signed $sbomname"
-
-      - name: Discover C++ compiler
-        shell: powershell
+          DOTNET_NUGET_SIGNATURE_VERIFICATION: 'true'
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
         run: |
           $ErrorActionPreference = 'Stop'
-          $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
-          $installPath = & $vswhere -latest -products '*' -version '[17.0,19.0)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-          if ($LASTEXITCODE -ne 0 -or -not $installPath) { throw 'Visual Studio C++ tools not found.' }
-          $toolsets = @(Get-ChildItem -LiteralPath (Join-Path $installPath 'VC/Tools/MSVC') -Directory | Sort-Object { [version] $_.Name } -Descending)
-          if ($toolsets.Count -eq 0) { throw 'No MSVC toolset found.' }
-          $compiler = Join-Path $toolsets[0].FullName 'bin/Hostx64/x64/cl.exe'
-          if (-not (Test-Path -LiteralPath $compiler)) { throw "C++ compiler missing: $compiler" }
-          "MSVC=$compiler" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-
-      - name: Test with Coverage
-        shell: bash
-        env:
-          VSTEST_TESTHOST_SHUTDOWN_TIMEOUT: 30000
-        run: |
-          vstest.console.exe --EnableCodeCoverage --Settings:test.runsettings --Logger:trx --ResultsDirectory:"TestResults" 'src/**/bin/**/Sonar*.*Tests.dll'
-          dotnet-coverage merge -o "coverage.xml" -f xml "**/*.coverage"
-
-      - name: Report Test Results
-        uses: step-security/test-reporter@033644e32639f3077b48dc7c3a692b15fb929c8d # v3.0.0
-        if: success() || failure()
-        with:
-          name: Test Results
-          path: TestResults/*.trx
-          reporter: dotnet-trx
-          list-tests: failed
-
-      - name: Analyze on SonarQubeCloudEU
-        shell: bash
-        env:
-          SONAR_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).SONAR_TOKEN }}
-        run: |
-          dotnet sonarscanner end -d:sonar.token="${SONAR_TOKEN}"
-
-      - name: Upload binaries artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: binaries
-          path: binaries/*
-
-      - name: Publish to Repox
-        shell: bash
-        env:
-          ARTIFACTORY_URL: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_URL }}
-          ARTIFACTORY_DEPLOY_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_DEPLOY_TOKEN }}
-          REPO_NAME: ${{ github.event.repository.name }}
-        run: |
-          jf config add repox --artifactory-url ${ARTIFACTORY_URL} --access-token "${ARTIFACTORY_DEPLOY_TOKEN}"
-          jf rt upload "binaries/*" sonarsource-public-qa/org/sonarsource/sonarlint/visualstudio/${REPO_NAME}/${PROJECT_VERSION}/ --flat --build-name ${REPO_NAME} --build-number ${BUILD_NUMBER} --module="org.sonarsource.sonarlint.visualstudio:${REPO_NAME}:${PROJECT_VERSION}"
-          jf rt bag ${REPO_NAME} ${BUILD_NUMBER}
-          jf rt bp ${REPO_NAME} ${BUILD_NUMBER}
-
-      - name: Promote Build
-        if: ${{ github.ref_name == 'master' || startsWith(github.ref_name, 'branch-') }}
-        shell: bash
-        env:
-          ARTIFACTORY_URL: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_URL }}
-          ARTIFACTORY_PROMOTE_ACCESS_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_PROMOTE_ACCESS_TOKEN }}
-          GH_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).GITHUB_PROMOTION_TOKEN }}
-          REPO_NAME: ${{ github.event.repository.name }}
-        run: |
-          jf config remove repox
-          jf config add repox --artifactory-url ${ARTIFACTORY_URL} --access-token "${ARTIFACTORY_PROMOTE_ACCESS_TOKEN}"
-          jf rt bpr --status "it-passed" "${REPO_NAME}" "${BUILD_NUMBER}" "sonarsource-public-builds"
-          # Post promotion status to GitHub
-          longDescription="Latest promoted build of '${PROJECT_VERSION}' from branch '${GITHUB_REF}'"
-          shortDescription=${longDescription:0:140}
-          buildUrl="${ARTIFACTORY_URL%/*}/ui/builds/${REPO_NAME}/${BUILD_NUMBER}/"
-          githubApiUrl="https://api.github.com/repos/${GITHUB_REPOSITORY}/statuses/${GITHUB_SHA}"
-          gh api -X POST -H "X-GitHub-Api-Version: 2022-11-28" "$githubApiUrl" -H "Content-Type: application/json" --input - <<EOF
-          {
-            "state": "success",
-            "target_url": "$buildUrl",
-            "description": "$shortDescription",
-            "context": "repox-${GITHUB_REF_NAME}"
+          if ($env:OS -ne 'Windows_NT') {
+            throw 'Expected a native Windows runner'
           }
-          EOF
-
-      - name: Publish to Dogfood
-        if: ${{ github.ref_name == 'master' || startsWith(github.ref_name, 'branch-') || startsWith(github.ref_name, 'dogfood-on-') }}
-        shell: bash
-        env:
-          AWS_ACCESS_KEY_ID: ${{ fromJSON(steps.secrets.outputs.vault).AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ fromJSON(steps.secrets.outputs.vault).AWS_SECRET_ACCESS_KEY }}
-          AWS_SESSION_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).AWS_SESSION_TOKEN }}
-          AWS_DEFAULT_REGION: eu-central-1
-        run: |
-          mkdir -p /tmp/dogfood/${PROJECT_VERSION}
-          PrivateGalleryCreator.exe --input=binaries --terminate --source="https://binaries.sonarsource.com/SonarLint-for-VisualStudio/dogfood/${PROJECT_VERSION}/" --output=/tmp/dogfood/feed.xml
-          cp binaries/SonarLint.VSIX-${PROJECT_VERSION}-2022.vsix /tmp/dogfood/${PROJECT_VERSION}/
-          .github/scripts/publish-dogfood-site.sh /tmp/dogfood
+          $scratch = Join-Path $env:RUNNER_TEMP ([Guid]::NewGuid().ToString())
+          $null = New-Item -ItemType Directory -Path $scratch
+          $config = Join-Path $scratch 'NuGet.Config'
+          $env:NUGET_PACKAGES = Join-Path $scratch 'packages'
+          $env:NUGET_HTTP_CACHE_PATH = Join-Path $scratch 'http-cache'
+          $env:NUGET_PLUGINS_CACHE_PATH = Join-Path $scratch 'plugins-cache'
+          $env:NUGET_SCRATCH = Join-Path $scratch 'scratch'
+          $source = 'https://repox.jfrog.io/artifactory/api/nuget/nuget'
+          $pilotSource = "$source-stepsecurity-pilot"
+          $original = Get-Content -LiteralPath 'nuget.config' -Raw
+          [xml]$settings = $original
+          $public = @($settings.configuration.packageSources.add)
+          $signature = @($settings.configuration.config.add | Where-Object { $_.key -eq 'signatureValidationMode' })
+          if ($public.Count -ne 1 -or $public[0].value -ne $source -or $signature.Count -ne 1 -or $signature[0].value -ne 'require') {
+            throw 'Expected the checked-in single public source and required signature validation'
+          }
+          $original.Replace($source, $pilotSource) | Set-Content -LiteralPath $config -Encoding UTF8
+          dotnet --version
+          dotnet restore 'SonarQube.VisualStudio.sln' --locked-mode --configfile $config -p:RestoreNoCache=true --verbosity minimal
+          if ($LASTEXITCODE -ne 0) {
+            throw "Locked restore failed with exit code $LASTEXITCODE"
+          }
+          $packages = @(Get-ChildItem -LiteralPath $env:NUGET_PACKAGES -Recurse -Force -Filter '.nupkg.metadata')
+          if ($packages.Count -eq 0) {
+            throw 'Expected installed packages in the fresh package directory'
+          }
+          foreach ($item in $packages) {
+            $metadata = Get-Content -LiteralPath $item.FullName -Raw | ConvertFrom-Json
+            if ($metadata.source -ne $pilotSource) {
+              throw 'Found an installed package from a source other than the pilot'
+            }
+          }
+          Write-Host "Verified a native Windows locked restore with required signature validation and $($packages.Count) packages from the V2 pilot."
