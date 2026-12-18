@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="StreamJsonRpc" Version="2.8.28" />
+    <PackageReference Include="StreamJsonRpc" Version="2.26.154" />
   </ItemGroup>
 
 </Project>
