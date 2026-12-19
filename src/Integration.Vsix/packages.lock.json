@@ -107,7 +107,7 @@
         "type": "Direct",
         "requested": "[18.13.1091, )",
         "resolved": "18.13.1091",
-        "contentHash": "h8cyO9QtVx4u8JVVH2WubwCN5cqSTwPZwlWCFEUlsk1TjYSAk6gPSljiDgIdKcXcICxXIsOO3WzLQshxI6CLrw==",
+        "contentHash": "bgp07v/qcO/mMWNfwiLg1N3mU1OhPXn7OQzZt9VJmrfO+gfiPPoWoL9SeWSaEFSoKHT77wfGzurNaXxJogvGFQ==",
         "dependencies": {
           "Microsoft.CodeAnalysis.BannedApiAnalyzers": "5.6.0",
           "Microsoft.VisualStudio.SDK.Analyzers": "17.7.184",
@@ -684,7 +684,7 @@
       "Microsoft.VisualStudio.SDK.Analyzers": {
         "type": "Transitive",
         "resolved": "17.7.184",
-        "contentHash": "1M+0AGTBYbaDPav8cszRkA+Z/woCb9VAybP6D0pMpY4sTZKg/+zjFwCx83w9tDZXXcBX03TYq5NTmNYvci6Sbg==",
+        "contentHash": "myvbuMMoRUJDYFGb6Xtvv8FgzBbcv5pLEqBE/zR3ODSrOtqnWwC2WCHo1d5q1WwGPUhBx7V0FPbkX7a59Qg5lw==",
         "dependencies": {
           "Microsoft.CodeAnalysis.BannedApiAnalyzers": "5.6.0"
         }
@@ -1012,7 +1012,7 @@
       "Microsoft.VsSDK.CompatibilityAnalyzer": {
         "type": "Transitive",
         "resolved": "18.13.1091",
-        "contentHash": "BwNZ2T1AbQipRhom6oXWlMeF8WAXFGi2H2lAW09TgUhJs0YDfDEMm7/dxd1jleegHFNNKiSAvf6+nKzF9iCJdA=="
+        "contentHash": "I6WexZUeKmkoNCIDaYbxd0496eYC8mgdptZa3LSHlxgyW3HES5YB3na2uOTqic7haTGte0DJyh5xdP8l23HVyQ=="
       },
       "Microsoft.Win32.Primitives": {
         "type": "Transitive",
