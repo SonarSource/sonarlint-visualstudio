@@ -41,13 +41,15 @@ internal class SolutionBindingRepository(
     private readonly ISolutionBindingCredentialsLoader credentialsLoader = credentialsLoader ?? throw new ArgumentNullException(nameof(credentialsLoader));
     private readonly ISolutionBindingFileLoader solutionBindingFileLoader = solutionBindingFileLoader ?? throw new ArgumentNullException(nameof(solutionBindingFileLoader));
 
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
     BoundSonarQubeProject ILegacySolutionBindingRepository.Read(string configFilePath)
+#pragma warning restore CS0618
     {
         var bindingJsonModel = ReadBindingFile(configFilePath);
         return bindingJsonModel switch
         {
             null => null,
-            not null => bindingJsonModelConverter.ConvertFromModelToLegacy(bindingJsonModel, credentialsLoader.Load(bindingJsonModel.ServerUri))
+            _ => bindingJsonModelConverter.ConvertFromModelToLegacy(bindingJsonModel, credentialsLoader.Load(bindingJsonModel.ServerUri))
         };
     }
 

@@ -31,7 +31,9 @@ namespace SonarLint.VisualStudio.ConnectedMode.UnitTests.Migration
     [TestClass]
     public class MigrationPromptTests
     {
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
         private static BoundSonarQubeProject AnyBoundProject = new BoundSonarQubeProject(new Uri("http://localhost:9000"), "any-key", "any-name");
+#pragma warning restore CS0618
 
         [TestMethod]
         public void MefCtor_CheckIsExported()
@@ -94,7 +96,9 @@ namespace SonarLint.VisualStudio.ConnectedMode.UnitTests.Migration
 
             var migrationWizardController = new Mock<IMigrationWizardController>();
 
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
             var boundProject = new BoundSonarQubeProject(new Uri("http://any"), "my-key", "my-name");
+#pragma warning restore CS0618
 
             var testSubject = CreateTestSubject(notificationService: notificationService.Object, migrationWizardController: migrationWizardController.Object);
 

@@ -28,5 +28,7 @@ internal interface ILegacySolutionBindingRepository
     /// Retrieves solution binding information
     /// </summary>
     /// <returns>Can be null if not bound</returns>
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
     BoundSonarQubeProject Read(string configFilePath);
+#pragma warning restore CS0618
 }

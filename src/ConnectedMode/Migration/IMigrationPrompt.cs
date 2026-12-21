@@ -39,7 +39,9 @@ namespace SonarLint.VisualStudio.ConnectedMode.Migration
         /// <summary>
         /// Shows a prompt async with a different message depending on the value of hasNewBindingFiles.
         /// </summary>
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
         Task ShowAsync(BoundSonarQubeProject oldBinding, bool hasNewBindingFiles);
+#pragma warning restore CS0618
 
         void Clear();
     }
@@ -53,7 +55,9 @@ namespace SonarLint.VisualStudio.ConnectedMode.Migration
         private readonly IMigrationWizardController migrationWizardController;
         private readonly IBrowserService browserService;
 
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
         private BoundSonarQubeProject oldBinding;
+#pragma warning restore CS0618
 
         private const string idPrefix = "ConnectedModeMigration_";
 
@@ -71,7 +75,9 @@ namespace SonarLint.VisualStudio.ConnectedMode.Migration
             migrationWizardController.MigrationWizardFinished += OnMigrationWizardFinished;
         }
 
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
         public async Task ShowAsync(BoundSonarQubeProject oldBinding, bool hasNewBindingFiles)
+#pragma warning restore CS0618
         {
             this.oldBinding = oldBinding;
 
