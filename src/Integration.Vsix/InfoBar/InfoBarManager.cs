@@ -170,9 +170,9 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
             return null;
         }
 
-        private static IVsWindowFrame GetToolWindowFrame(IVsUIShell shell, Guid toolwindowGuid)
+        private IVsWindowFrame GetToolWindowFrame(IVsUIShell shell, Guid toolwindowGuid)
         {
-            ThreadHelper.ThrowIfNotOnUIThread();
+            threadHandling.ThrowIfNotOnUIThread();
             Debug.Assert(shell != null);
 
             IVsWindowFrame frame;
@@ -185,9 +185,9 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
             return frame;
         }
 
-        private static bool TryCreateInfoBarUI(IVsInfoBarUIFactory infoBarUIFactory, IVsInfoBar infoBar, out IVsInfoBarUIElement uiElement)
+        private bool TryCreateInfoBarUI(IVsInfoBarUIFactory infoBarUIFactory, IVsInfoBar infoBar, out IVsInfoBarUIElement uiElement)
         {
-            ThreadHelper.ThrowIfNotOnUIThread();
+            threadHandling.ThrowIfNotOnUIThread();
             Debug.Assert(infoBar != null);
 
             if (infoBarUIFactory == null)
@@ -201,9 +201,9 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
             return uiElement != null;
         }
 
-        private static InfoBarModel CreateModel(string message, IEnumerable<string> buttonTexts, ButtonStyle buttonStyle, SonarLintImageMoniker imageMoniker)
+        private InfoBarModel CreateModel(string message, IEnumerable<string> buttonTexts, ButtonStyle buttonStyle, SonarLintImageMoniker imageMoniker)
         {
-            ThreadHelper.ThrowIfNotOnUIThread();
+            threadHandling.ThrowIfNotOnUIThread();
 
             var vsImageMoniker = new ImageMoniker { Guid = imageMoniker.Guid, Id = imageMoniker.Id };
 
@@ -218,9 +218,9 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
                 isCloseButtonVisible: true);
         }
 
-        private static bool TryGetInfoBarHostFromFrame(IVsWindowFrame frame, out IVsInfoBarHost infoBarHost)
+        private bool TryGetInfoBarHostFromFrame(IVsWindowFrame frame, out IVsInfoBarHost infoBarHost)
         {
-            ThreadHelper.ThrowIfNotOnUIThread();
+            threadHandling.ThrowIfNotOnUIThread();
 
             object infoBarHostObj;
 
@@ -236,7 +236,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
 
         private bool TryGetMainWindowInfoBarHost(out IVsInfoBarHost infoBarHost)
         {
-            ThreadHelper.ThrowIfNotOnUIThread();
+            threadHandling.ThrowIfNotOnUIThread();
 
             var shell = serviceProvider.GetService(typeof(SVsShell)) as IVsShell;
             if (shell == null)
