@@ -40,7 +40,11 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Helpers
 
         public void Notify(string message, bool showSpinner)
         {
-            vSServiceOperation.Execute<IVsStatusbar, IVsStatusbar>(vsStatusBar => DoNotify(vsStatusBar, message, showSpinner));
+            vSServiceOperation.Execute<IVsStatusbar, IVsStatusbar>(vsStatusBar =>
+            {
+                ThreadHelper.ThrowIfNotOnUIThread();
+                DoNotify(vsStatusBar, message, showSpinner);
+            });
         }
 
         private static void DoNotify(IVsStatusbar vsStatusBar, string message, bool showSpinner)

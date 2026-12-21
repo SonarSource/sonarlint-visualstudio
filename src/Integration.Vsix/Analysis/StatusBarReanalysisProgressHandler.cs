@@ -51,6 +51,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
 
         public void Report(JobRunnerProgress value)
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             try
             {
                 if (value.CurrentState == JobRunnerProgress.RunnerState.Running)
@@ -72,9 +74,10 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
 
         private void UpdateStatusBar(int completed, int total)
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             if (!disposedValue)
             {
-                ThreadHelper.ThrowIfNotOnUIThread();
                 var message = string.Format(AnalysisStrings.ReanalysisStatusBar_InProgress, completed, total);
                 statusBar?.Progress(ref pwdCookie, 1, message, (uint)completed, (uint)total);
             }
@@ -82,11 +85,12 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
 
         private void Cleanup()
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             if (pwdCookie != 0)
             {
                 try
                 {
-                    ThreadHelper.ThrowIfNotOnUIThread();
                     statusBar.Progress(ref pwdCookie, 0, "", 0, 0);
                 }
                 finally
@@ -101,6 +105,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
 
         private void Dispose(bool disposing)
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             if (!disposedValue)
             {
                 if (disposing)
@@ -115,6 +121,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
         // This code added to correctly implement the disposable pattern.
         public void Dispose()
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             // Do not change this code. Put cleanup code in Dispose(bool disposing) above.
             Dispose(true);
         }
