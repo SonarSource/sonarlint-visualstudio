@@ -19,7 +19,6 @@
  */
 
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Text.Editor;
@@ -57,8 +56,8 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging.
             {
                 // As long as the cache is always accessed on the same thread we don't need to worry
                 // about synchronising access to it. Currently VS is always running this code on the
-                // main thread. The assertion is to detect if this behaviour changes.
-                Debug.Assert(ThreadHelper.CheckAccess(), "Expected cache to be accessed on the UI thread");
+                // main thread. The check is to detect if this behaviour changes.
+                ThreadHelper.ThrowIfNotOnUIThread();
 
                 if (locVizToAdornmentMap.TryGetValue(locationViz, out var existingAdornment))
                 {
@@ -73,7 +72,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging.
 
             public void Refresh(IEnumerable<IAnalysisIssueLocationVisualization> currentLocations)
             {
-                Debug.Assert(ThreadHelper.CheckAccess(), "Expected cache to be accessed on the UI thread");
+                ThreadHelper.ThrowIfNotOnUIThread();
 
                 var unused = locVizToAdornmentMap.Keys.Except(currentLocations).ToArray();
                 foreach (var item in unused)

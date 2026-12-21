@@ -19,8 +19,8 @@
  */
 
 using System;
-using System.Diagnostics;
 using Microsoft.VisualStudio.Shell;
+using Microsoft.VisualStudio.Threading;
 using Task = System.Threading.Tasks.Task;
 
 namespace SonarLint.VisualStudio.Infrastructure.VS
@@ -44,9 +44,9 @@ namespace SonarLint.VisualStudio.Infrastructure.VS
             {
                 await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
                 op();
-            });
+            }).Forget();
 
-            Debug.Assert(!ThreadHelper.CheckAccess(), "Not expecting to returning on the UI thread");
+            ThreadHelper.ThrowIfOnUIThread();
         }
 
         /// <summary>
@@ -68,7 +68,7 @@ namespace SonarLint.VisualStudio.Infrastructure.VS
                 op();
             });
 
-            Debug.Assert(!ThreadHelper.CheckAccess(), "Not expecting to returning on the UI thread");
+            ThreadHelper.ThrowIfOnUIThread();
         }
     }
 }
