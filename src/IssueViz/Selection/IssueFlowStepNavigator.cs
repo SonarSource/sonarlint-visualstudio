@@ -84,7 +84,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.Selection
 
             var navigatedLocation = navigableLocations.FirstOrDefault(locationNavigator.TryNavigate);
 
-            if (navigatedLocation != null)
+            if (navigatedLocation is not null)
             {
                 selectionService.SelectedLocation = navigatedLocation;
             }
