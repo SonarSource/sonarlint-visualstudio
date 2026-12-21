@@ -47,7 +47,8 @@ namespace SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.Vi
                 },
                 parameter => parameter is NavigateToRuleDescriptionCommandParam s &&
                              !string.IsNullOrEmpty(s.FullRuleKey) &&
-                             SonarCompositeRuleId.TryParse(s.FullRuleKey, out var _))
+                             SonarCompositeRuleId.TryParse(s.FullRuleKey, out var _),
+                Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory)
         {
         }
     }

@@ -35,7 +35,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.Vi
     {
         [ImportingConstructor]
         public NavigateToDocumentationCommand(IShowInBrowserService showInBrowserService)
-            : base(parameter => showInBrowserService.ShowDocumentation())
+            : base(parameter => showInBrowserService.ShowDocumentation(), parameter => true, Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory)
         {
         }
     }

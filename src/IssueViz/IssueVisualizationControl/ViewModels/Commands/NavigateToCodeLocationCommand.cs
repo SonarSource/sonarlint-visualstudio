@@ -40,7 +40,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.Vi
             {
                 var locationViz = (IAnalysisIssueLocationVisualization) parameter;
                 locationNavigator.TryNavigate(locationViz);
-            }, parameter => parameter is IAnalysisIssueLocationVisualization)
+            }, parameter => parameter is IAnalysisIssueLocationVisualization, Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory)
         {
         }
     }

@@ -89,7 +89,7 @@ public sealed class NotificationIndicatorViewModel : ViewModelBase, INotificatio
             var notification = (SmartNotification) parameter;
             vsBrowserService.Navigate(notification.Link);
             IsToolTipVisible = false;
-        });
+        }, parameter => true, Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory);
 
         UpdateViewModel(activeSolutionBoundTracker.CurrentConfiguration);
     }
