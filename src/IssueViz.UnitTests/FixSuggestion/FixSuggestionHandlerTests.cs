@@ -150,7 +150,7 @@ public class FixSuggestionHandlerTests
     {
         testSubject.ApplyFixSuggestion(ConfigScopeId, SuggestionId, IdePath, OneChange);
 
-        Received.InOrder(() => ideWindowService.BringToFront());
+        ideWindowService.ReceivedCalls().Should().Contain(call => call.GetMethodInfo().Name == nameof(IIdeWindowService.BringToFront));
     }
 
     [TestMethod]

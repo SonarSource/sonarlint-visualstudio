@@ -66,7 +66,7 @@ public class NoBindingSuggestionNotificationTests
     {
         testSubject.Show(ProjectKey, isSonarCloud);
 
-        Received.InOrder(() => ideWindowService.BringToFront());
+        ideWindowService.ReceivedCalls().Should().Contain(call => call.GetMethodInfo().Name == nameof(IIdeWindowService.BringToFront));
     }
 
     [TestMethod]

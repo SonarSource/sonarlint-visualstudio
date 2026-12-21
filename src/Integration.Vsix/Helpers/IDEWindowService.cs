@@ -72,7 +72,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix
 
         private void RestoreIfMinimized(IntPtr handle)
         {
-            var placement = new Windowplacement();
+            var placement = new WindowPlacement();
             placement.length = (uint)Marshal.SizeOf(placement);
             var success = nativeMethods.GetWindowPlacement(handle, ref placement);
             if (!success)
