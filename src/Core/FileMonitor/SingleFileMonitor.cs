@@ -136,10 +136,13 @@ namespace SonarLint.VisualStudio.Core.FileMonitor
         private void OnFileChanged(object sender, FileSystemEventArgs args)
         {
             Debug.Assert(fileChangedHandlers != null, "Not expecting file system events to be monitored if there are no listeners");
+#pragma warning disable S2589
+            // The null guard protects the event callback in builds that omit the debug assertion.
             if (fileChangedHandlers == null || disposedValue)
             {
                 return;
             }
+#pragma warning restore S2589
 
             try
             {
