@@ -19,6 +19,7 @@
  */
 
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Windows.Input;
 using Microsoft.VisualStudio.PlatformUI;
 using Microsoft.VisualStudio.Threading;
@@ -55,6 +56,7 @@ public sealed class NotificationIndicatorViewModel : ViewModelBase, INotificatio
 
     public ICommand ClearNotificationsCommand { get; }
 
+    [ExcludeFromCodeCoverage] // Only supplies the VS ThreadHelper.JoinableTaskFactory, which cannot be resolved outside Visual Studio
     public NotificationIndicatorViewModel(ISmartNotificationService smartNotificationService, IBrowserService vsBrowserService, IActiveSolutionBoundTracker activeSolutionBoundTracker, IServerConnectionsRepositoryAdapter serverConnectionsRepositoryAdapter)
         : this(smartNotificationService, vsBrowserService, activeSolutionBoundTracker, serverConnectionsRepositoryAdapter, ThreadHandling.Instance, new TimerWrapper { AutoReset = false, Interval = 3000 /* 3 sec */ }, Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory)
     {

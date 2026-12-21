@@ -19,6 +19,7 @@
  */
 
 using System.ComponentModel.Composition;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Input;
@@ -37,6 +38,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.Vi
     internal class NavigateToRuleDescriptionCommand : DelegateCommand, INavigateToRuleDescriptionCommand
     {
         [ImportingConstructor]
+        [ExcludeFromCodeCoverage] // Only supplies the VS ThreadHelper.JoinableTaskFactory, which cannot be resolved outside Visual Studio
         public NavigateToRuleDescriptionCommand(IEducation educationService)
             : this(educationService, Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory)
         {
