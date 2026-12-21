@@ -109,6 +109,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix
 
         private void OnSolutionBindingChanged(object sender, ActiveSolutionBindingEventArgs binding)
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             SafePerformOpOnUIThread(() => Refresh(binding.Configuration));
         }
 
