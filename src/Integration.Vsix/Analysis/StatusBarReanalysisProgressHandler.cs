@@ -51,10 +51,10 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
 
         public void Report(JobRunnerProgress value)
         {
-            ThreadHelper.ThrowIfNotOnUIThread();
-
             try
             {
+                ThreadHelper.ThrowIfNotOnUIThread();
+
                 if (value.CurrentState == JobRunnerProgress.RunnerState.Running)
                 {
                     UpdateStatusBar(value.CompletedOperations, value.TotalOperations);
