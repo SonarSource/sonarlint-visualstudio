@@ -28,6 +28,7 @@ using static SonarLint.VisualStudio.Integration.Vsix.CFamily.UnitTests.CFamilyTe
 namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 {
     [TestClass]
+    [DoNotParallelize]
     public class FileConfigTests
     {
         private readonly TestLogger testLogger = new TestLogger();

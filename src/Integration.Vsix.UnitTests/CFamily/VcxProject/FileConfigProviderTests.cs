@@ -32,6 +32,7 @@ using SonarLint.VisualStudio.Core.SystemAbstractions;
 namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 {
     [TestClass]
+    [DoNotParallelize]
     public class FileConfigProviderTests
     {
         private const string SourceFilePath = "any path";
@@ -65,6 +66,8 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
         [TestInitialize]
         public void TestInitialize()
         {
+            SonarLint.VisualStudio.TestInfrastructure.ThreadHelper.SetCurrentThreadAsUIThread();
+
             logger = new TestLogger();
             fileInSolutionIndicator = CreateDefaultFileInSolutionIndicator();
             dte = Substitute.For<DTE2>();

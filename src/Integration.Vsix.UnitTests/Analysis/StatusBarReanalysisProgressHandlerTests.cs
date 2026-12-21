@@ -28,6 +28,7 @@ using SonarLint.VisualStudio.Integration.UnitTests;
 namespace SonarLint.VisualStudio.Integration.Vsix.Analysis.UnitTests
 {
     [TestClass]
+    [DoNotParallelize]
     public class StatusBarReanalysisProgressHandlerTests
     {
         private ConfigurableVsStatusbar dummyStatusBar;

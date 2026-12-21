@@ -27,6 +27,7 @@ using SonarLint.VisualStudio.Integration.Vsix.Helpers;
 namespace SonarLint.VisualStudio.Integration.UnitTests.Helpers
 {
     [TestClass]
+    [DoNotParallelize]
     public class StatusBarNotifierTests
     {
         private object statusIcon = (short)Microsoft.VisualStudio.Shell.Interop.Constants.SBAI_General;

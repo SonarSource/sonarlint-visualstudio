@@ -32,6 +32,7 @@ using SonarLint.VisualStudio.TestInfrastructure;
 namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 {
     [TestClass]
+    [DoNotParallelize]
     public class VcxProjectTypeIndicatorTests
     {
         [TestInitialize]
