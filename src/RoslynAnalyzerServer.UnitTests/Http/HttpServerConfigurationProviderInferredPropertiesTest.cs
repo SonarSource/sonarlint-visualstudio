@@ -41,8 +41,10 @@ public class HttpServerConfigurationProviderInferredPropertiesTest
         var result = testSubject.GetInferredAnalysisProperties();
 
         result.Should().HaveCount(2);
-        result.Should().ContainKey(PortKey).WhoseValue.Should().Be(testSubject.CurrentConfiguration.Port.ToString());
-        result.Should().ContainKey(TokenKey).WhoseValue.Should().Be(testSubject.CurrentConfiguration.Token.ToUnsecureString());
+        result.Should().ContainKey(PortKey);
+        result.Should().ContainKey(TokenKey);
+        result[PortKey].Should().Be(testSubject.CurrentConfiguration.Port.ToString());
+        result[TokenKey].Should().Be(testSubject.CurrentConfiguration.Token.ToUnsecureString());
     }
 
     [TestMethod]
