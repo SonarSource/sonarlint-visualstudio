@@ -19,6 +19,7 @@
  */
 
 using System.ComponentModel.Composition;
+using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 using SonarLint.VisualStudio.Core.Notifications;
 using SonarLint.VisualStudio.Infrastructure.VS;
@@ -44,6 +45,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Helpers
 
         private static void DoNotify(IVsStatusbar vsStatusBar, string message, bool showSpinner)
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             object icon = (short)Microsoft.VisualStudio.Shell.Interop.Constants.SBAI_General;
             vsStatusBar.Animation(showSpinner ? 1 : 0, ref icon);
 

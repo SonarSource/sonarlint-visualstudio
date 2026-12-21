@@ -21,6 +21,7 @@
 using System.Linq;
 using EnvDTE;
 using FluentAssertions;
+using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.VisualStudio.VCProjectEngine;
 using Moq;
@@ -33,6 +34,12 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
     [TestClass]
     public class VcxProjectTypeIndicatorTests
     {
+        [TestInitialize]
+        public void TestInitialize()
+        {
+            ThreadHelper.SetCurrentThreadAsUIThread();
+        }
+
         [TestMethod]
         public void MefCtor_CheckIsExported()
         {

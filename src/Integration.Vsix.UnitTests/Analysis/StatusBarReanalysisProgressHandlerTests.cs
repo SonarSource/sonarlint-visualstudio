@@ -20,6 +20,7 @@
 
 using System;
 using FluentAssertions;
+using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SonarLint.VisualStudio.TestInfrastructure;
 using SonarLint.VisualStudio.Integration.UnitTests;
@@ -35,6 +36,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis.UnitTests
         [TestInitialize]
         public void TestInitialize()
         {
+            ThreadHelper.SetCurrentThreadAsUIThread();
+
             dummyStatusBar = new ConfigurableVsStatusbar(123);
             logger = new TestLogger();
         }

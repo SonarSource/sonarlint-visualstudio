@@ -19,6 +19,7 @@
  */
 
 using System.ComponentModel.Composition;
+using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.VCProjectEngine;
 using SonarLint.VisualStudio.Core.CFamily;
 
@@ -38,6 +39,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix.CFamily.VcxProject
 
         public VcxProjectTypesResult GetProjectTypes()
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             bool hasAnalyzableVcxProjects = false;
             bool hasNonAnalyzableVcxProjects = false;
 

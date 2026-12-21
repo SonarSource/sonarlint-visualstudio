@@ -20,6 +20,7 @@
 
 using System.IO.Abstractions;
 using EnvDTE;
+using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.VCProjectEngine;
 using SonarLint.VisualStudio.Integration.Vsix.CFamily.VcxProject;
 using static SonarLint.VisualStudio.Integration.Vsix.CFamily.UnitTests.CFamilyTestUtility;
@@ -32,6 +33,12 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
         private readonly TestLogger testLogger = new TestLogger();
         private const string ClFilePath = "C:\\path\\cl.exe";
         private const string ClangClFilePath = "C:\\path\\clang-cl.exe";
+
+        [TestInitialize]
+        public void TestInitialize()
+        {
+            ThreadHelper.SetCurrentThreadAsUIThread();
+        }
 
         private static IFileSystem CreateFileSystemWithNoFiles()
         {

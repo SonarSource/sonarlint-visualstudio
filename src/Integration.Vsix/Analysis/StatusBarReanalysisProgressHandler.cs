@@ -20,6 +20,7 @@
 
 using System;
 using System.Diagnostics;
+using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 using SonarLint.VisualStudio.Core;
 
@@ -73,6 +74,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
         {
             if (!disposedValue)
             {
+                ThreadHelper.ThrowIfNotOnUIThread();
                 var message = string.Format(AnalysisStrings.ReanalysisStatusBar_InProgress, completed, total);
                 statusBar?.Progress(ref pwdCookie, 1, message, (uint)completed, (uint)total);
             }
@@ -82,6 +84,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
         {
             if (pwdCookie != 0)
             {
+                ThreadHelper.ThrowIfNotOnUIThread();
                 statusBar.Progress(ref pwdCookie, 0, "", 0, 0);
                 pwdCookie = 0;
             }
