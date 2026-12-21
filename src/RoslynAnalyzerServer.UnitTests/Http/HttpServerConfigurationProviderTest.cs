@@ -19,6 +19,7 @@
  */
 
 using System.Net;
+using SonarLint.VisualStudio.Core.Analysis;
 using SonarLint.VisualStudio.Core.Helpers;
 using SonarLint.VisualStudio.RoslynAnalyzerServer.Http;
 using SonarLint.VisualStudio.TestInfrastructure;
@@ -38,6 +39,9 @@ public class HttpServerConfigurationProviderTest
 
     [TestMethod]
     public void MefCtor_IHttpServerConfigurationFactory_CheckIsExported() => MefTestHelpers.CheckTypeCanBeImported<HttpServerConfigurationProvider, IHttpServerConfigurationFactory>();
+
+    [TestMethod]
+    public void MefCtor_IInferredAnalysisPropertiesProvider_CheckIsExported() => MefTestHelpers.CheckTypeCanBeImported<HttpServerConfigurationProvider, IInferredAnalysisPropertiesProvider>();
 
     [TestMethod]
     public void MefCtor_CheckIsSingleton() => MefTestHelpers.CheckIsSingletonMefComponent<RoslynAnalysisHttpServer>();
