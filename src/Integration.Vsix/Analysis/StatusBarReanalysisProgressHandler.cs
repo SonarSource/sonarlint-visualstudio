@@ -84,9 +84,15 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
         {
             if (pwdCookie != 0)
             {
-                ThreadHelper.ThrowIfNotOnUIThread();
-                statusBar.Progress(ref pwdCookie, 0, "", 0, 0);
-                pwdCookie = 0;
+                try
+                {
+                    ThreadHelper.ThrowIfNotOnUIThread();
+                    statusBar.Progress(ref pwdCookie, 0, "", 0, 0);
+                }
+                finally
+                {
+                    pwdCookie = 0;
+                }
             }
         }
 

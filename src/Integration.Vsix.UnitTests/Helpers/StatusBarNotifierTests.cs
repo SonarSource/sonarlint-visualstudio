@@ -34,7 +34,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.Helpers
         [TestInitialize]
         public void TestInitialize()
         {
-            ThreadHelper.SetCurrentThreadAsUIThread();
+            SonarLint.VisualStudio.TestInfrastructure.ThreadHelper.SetCurrentThreadAsUIThread();
         }
 
         [TestMethod]

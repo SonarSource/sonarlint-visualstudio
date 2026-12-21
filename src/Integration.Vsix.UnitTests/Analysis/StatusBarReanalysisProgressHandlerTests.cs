@@ -36,7 +36,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis.UnitTests
         [TestInitialize]
         public void TestInitialize()
         {
-            ThreadHelper.SetCurrentThreadAsUIThread();
+            SonarLint.VisualStudio.TestInfrastructure.ThreadHelper.SetCurrentThreadAsUIThread();
 
             dummyStatusBar = new ConfigurableVsStatusbar(123);
             logger = new TestLogger();

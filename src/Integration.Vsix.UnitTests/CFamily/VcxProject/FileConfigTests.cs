@@ -37,7 +37,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
         [TestInitialize]
         public void TestInitialize()
         {
-            ThreadHelper.SetCurrentThreadAsUIThread();
+            SonarLint.VisualStudio.TestInfrastructure.ThreadHelper.SetCurrentThreadAsUIThread();
         }
 
         private static IFileSystem CreateFileSystemWithNoFiles()
