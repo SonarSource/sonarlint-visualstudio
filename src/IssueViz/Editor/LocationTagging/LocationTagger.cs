@@ -135,12 +135,9 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.LocationTagging
 
             Debug.Assert(TagSpans.All(span => span.Tag.Location.IsNavigable()), "Expecting all tags would be navigable");
             // Find any tags in that overlap with that range
-            foreach (var tagSpan in TagSpans)
+            foreach (var tagSpan in TagSpans.Where(tagSpan => IntersectionExists(tagSpan.Span, spans)))
             {
-                if (IntersectionExists(tagSpan.Span, spans))
-                {
-                    yield return tagSpan;
-                }
+                yield return tagSpan;
             }
         }
 

@@ -82,13 +82,11 @@ namespace SonarLint.VisualStudio.IssueVisualization.Selection
                     x.IsNavigable() &&
                     match(x, currentLocation));
 
-            foreach (var locationViz in navigableLocations)
+            var navigatedLocation = navigableLocations.FirstOrDefault(locationNavigator.TryNavigate);
+
+            if (navigatedLocation != null)
             {
-                if (locationNavigator.TryNavigate(locationViz))
-                {
-                    selectionService.SelectedLocation = locationViz;
-                    break;
-                }
+                selectionService.SelectedLocation = navigatedLocation;
             }
         }
     }
