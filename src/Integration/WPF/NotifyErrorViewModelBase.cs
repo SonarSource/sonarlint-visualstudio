@@ -18,6 +18,7 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+using System;
 using System.Collections;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -40,7 +41,7 @@ namespace SonarLint.VisualStudio.Integration.WPF
             {
                 return new[] { error };
             }
-            return null;
+            return Array.Empty<string>();
         }
 
         #endregion
