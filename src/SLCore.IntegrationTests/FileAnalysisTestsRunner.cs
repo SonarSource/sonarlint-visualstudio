@@ -22,7 +22,6 @@ using System.IO;
 using System.Text;
 using NSubstitute.ClearExtensions;
 using SonarLint.VisualStudio.Core;
-using SonarLint.VisualStudio.Core.Analysis;
 using SonarLint.VisualStudio.Core.Notifications;
 using SonarLint.VisualStudio.Infrastructure.VS;
 using SonarLint.VisualStudio.SLCore.Common.Helpers;
@@ -38,6 +37,7 @@ using SonarLint.VisualStudio.SLCore.Service.File;
 using SonarLint.VisualStudio.SLCore.Service.Rules;
 using SonarLint.VisualStudio.SLCore.Service.Rules.Models;
 using SonarLint.VisualStudio.SLCore.State;
+using IInferredAnalysisPropertiesProvider = SonarLint.VisualStudio.Core.Analysis.IInferredAnalysisPropertiesProvider;
 
 namespace SonarLint.VisualStudio.SLCore.IntegrationTests;
 
