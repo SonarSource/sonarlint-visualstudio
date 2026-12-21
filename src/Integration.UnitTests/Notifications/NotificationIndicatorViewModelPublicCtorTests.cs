@@ -20,6 +20,7 @@
 
 using SonarLint.VisualStudio.ConnectedMode;
 using SonarLint.VisualStudio.Core;
+using SonarLint.VisualStudio.Core.Binding;
 using SonarLint.VisualStudio.Core.SmartNotification;
 using SonarLint.VisualStudio.Integration.Notifications;
 using SonarLint.VisualStudio.TestInfrastructure;
