@@ -20,7 +20,6 @@
 
 using System;
 using Microsoft.VisualStudio.Shell;
-using Microsoft.VisualStudio.Threading;
 using Task = System.Threading.Tasks.Task;
 
 namespace SonarLint.VisualStudio.Infrastructure.VS
@@ -40,11 +39,11 @@ namespace SonarLint.VisualStudio.Infrastructure.VS
                 op();
                 return;
             }
-            ThreadHelper.JoinableTaskFactory.RunAsync(async () =>
+            ThreadHelper.JoinableTaskFactory.Run(async () =>
             {
                 await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
                 op();
-            }).Forget();
+            });
 
             ThreadHelper.ThrowIfOnUIThread();
         }
@@ -67,8 +66,6 @@ namespace SonarLint.VisualStudio.Infrastructure.VS
                 await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
                 op();
             });
-
-            ThreadHelper.ThrowIfOnUIThread();
         }
     }
 }

@@ -58,13 +58,14 @@ namespace SonarLint.VisualStudio.Integration.Vsix
 
         protected override Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
         {
-            JoinableTaskFactory.RunAsync(InitAsync).Forget();
+            JoinableTaskFactory.RunAsync(InitAsync).Task.Forget();
             return Task.CompletedTask;
         }
 
         private async Task InitAsync()
         {
             // Working on background thread...
+            await TaskScheduler.Default;
             ThreadHelper.ThrowIfOnUIThread();
 
             logger = await this.GetMefServiceAsync<ILogger>();
