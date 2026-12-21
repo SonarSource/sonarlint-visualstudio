@@ -53,7 +53,7 @@ namespace SonarLint.VisualStudio.Core
         public int AnalysisTimeoutInMs()
             => ParseInt(Environment.GetEnvironmentVariable(AnalysisTimeoutEnvVar));
 
-        public int PCHGenerationTimeoutInMs(int defaultValue)
+        public int PchGenerationTimeoutInMs(int defaultValue)
         {
             var userValue = ParseInt(Environment.GetEnvironmentVariable(PchGenerationTimeoutEnvVar));
 

@@ -32,7 +32,7 @@ public class ConnectedModeUIServicesTests
         MefTestHelpers.CheckTypeCanBeImported<ConnectedModeUIServices, IConnectedModeUIServices>(
             MefTestHelpers.CreateExport<IBrowserService>(),
             MefTestHelpers.CreateExport<IMessageBox>(),
-            MefTestHelpers.CreateExport<IIDEWindowService>());
+            MefTestHelpers.CreateExport<IIdeWindowService>());
 
     [TestMethod]
     public void MefCtor_CheckIsSingleton() => MefTestHelpers.CheckIsSingletonMefComponent<ConnectedModeUIServices>();

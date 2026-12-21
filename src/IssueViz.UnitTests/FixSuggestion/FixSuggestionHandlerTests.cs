@@ -44,7 +44,7 @@ public class FixSuggestionHandlerTests
     private IDiffViewService diffViewService;
     private IDocumentNavigator documentNavigator;
     private IFixSuggestionNotification fixSuggestionNotification;
-    private IIDEWindowService ideWindowService;
+    private IIdeWindowService ideWindowService;
     private ITextViewEditor textViewEditor;
     private IOpenInIdeConfigScopeValidator openInIdeConfigScopeValidator;
     private ILogger logger;
@@ -61,7 +61,7 @@ public class FixSuggestionHandlerTests
         documentNavigator = Substitute.For<IDocumentNavigator>();
         textViewEditor = Substitute.For<ITextViewEditor>();
         openInIdeConfigScopeValidator = Substitute.For<IOpenInIdeConfigScopeValidator>();
-        ideWindowService = Substitute.For<IIDEWindowService>();
+        ideWindowService = Substitute.For<IIdeWindowService>();
         fixSuggestionNotification = Substitute.For<IFixSuggestionNotification>();
         diffViewService = Substitute.For<IDiffViewService>();
 
@@ -150,7 +150,7 @@ public class FixSuggestionHandlerTests
     {
         testSubject.ApplyFixSuggestion(ConfigScopeId, SuggestionId, IdePath, OneChange);
 
-        ideWindowService.Received().BringToFront();
+        Received.InOrder(() => ideWindowService.BringToFront());
     }
 
     [TestMethod]

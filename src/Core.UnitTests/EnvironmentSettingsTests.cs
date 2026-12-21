@@ -149,7 +149,7 @@ namespace SonarLint.VisualStudio.Core.UnitTests
             using (var scope = new EnvironmentVariableScope())
             {
                 scope.SetVariable(EnvironmentSettings.PchGenerationTimeoutEnvVar, envVarValue);
-                new EnvironmentSettings().PCHGenerationTimeoutInMs(PchGenerationDefaultValue).Should().Be(expected);
+                new EnvironmentSettings().PchGenerationTimeoutInMs(PchGenerationDefaultValue).Should().Be(expected);
             }
         }
     }

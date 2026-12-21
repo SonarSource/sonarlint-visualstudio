@@ -38,7 +38,7 @@ public class ConnectedModeSuggestionListenerTests
     private ConnectedModeSuggestionListener testSubject;
     private IConnectedModeUIManager connectedModeUIManager;
     private TestLogger logger;
-    private IIDEWindowService ideWindowService;
+    private IIdeWindowService ideWindowService;
     private IActiveConfigScopeTracker activeConfigScopeTracker;
 
     [TestInitialize]
@@ -46,7 +46,7 @@ public class ConnectedModeSuggestionListenerTests
     {
         noBindingSuggestionNotification = Substitute.For<INoBindingSuggestionNotification>();
         connectedModeUIManager = Substitute.For<IConnectedModeUIManager>();
-        ideWindowService = Substitute.For<IIDEWindowService>();
+        ideWindowService = Substitute.For<IIdeWindowService>();
         logger = new TestLogger();
         activeConfigScopeTracker = Substitute.For<IActiveConfigScopeTracker>();
         testSubject = new ConnectedModeSuggestionListener(activeConfigScopeTracker, connectedModeUIManager, noBindingSuggestionNotification, ideWindowService, logger);
@@ -59,7 +59,7 @@ public class ConnectedModeSuggestionListenerTests
             MefTestHelpers.CreateExport<IActiveConfigScopeTracker>(),
             MefTestHelpers.CreateExport<IConnectedModeUIManager>(),
             MefTestHelpers.CreateExport<ILogger>(),
-            MefTestHelpers.CreateExport<IIDEWindowService>());
+            MefTestHelpers.CreateExport<IIdeWindowService>());
 
     [TestMethod]
     public void MefCtor_IsSingleton() => MefTestHelpers.CheckIsSingletonMefComponent<ConnectedModeSuggestionListener>();

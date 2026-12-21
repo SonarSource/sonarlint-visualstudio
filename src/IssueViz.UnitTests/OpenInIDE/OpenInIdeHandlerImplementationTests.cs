@@ -37,7 +37,7 @@ public class OpenInIdeHandlerImplementationTests
     public void MefCtor_CheckIsExported()
     {
         MefTestHelpers.CheckTypeCanBeImported<OpenInIdeHandlerImplementation, IOpenInIdeHandlerImplementation>(
-            MefTestHelpers.CreateExport<IIDEWindowService>(),
+            MefTestHelpers.CreateExport<IIdeWindowService>(),
             MefTestHelpers.CreateExport<ILocationNavigator>(),
             MefTestHelpers.CreateExport<IOpenInIdeNotification>(),
             MefTestHelpers.CreateExport<IToolWindowService>(),
@@ -282,7 +282,7 @@ public class OpenInIdeHandlerImplementationTests
         out IOpenInIdeConverterImplementation openInIdeConverterImplementation,
         out IOpenInIdeNotification notification,
         out IToolWindowService toolWindowService,
-        out IIDEWindowService ideWindowService,
+        out IIdeWindowService ideWindowService,
         out ILocationNavigator navigator,
         out IIssueSelectionService issueSelectionService)
     {
@@ -293,7 +293,7 @@ public class OpenInIdeHandlerImplementationTests
         openInIdeConverterImplementation = Substitute.For<IOpenInIdeConverterImplementation>();
         toolWindowService = Substitute.For<IToolWindowService>();
         notification = Substitute.For<IOpenInIdeNotification>();
-        ideWindowService = Substitute.For<IIDEWindowService>();
+        ideWindowService = Substitute.For<IIdeWindowService>();
         navigator = Substitute.For<ILocationNavigator>();
         issueSelectionService = Substitute.For<IIssueSelectionService>();
 
