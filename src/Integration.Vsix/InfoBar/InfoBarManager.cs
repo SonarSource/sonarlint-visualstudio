@@ -57,6 +57,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
                 throw new ArgumentNullException(nameof(buttonText));
             }
 
+            threadHandling.ThrowIfNotOnUIThread();
+
             return AttachInfoBarToolWindowImpl(toolWindowGuid, message, imageMoniker, ButtonStyle.Button, buttonText);
         }
 
@@ -72,6 +74,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
                 throw new ArgumentNullException(nameof(buttonTexts));
             }
 
+            threadHandling.ThrowIfNotOnUIThread();
+
             return AttachInfoBarToolWindowImpl(toolWindowGuid, message, imageMoniker, ButtonStyle.Hyperlink, buttonTexts.ToArray());
         }
 
@@ -81,6 +85,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
             {
                 throw new ArgumentNullException(nameof(message));
             }
+
+            threadHandling.ThrowIfNotOnUIThread();
 
             return AttachInfoBarToolWindowImpl(toolWindowGuid, message, imageMoniker);
         }
@@ -166,6 +172,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
 
         private static IVsWindowFrame GetToolWindowFrame(IVsUIShell shell, Guid toolwindowGuid)
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
             Debug.Assert(shell != null);
 
             IVsWindowFrame frame;
@@ -180,6 +187,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
 
         private static bool TryCreateInfoBarUI(IVsInfoBarUIFactory infoBarUIFactory, IVsInfoBar infoBar, out IVsInfoBarUIElement uiElement)
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
             Debug.Assert(infoBar != null);
 
             if (infoBarUIFactory == null)
@@ -195,6 +203,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
 
         private static InfoBarModel CreateModel(string message, IEnumerable<string> buttonTexts, ButtonStyle buttonStyle, SonarLintImageMoniker imageMoniker)
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             var vsImageMoniker = new ImageMoniker { Guid = imageMoniker.Guid, Id = imageMoniker.Id };
 
             var actionItems = buttonTexts.Select(x =>
@@ -210,6 +220,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
 
         private static bool TryGetInfoBarHostFromFrame(IVsWindowFrame frame, out IVsInfoBarHost infoBarHost)
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             object infoBarHostObj;
 
             if (ErrorHandler.Failed(frame.GetProperty((int)__VSFPROPID7.VSFPROPID_InfoBarHost, out infoBarHostObj)))
@@ -224,8 +236,14 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
 
         private bool TryGetMainWindowInfoBarHost(out IVsInfoBarHost infoBarHost)
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             var shell = serviceProvider.GetService(typeof(SVsShell)) as IVsShell;
-            Debug.Assert(shell != null);
+            if (shell == null)
+            {
+                infoBarHost = null;
+                return false;
+            }
 
             shell.GetProperty((int)__VSSPROPID7.VSSPROPID_MainWindowInfoBarHost, out object value);
 
@@ -297,6 +315,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
             #region IVsInfoBarUIEvents
             void IVsInfoBarUIEvents.OnActionItemClicked(IVsInfoBarUIElement infoBarUIElement, IVsInfoBarActionItem actionItem)
             {
+                threadHandling.ThrowIfNotOnUIThread();
+
                 this.ButtonClick?.Invoke(this, new InfoBarButtonClickedEventArgs(actionItem.Text));
             }
 
@@ -312,6 +332,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
             #region Helpers
             private void Advise()
             {
+                threadHandling.ThrowIfNotOnUIThread();
+
                 uint syncCookie;
 
                 Debug.Assert(!this.cookie.HasValue, "Already advised");
@@ -328,6 +350,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
 
             private void Unadvise()
             {
+                threadHandling.ThrowIfNotOnUIThread();
+
                 Debug.Assert(this.cookie.HasValue, "Already unadvised");
 
                 if (ErrorHandler.Succeeded(this.InfoBarUIElement.Unadvise(this.cookie.Value)))
