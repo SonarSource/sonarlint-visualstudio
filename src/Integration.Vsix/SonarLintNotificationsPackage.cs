@@ -94,6 +94,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix
 
         private void PerformUIInitialisation()
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             notificationIcon = new NotificationIndicator { DataContext = notificationIndicatorViewModel };
 
             // The package is now loaded asynchronously, so a solution might have
@@ -107,6 +109,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix
 
         private void OnSolutionBindingChanged(object sender, ActiveSolutionBindingEventArgs binding)
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             SafePerformOpOnUIThread(() => Refresh(binding.Configuration));
         }
 
