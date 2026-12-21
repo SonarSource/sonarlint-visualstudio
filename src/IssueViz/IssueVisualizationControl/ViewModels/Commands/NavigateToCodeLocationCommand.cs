@@ -21,6 +21,7 @@
 using System.ComponentModel.Composition;
 using System.Windows.Input;
 using Microsoft.VisualStudio.PlatformUI;
+using Microsoft.VisualStudio.Threading;
 using SonarLint.VisualStudio.IssueVisualization.Editor;
 using SonarLint.VisualStudio.IssueVisualization.Models;
 
@@ -36,11 +37,17 @@ namespace SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.Vi
     {
         [ImportingConstructor]
         public NavigateToCodeLocationCommand(ILocationNavigator locationNavigator)
+            : this(locationNavigator, Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory)
+        {
+        }
+
+        // For testing
+        internal NavigateToCodeLocationCommand(ILocationNavigator locationNavigator, JoinableTaskFactory joinableTaskFactory)
             : base(parameter =>
             {
                 var locationViz = (IAnalysisIssueLocationVisualization) parameter;
                 locationNavigator.TryNavigate(locationViz);
-            }, parameter => parameter is IAnalysisIssueLocationVisualization, Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory)
+            }, parameter => parameter is IAnalysisIssueLocationVisualization, joinableTaskFactory)
         {
         }
     }

@@ -23,6 +23,7 @@ using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Input;
 using Microsoft.VisualStudio.PlatformUI;
+using Microsoft.VisualStudio.Threading;
 using SonarLint.VisualStudio.Core;
 
 namespace SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.ViewModels.Commands
@@ -37,6 +38,12 @@ namespace SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.Vi
     {
         [ImportingConstructor]
         public NavigateToRuleDescriptionCommand(IEducation educationService)
+            : this(educationService, Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory)
+        {
+        }
+
+        // For testing
+        internal NavigateToRuleDescriptionCommand(IEducation educationService, JoinableTaskFactory joinableTaskFactory)
             : base(parameter =>
                 {
                     var paramObject = parameter as NavigateToRuleDescriptionCommandParam;
@@ -48,7 +55,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.Vi
                 parameter => parameter is NavigateToRuleDescriptionCommandParam s &&
                              !string.IsNullOrEmpty(s.FullRuleKey) &&
                              SonarCompositeRuleId.TryParse(s.FullRuleKey, out var _),
-                Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory)
+                joinableTaskFactory)
         {
         }
     }

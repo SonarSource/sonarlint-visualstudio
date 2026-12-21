@@ -18,6 +18,7 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+using Microsoft.VisualStudio.Threading;
 using Moq;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.ViewModels.Commands;
@@ -118,7 +119,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.IssueVisualization
         private NavigateToRuleDescriptionCommand CreateTestSubject(IEducation educationService = null)
         {
             educationService ??= Mock.Of<IEducation>();
-            return new NavigateToRuleDescriptionCommand(educationService);
+            return new NavigateToRuleDescriptionCommand(educationService, new JoinableTaskContext().Factory);
         }
     }
 }

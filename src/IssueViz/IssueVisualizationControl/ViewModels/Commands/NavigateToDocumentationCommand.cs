@@ -21,6 +21,7 @@
 using System.ComponentModel.Composition;
 using System.Windows.Input;
 using Microsoft.VisualStudio.PlatformUI;
+using Microsoft.VisualStudio.Threading;
 using SonarLint.VisualStudio.IssueVisualization.Helpers;
 
 namespace SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.ViewModels.Commands
@@ -35,7 +36,13 @@ namespace SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.Vi
     {
         [ImportingConstructor]
         public NavigateToDocumentationCommand(IShowInBrowserService showInBrowserService)
-            : base(parameter => showInBrowserService.ShowDocumentation(), parameter => true, Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory)
+            : this(showInBrowserService, Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory)
+        {
+        }
+
+        // For testing
+        internal NavigateToDocumentationCommand(IShowInBrowserService showInBrowserService, JoinableTaskFactory joinableTaskFactory)
+            : base(parameter => showInBrowserService.ShowDocumentation(), parameter => true, joinableTaskFactory)
         {
         }
     }

@@ -18,6 +18,7 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+using Microsoft.VisualStudio.Threading;
 using SonarLint.VisualStudio.ConnectedMode;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Binding;
@@ -50,7 +51,7 @@ public class NotificationIndicatorViewModelTests
         activeSolutionBoundTracker = Substitute.For<IActiveSolutionBoundTracker>();
         serverConnectionsRepositoryAdapter = Substitute.For<IServerConnectionsRepositoryAdapter>();
         threadHandling = new NoOpThreadHandler();
-        testSubject = new NotificationIndicatorViewModel(smartNotificationService, browserService, activeSolutionBoundTracker, serverConnectionsRepositoryAdapter, threadHandling, timer);
+        testSubject = new NotificationIndicatorViewModel(smartNotificationService, browserService, activeSolutionBoundTracker, serverConnectionsRepositoryAdapter, threadHandling, timer, new JoinableTaskContext().Factory);
     }
 
     [TestMethod]
@@ -177,7 +178,7 @@ public class NotificationIndicatorViewModelTests
     {
         var mockThreadHandling = Substitute.For<IThreadHandling>();
         var notificationViewModel
-            = new NotificationIndicatorViewModel(smartNotificationService, browserService, activeSolutionBoundTracker, serverConnectionsRepositoryAdapter, mockThreadHandling, timer);
+            = new NotificationIndicatorViewModel(smartNotificationService, browserService, activeSolutionBoundTracker, serverConnectionsRepositoryAdapter, mockThreadHandling, timer, new JoinableTaskContext().Factory);
         notificationViewModel.IsIconVisible = true;
         RaiseBindingChangedWithSmartNotificationsEnabled(notificationViewModel, true);
 
