@@ -274,6 +274,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
                 this.Host = host;
                 this.InfoBarUIElement = uiElement;
 
+                threadHandling.ThrowIfNotOnUIThread();
                 this.Advise();
             }
 
@@ -322,6 +323,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.InfoBar
 
             void IVsInfoBarUIEvents.OnClosed(IVsInfoBarUIElement infoBarUIElement)
             {
+                threadHandling.ThrowIfNotOnUIThread();
                 this.Unadvise();
                 this.isClosed = true;
 
