@@ -43,6 +43,6 @@ namespace SonarLint.VisualStudio.SLCore.Listener.Credentials
         }
 
         [JsonConverter(typeof(EitherJsonConverter<TokenDto, UsernamePasswordDto>))]
-        public Either<TokenDto, UsernamePasswordDto> credentials { get; }
+        public Either<TokenDto, UsernamePasswordDto>? credentials { get; }
     }
 }

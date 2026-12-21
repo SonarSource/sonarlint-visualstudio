@@ -26,7 +26,7 @@ namespace SonarLint.VisualStudio.SLCore.NodeJS.Notifications
 {
     public interface IUnsupportedNodeVersionNotificationService
     {
-        void Show(string languageName, string minVersion, string currentVersion = null);
+        void Show(string languageName, string minVersion, string? currentVersion = null);
     }
 
     [Export(typeof(IUnsupportedNodeVersionNotificationService))]
@@ -49,7 +49,7 @@ namespace SonarLint.VisualStudio.SLCore.NodeJS.Notifications
             this.browserService = browserService;
         }
 
-        public void Show(string languageName, string minVersion, string currentVersion = null)
+        public void Show(string languageName, string minVersion, string? currentVersion = null)
         {
             notificationService.ShowNotification(new VisualStudio.Core.Notifications.Notification(
                 id: NotificationId,

@@ -24,7 +24,7 @@ using Newtonsoft.Json;
 
 namespace SonarLint.VisualStudio.SLCore.Listener.Http;
 
-public record ProxyDto(ProxyType type, string hostname, int port)
+public record ProxyDto(ProxyType type, string? hostname, int port)
 {
     public static readonly ProxyDto NO_PROXY = new(ProxyType.DIRECT, null, 0);
 }

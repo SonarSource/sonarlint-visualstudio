@@ -35,7 +35,7 @@ public interface IRpcDebugger
 [PartCreationPolicy(CreationPolicy.Shared)]
 internal class RpcDebugger : IRpcDebugger
 {
-    private readonly StreamWriter streamWriter;
+    private readonly StreamWriter? streamWriter;
 
     [ImportingConstructor]
     public RpcDebugger() : this(new FileSystem(), DateTime.Now)
