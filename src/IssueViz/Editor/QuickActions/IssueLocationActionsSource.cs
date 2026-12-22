@@ -28,6 +28,7 @@ using Microsoft.VisualStudio.Shell.Interop;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Tagging;
+using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Infrastructure.VS;
 using SonarLint.VisualStudio.IssueVisualization.Editor.LocationTagging;
 using SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging;
@@ -44,18 +45,21 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.QuickActions
         private readonly IIssueSelectionService selectionService;
         private readonly ITagAggregator<IIssueLocationTag> issueLocationsTagAggregator;
         private readonly ITagAggregator<ISelectedIssueLocationTag> selectedIssueLocationsTagAggregator;
+        private readonly IThreadHandling threadHandling;
 
         public IssueLocationActionsSource(
             ILightBulbBroker lightBulbBroker,
             IVsUIShell vsUiShell,
             IBufferTagAggregatorFactoryService bufferTagAggregatorFactoryService,
             ITextView textView,
-            IIssueSelectionService selectionService)
+            IIssueSelectionService selectionService,
+            IThreadHandling threadHandling)
         {
             this.lightBulbBroker = lightBulbBroker;
             this.vsUiShell = vsUiShell;
             this.textView = textView;
             this.selectionService = selectionService;
+            this.threadHandling = threadHandling;
 
             issueLocationsTagAggregator = bufferTagAggregatorFactoryService.CreateTagAggregator<IIssueLocationTag>(textView.TextBuffer);
             issueLocationsTagAggregator.TagsChanged += TagAggregator_TagsChanged;
@@ -97,7 +101,11 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.QuickActions
 
         public Task<bool> HasSuggestedActionsAsync(ISuggestedActionCategorySet requestedActionCategories, SnapshotSpan range, CancellationToken cancellationToken)
         {
-            return Task.FromResult(IsOnIssueWithSecondaryLocations(range, out _) || IsOnSelectedVisualizationWithSecondaries(range));
+            return threadHandling.RunOnBackgroundThread(() =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                return Task.FromResult(IsOnIssueWithSecondaryLocations(range, out _) || IsOnSelectedVisualizationWithSecondaries(range));
+            });
         }
 
         private bool IsOnIssueWithSecondaryLocations(SnapshotSpan range, out IEnumerable<IAnalysisIssueVisualization> issuesWithSecondaryLocations)
