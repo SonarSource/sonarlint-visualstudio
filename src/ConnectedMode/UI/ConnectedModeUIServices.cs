@@ -27,7 +27,7 @@ public interface IConnectedModeUIServices
 {
     public IBrowserService BrowserService { get; }
     public IMessageBox MessageBox { get; }
-    public IIDEWindowService IdeWindowService { get; }
+    public IIdeWindowService IdeWindowService { get; }
 }
 
 [Export(typeof(IConnectedModeUIServices))]
@@ -36,10 +36,10 @@ public interface IConnectedModeUIServices
 public class ConnectedModeUIServices(
     IBrowserService browserService,
     IMessageBox messageBox,
-    IIDEWindowService ideWindowService)
+    IIdeWindowService ideWindowService)
     : IConnectedModeUIServices
 {
     public IBrowserService BrowserService { get; } = browserService;
     public IMessageBox MessageBox { get; } = messageBox;
-    public IIDEWindowService IdeWindowService { get; } = ideWindowService;
+    public IIdeWindowService IdeWindowService { get; } = ideWindowService;
 }

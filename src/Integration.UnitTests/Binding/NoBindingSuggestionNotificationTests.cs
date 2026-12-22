@@ -35,7 +35,7 @@ public class NoBindingSuggestionNotificationTests
     private NoBindingSuggestionNotification testSubject;
     private INotificationService notificationService;
     private IActiveSolutionBoundTracker activeSolutionBoundTracker;
-    private IIDEWindowService ideWindowService;
+    private IIdeWindowService ideWindowService;
     private IConnectedModeUIManager connectedModeManager;
     private IBrowserService browserService;
 
@@ -44,7 +44,7 @@ public class NoBindingSuggestionNotificationTests
     {
         notificationService = Substitute.For<INotificationService>();
         activeSolutionBoundTracker = Substitute.For<IActiveSolutionBoundTracker>();
-        ideWindowService = Substitute.For<IIDEWindowService>();
+        ideWindowService = Substitute.For<IIdeWindowService>();
         connectedModeManager = Substitute.For<IConnectedModeUIManager>();
         browserService = Substitute.For<IBrowserService>();
         testSubject = new NoBindingSuggestionNotification(notificationService, activeSolutionBoundTracker, ideWindowService, connectedModeManager, browserService);
@@ -55,7 +55,7 @@ public class NoBindingSuggestionNotificationTests
         MefTestHelpers.CheckTypeCanBeImported<NoBindingSuggestionNotification, INoBindingSuggestionNotification>(
             MefTestHelpers.CreateExport<INotificationService>(),
             MefTestHelpers.CreateExport<IActiveSolutionBoundTracker>(),
-            MefTestHelpers.CreateExport<IIDEWindowService>(),
+            MefTestHelpers.CreateExport<IIdeWindowService>(),
             MefTestHelpers.CreateExport<IConnectedModeUIManager>(),
             MefTestHelpers.CreateExport<IBrowserService>());
 
@@ -66,7 +66,7 @@ public class NoBindingSuggestionNotificationTests
     {
         testSubject.Show(ProjectKey, isSonarCloud);
 
-        ideWindowService.Received().BringToFront();
+        ideWindowService.ReceivedCalls().Should().Contain(call => call.GetMethodInfo().Name == nameof(IIdeWindowService.BringToFront));
     }
 
     [TestMethod]
