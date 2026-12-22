@@ -94,7 +94,10 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.ErrorTagging
                 Foreground = GetVsThemedColor(EnvironmentColors.SystemCaptionTextBrushKey)
             };
 
+#pragma warning disable S2696
+            // The shared counter deliberately records tooltip creation across provider instances for diagnostic logging.
             instanceCount++;
+#pragma warning restore S2696
             logger.LogVerbose($"[ErrorTagTooltipProvider] tooltip instance count: {instanceCount}");
 
             return content;

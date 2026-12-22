@@ -48,7 +48,10 @@ namespace SonarLint.VisualStudio.Integration.Vsix
 
         #region ICommand methods
 
+#pragma warning disable CS0067
+        // The command interface requires the event, and an always-enabled command has no change to report.
         public event EventHandler CanExecuteChanged;
+#pragma warning restore CS0067
 
         public bool CanExecute(object parameter) => true;
 
