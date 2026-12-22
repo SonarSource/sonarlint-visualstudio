@@ -150,7 +150,7 @@ public class FixSuggestionHandlerTests
     {
         testSubject.ApplyFixSuggestion(ConfigScopeId, SuggestionId, IdePath, OneChange);
 
-        ideWindowService.ReceivedCalls().Should().Contain(call => call.GetMethodInfo().Name == nameof(IIdeWindowService.BringToFront));
+        VerifyWindowBroughtToFront();
     }
 
     [TestMethod]
@@ -293,6 +293,8 @@ public class FixSuggestionHandlerTests
     private static string GetAbsolutePathOfFile(string idePath) => Path.Combine(ConfigurationScopeRoot, idePath);
 
     private void VerifyFixSuggestionNotApplied() => fixSuggestionNotification.Received(1).UnableToLocateIssue(Arg.Is<string>(msg => msg == GetAbsolutePathOfFile(IdePath)));
+
+    private void VerifyWindowBroughtToFront() => ideWindowService.Received().BringToFront();
 
     private void MockDiffViewWitAcceptedChanges(IEnumerable<FixSuggestionChange> changes, List<FixSuggestionChange> acceptedChanges)
     {
