@@ -47,10 +47,13 @@ namespace SonarLint.VisualStudio.Integration.Helpers
             var sonarLintOutputPane = VsShellUtils.GetOrCreateSonarLintOutputPane(serviceProvider);
             Debug.Assert(sonarLintOutputPane != null, "Failed to create SonarLint pane");
 
+#pragma warning disable S2589
+            // Release builds omit the debug assertion, so the null guard still handles a failed attempt to create the output pane.
             if (sonarLintOutputPane == null)
             {
                 return;
             }
+#pragma warning restore S2589
 
             var hr = sonarLintOutputPane.Activate();
             Debug.Assert(ErrorHandler.Succeeded(hr), "Failed to activate SonarLint pane: " + hr);
