@@ -40,13 +40,14 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
 
         public StatusBarReanalysisProgressHandler(IVsStatusbar statusBar, ILogger logger)
         {
+            this.logger = logger;
+
             if (statusBar == null)
             {
                 return; // no point in doing anything if we don't have a status bar
             }
 
             this.statusBar = statusBar;
-            this.logger = logger;
         }
 
         public void Report(JobRunnerProgress value)
@@ -68,7 +69,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
             }
             catch (Exception ex) when (!ErrorHandler.IsCriticalException(ex))
             {
-                logger.WriteLine(AnalysisStrings.ReanalysisStatusBar_Error, ex.Message);
+                logger?.WriteLine(AnalysisStrings.ReanalysisStatusBar_Error, ex.Message);
             }
         }
 
