@@ -31,7 +31,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.Security.Hotspots
 {
     [Export(typeof(IHotspotSolutionClosedHandler))]
     [PartCreationPolicy(CreationPolicy.Shared)]
-    public sealed class HotspotSolutionClosedHandler : IHotspotSolutionClosedHandler, IDisposable
+    internal sealed class HotspotSolutionClosedHandler : IHotspotSolutionClosedHandler, IDisposable
     {
         private readonly ILocalHotspotsStoreUpdater localHotspotsStore;
         private readonly IActiveSolutionBoundTracker activeSolutionBoundTracker;
