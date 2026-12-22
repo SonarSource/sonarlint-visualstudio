@@ -34,6 +34,8 @@ public class SonarLintXmlProviderTests
     private static readonly RoslynRuleConfiguration RuleWithoutParameters = CreateRuleConfig("rule1");
     private static readonly RoslynRuleConfiguration RuleWithParameters = CreateRuleConfig("rule2", parameters: new Dictionary<string, string> { { "param1", "paramValue1" }, { "param2", "paramValue2" } });
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestInitialize]
     public void TestInitialize()
     {
@@ -57,7 +59,7 @@ public class SonarLintXmlProviderTests
 
         result.Should().NotBeNull();
         result.Path.Should().Be(Path.Combine(Path.GetTempPath(), "SonarLint.xml"));
-        result.GetText().ToString().Should().Be(SerializedXml);
+        result.GetText(TestContext.CancellationToken).ToString().Should().Be(SerializedXml);
         sonarLintConfigurationXmlSerializer.Received(1).Serialize(Arg.Any<SonarLintConfiguration>());
     }
 
