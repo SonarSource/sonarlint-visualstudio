@@ -34,8 +34,8 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.Helpers
     public class IDEWindowServiceTests
     {
         private readonly IntPtr ValidHandle = new IntPtr(123);
-        private readonly WindowPlacement Minimized = new WindowPlacement { showCmd = NativeMethods.SW_SHOWMINIMIZED };
-        private readonly WindowPlacement NotMinimized = new WindowPlacement { showCmd = 0 };
+        private readonly WINDOWPLACEMENT Minimized = new WINDOWPLACEMENT { showCmd = NativeMethods.SW_SHOWMINIMIZED };
+        private readonly WINDOWPLACEMENT NotMinimized = new WINDOWPLACEMENT { showCmd = 0 };
 
         private Mock<INativeMethods> nativeMock;
         private Mock<ICurrentProcess> processMock;
@@ -76,7 +76,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.Helpers
         {
             var testSubject = new IdeWindowService(nativeMock.Object, processMock.Object, logger);
 
-            SetGetPlacementResponse(false, new WindowPlacement());
+            SetGetPlacementResponse(false, new WINDOWPLACEMENT());
 
             // Act
             testSubject.BringToFront();
@@ -130,18 +130,18 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.Helpers
         }
 
         private void CheckGetPlacementIsCalled() =>
-            nativeMock.Verify(x => x.GetWindowPlacement(ValidHandle, ref It.Ref<WindowPlacement>.IsAny), Times.Once);
+            nativeMock.Verify(x => x.GetWindowPlacement(ValidHandle, ref It.Ref<WINDOWPLACEMENT>.IsAny), Times.Once);
 
         // Delegate required to enable setting ref parameter in the mock
-        private delegate bool GetWindowPlacementDelegate(IntPtr hwnd, ref WindowPlacement placement);
+        private delegate bool GetWindowPlacementDelegate(IntPtr hwnd, ref WINDOWPLACEMENT placement);
 
         private void SetCurrentMainWindowHandleResponse(IntPtr handle) =>
             processMock.Setup(x => x.GetMainWindowHandle()).Returns(handle);
 
-        private void SetGetPlacementResponse(bool result, WindowPlacement placementToReturn)
+        private void SetGetPlacementResponse(bool result, WINDOWPLACEMENT placementToReturn)
         {
-            nativeMock.Setup(x => x.GetWindowPlacement(It.IsAny<IntPtr>(), ref It.Ref<WindowPlacement>.IsAny))
-                .Returns(new GetWindowPlacementDelegate((IntPtr _, ref WindowPlacement placement) =>
+            nativeMock.Setup(x => x.GetWindowPlacement(It.IsAny<IntPtr>(), ref It.Ref<WINDOWPLACEMENT>.IsAny))
+                .Returns(new GetWindowPlacementDelegate((IntPtr _, ref WINDOWPLACEMENT placement) =>
                     {
                         placement = placementToReturn;
                         return result;

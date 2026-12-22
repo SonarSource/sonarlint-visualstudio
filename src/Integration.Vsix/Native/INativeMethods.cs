@@ -34,7 +34,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Native
 
         bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
-        bool GetWindowPlacement(IntPtr hWnd, ref WindowPlacement lpwndpl);
+        bool GetWindowPlacement(IntPtr hWnd, ref WINDOWPLACEMENT lpwndpl);
     }
 
     // Passthrough-implementation of the interface
@@ -50,7 +50,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Native
 
         public int SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam) => NativeMethodDeclarations.SendMessage(hWnd, Msg, wParam, lParam);
 
-        public bool GetWindowPlacement(IntPtr hWnd, ref WindowPlacement lpwndpl) => NativeMethodDeclarations.GetWindowPlacement(hWnd, ref lpwndpl);
+        public bool GetWindowPlacement(IntPtr hWnd, ref WINDOWPLACEMENT lpwndpl) => NativeMethodDeclarations.GetWindowPlacement(hWnd, ref lpwndpl);
 
         public bool SetForegroundWindow(IntPtr hWnd) => NativeMethodDeclarations.SetForegroundWindow(hWnd);
 
@@ -75,12 +75,14 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Native
 
             [DllImport("user32.dll", SetLastError = true)]
             [return: MarshalAs(UnmanagedType.Bool)]
-            public static extern bool GetWindowPlacement(IntPtr hWnd, ref WindowPlacement lpwndpl);
+            public static extern bool GetWindowPlacement(IntPtr hWnd, ref WINDOWPLACEMENT lpwndpl);
         }
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public struct WindowPlacement
+#pragma warning disable S101 // "Rename struct to match Pascal case naming rules" - the name mirrors the Win32 WINDOWPLACEMENT structure
+    public struct WINDOWPLACEMENT
+#pragma warning restore S101
     {
         public uint length;
         public uint flags;
