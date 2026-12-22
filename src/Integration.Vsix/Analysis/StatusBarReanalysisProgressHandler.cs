@@ -23,7 +23,6 @@ using System.Diagnostics;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 using SonarLint.VisualStudio.Core;
-using SonarLint.VisualStudio.Infrastructure.VS;
 
 using ErrorHandler = Microsoft.VisualStudio.ErrorHandler;
 
@@ -40,10 +39,10 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
         private readonly IVsStatusbar statusBar;
         private uint pwdCookie;
 
-        public StatusBarReanalysisProgressHandler(IVsStatusbar statusBar, ILogger logger, IThreadHandling threadHandling = null)
+        public StatusBarReanalysisProgressHandler(IVsStatusbar statusBar, ILogger logger, IThreadHandling threadHandling)
         {
             this.logger = logger;
-            this.threadHandling = threadHandling ?? ThreadHandling.Instance;
+            this.threadHandling = threadHandling;
 
             if (statusBar == null)
             {

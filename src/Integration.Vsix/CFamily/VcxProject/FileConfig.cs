@@ -30,10 +30,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix.CFamily.VcxProject
     internal class FileConfig : IFileConfig
     {
         [ExcludeFromCodeCoverage]
-        public static FileConfig TryGet(ILogger logger, ProjectItem dteProjectItem, string absoluteFilePath, IFileSystem fileSystem, IThreadHandling threadHandling)
+        public static FileConfig TryGet(ILogger logger, ProjectItem dteProjectItem, string absoluteFilePath, IFileSystem fileSystem)
         {
-            threadHandling.ThrowIfNotOnUIThread();
-
             if (!(dteProjectItem.ContainingProject.Object is VCProject vcProject) ||
                 !(dteProjectItem.Object is VCFile vcFile))
             {
