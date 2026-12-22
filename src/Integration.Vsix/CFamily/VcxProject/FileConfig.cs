@@ -22,7 +22,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.IO.Abstractions;
 using EnvDTE;
-using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.VCProjectEngine;
 using SonarLint.VisualStudio.Core;
 
@@ -31,9 +30,9 @@ namespace SonarLint.VisualStudio.Integration.Vsix.CFamily.VcxProject
     internal class FileConfig : IFileConfig
     {
         [ExcludeFromCodeCoverage]
-        public static FileConfig TryGet(ILogger logger, ProjectItem dteProjectItem, string absoluteFilePath, IFileSystem fileSystem)
+        public static FileConfig TryGet(ILogger logger, ProjectItem dteProjectItem, string absoluteFilePath, IFileSystem fileSystem, IThreadHandling threadHandling)
         {
-            ThreadHelper.ThrowIfNotOnUIThread();
+            threadHandling.ThrowIfNotOnUIThread();
 
             if (!(dteProjectItem.ContainingProject.Object is VCProject vcProject) ||
                 !(dteProjectItem.Object is VCFile vcFile))

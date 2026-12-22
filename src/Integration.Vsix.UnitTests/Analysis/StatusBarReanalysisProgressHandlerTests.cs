@@ -47,28 +47,28 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis.UnitTests
         public void LifeCycle()
         {
             // Arrange
-            var progressHandler = new StatusBarReanalysisProgressHandler(dummyStatusBar, logger, threadHandling);
+            var testSubject = new StatusBarReanalysisProgressHandler(dummyStatusBar, logger, threadHandling);
 
             // 1. Initial request
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Running, 0, 2);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Running, 0, 2);
             dummyStatusBar.CheckLastCallWasSetupCall(0, 2);
 
             // 2a. Progress updates
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Running, 1, 2);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Running, 1, 2);
             dummyStatusBar.CheckLastCallWasInProgressCall(1, 2);
 
             // 2b. Progress updates
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Running, 2, 2);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Running, 2, 2);
             dummyStatusBar.CheckLastCallWasInProgressCall(2, 2);
 
             // 3. Finished -> clean up and reset the statusbar
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Finished, 111, 222);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Finished, 111, 222);
 
             dummyStatusBar.CheckLastCallWasCleanup();
             dummyStatusBar.ProgressCallCount.Should().Be(4);
 
             // 4. Dispose - should be a no-op in this case
-            progressHandler.Dispose();
+            testSubject.Dispose();
             dummyStatusBar.ProgressCallCount.Should().Be(4); // status bar should not be called since already cleaned up
         }
 
@@ -76,28 +76,28 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis.UnitTests
         public void LifeCycle_Dispose_ClearsStatusBar()
         {
             // Arrange
-            var progressHandler = new StatusBarReanalysisProgressHandler(dummyStatusBar, logger, threadHandling);
+            var testSubject = new StatusBarReanalysisProgressHandler(dummyStatusBar, logger, threadHandling);
 
             // 1. Initial request
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Running, 0, 1000);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Running, 0, 1000);
             dummyStatusBar.CheckLastCallWasSetupCall(0, 1000);
 
             // 2. Progress updates
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Running, 100, 1000);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Running, 100, 1000);
             dummyStatusBar.CheckLastCallWasInProgressCall(100, 1000);
 
             dummyStatusBar.ProgressCallCount.Should().Be(2);
 
             // 3. Dispose
-            progressHandler.Dispose();
+            testSubject.Dispose();
 
             dummyStatusBar.CheckLastCallWasCleanup();
             dummyStatusBar.ProgressCallCount.Should().Be(3);
 
             // 4. Any further notifications should be ignored
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Running, 111, 222);
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Faulted, 333, 444);
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Finished, 555, 666);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Running, 111, 222);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Faulted, 333, 444);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Finished, 555, 666);
             dummyStatusBar.ProgressCallCount.Should().Be(3); // no further calls
         }
 
@@ -105,27 +105,27 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis.UnitTests
         public void LifeCycle_ProgressStateFaulted_ClearsStatusBar()
         {
             // Arrange
-            var progressHandler = new StatusBarReanalysisProgressHandler(dummyStatusBar, logger, threadHandling);
+            var testSubject = new StatusBarReanalysisProgressHandler(dummyStatusBar, logger, threadHandling);
 
             // 1. Initial request
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Running, 0, 1000);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Running, 0, 1000);
             dummyStatusBar.CheckLastCallWasSetupCall(0, 1000);
 
             // 2. Progress updates
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Running, 100, 1000);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Running, 100, 1000);
             dummyStatusBar.CheckLastCallWasInProgressCall(100, 1000);
 
             dummyStatusBar.ProgressCallCount.Should().Be(2);
 
             // 3. Report a fault -  should cause statusbar cleanup
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Faulted, 100, 1000);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Faulted, 100, 1000);
 
             dummyStatusBar.CheckLastCallWasCleanup();
             dummyStatusBar.ProgressCallCount.Should().Be(3);
 
             // 4. Any further notifications should be ignored
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Running, 111, 222);
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Finished, 555, 666);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Running, 111, 222);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Finished, 555, 666);
             dummyStatusBar.ProgressCallCount.Should().Be(3); // no further calls
         }
 
@@ -140,10 +140,10 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis.UnitTests
                 throw new InvalidOperationException("xxx");
             };
 
-            var progressHandler = new StatusBarReanalysisProgressHandler(dummyStatusBar, logger, threadHandling);
+            var testSubject = new StatusBarReanalysisProgressHandler(dummyStatusBar, logger, threadHandling);
 
             // Act and Assert: exception should be suppressed
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Running, 0, 1000);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Running, 0, 1000);
             opExecuted.Should().BeTrue();
 
             logger.AssertPartialOutputStringExists("xxx");
@@ -155,12 +155,12 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis.UnitTests
             // Arrange
             dummyStatusBar.ProgressOperation = () => throw new StackOverflowException("xxx");
 
-            var progressHandler = new StatusBarReanalysisProgressHandler(dummyStatusBar, logger, threadHandling);
+            var testSubject = new StatusBarReanalysisProgressHandler(dummyStatusBar, logger, threadHandling);
 
             // Act and Assert: exception should not be suppressed
             dummyStatusBar.ProgressOperation = () => throw new StackOverflowException("xxx");
 
-            Action act = () => ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Running, 1, 2);
+            Action act = () => ReportProgress(testSubject, JobRunnerProgress.RunnerState.Running, 1, 2);
             act.Should().Throw<StackOverflowException>().And.Message.Should().Be("xxx");
 
             logger.AssertPartialOutputStringDoesNotExist("xxx");
@@ -169,9 +169,9 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis.UnitTests
         [TestMethod]
         public void Report_ChecksIsOnUIThread()
         {
-            var progressHandler = new StatusBarReanalysisProgressHandler(dummyStatusBar, logger, threadHandling);
+            var testSubject = new StatusBarReanalysisProgressHandler(dummyStatusBar, logger, threadHandling);
 
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Running, 0, 1);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Running, 0, 1);
 
             threadHandling.Received().ThrowIfNotOnUIThread();
         }
@@ -180,9 +180,9 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis.UnitTests
         public void Report_NotOnUIThread_ExceptionSuppressedAndStatusBarNotUpdated()
         {
             threadHandling.When(x => x.ThrowIfNotOnUIThread()).Do(_ => throw new InvalidOperationException("not on UI thread"));
-            var progressHandler = new StatusBarReanalysisProgressHandler(dummyStatusBar, logger, threadHandling);
+            var testSubject = new StatusBarReanalysisProgressHandler(dummyStatusBar, logger, threadHandling);
 
-            ReportProgress(progressHandler, JobRunnerProgress.RunnerState.Running, 0, 1);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Running, 0, 1);
 
             dummyStatusBar.ProgressCallCount.Should().Be(0);
             logger.AssertPartialOutputStringExists("not on UI thread");

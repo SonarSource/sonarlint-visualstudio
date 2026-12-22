@@ -19,8 +19,8 @@
  */
 
 using System.ComponentModel.Composition;
-using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.VCProjectEngine;
+using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.CFamily;
 
 namespace SonarLint.VisualStudio.Integration.Vsix.CFamily.VcxProject
@@ -30,16 +30,18 @@ namespace SonarLint.VisualStudio.Integration.Vsix.CFamily.VcxProject
     internal class VcxProjectTypeIndicator : IVcxProjectTypeIndicator
     {
         private readonly IProjectSystemHelper projectSystemHelper;
+        private readonly IThreadHandling threadHandling;
 
         [ImportingConstructor]
-        public VcxProjectTypeIndicator(IProjectSystemHelper projectSystemHelper)
+        public VcxProjectTypeIndicator(IProjectSystemHelper projectSystemHelper, IThreadHandling threadHandling)
         {
             this.projectSystemHelper = projectSystemHelper;
+            this.threadHandling = threadHandling;
         }
 
         public VcxProjectTypesResult GetProjectTypes()
         {
-            ThreadHelper.ThrowIfNotOnUIThread();
+            threadHandling.ThrowIfNotOnUIThread();
 
             bool hasAnalyzableVcxProjects = false;
             bool hasNonAnalyzableVcxProjects = false;

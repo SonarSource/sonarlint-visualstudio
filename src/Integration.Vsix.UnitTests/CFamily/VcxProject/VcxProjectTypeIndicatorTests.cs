@@ -21,10 +21,10 @@
 using System.Linq;
 using EnvDTE;
 using FluentAssertions;
-using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.VisualStudio.VCProjectEngine;
 using Moq;
+using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.CFamily;
 using SonarLint.VisualStudio.Integration.Vsix.CFamily.VcxProject;
 using SonarLint.VisualStudio.TestInfrastructure;
@@ -32,20 +32,32 @@ using SonarLint.VisualStudio.TestInfrastructure;
 namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
 {
     [TestClass]
-    [DoNotParallelize]
     public class VcxProjectTypeIndicatorTests
     {
+        private IThreadHandling threadHandling;
+
         [TestInitialize]
         public void TestInitialize()
         {
-            SonarLint.VisualStudio.TestInfrastructure.ThreadHelper.SetCurrentThreadAsUIThread();
+            threadHandling = Substitute.For<IThreadHandling>();
         }
 
         [TestMethod]
         public void MefCtor_CheckIsExported()
         {
             MefTestHelpers.CheckTypeCanBeImported<VcxProjectTypeIndicator, IVcxProjectTypeIndicator>(
-                MefTestHelpers.CreateExport<IProjectSystemHelper>());
+                MefTestHelpers.CreateExport<IProjectSystemHelper>(),
+                MefTestHelpers.CreateExport<IThreadHandling>());
+        }
+
+        [TestMethod]
+        public void GetProjectTypes_ChecksIsOnUIThread()
+        {
+            var testSubject = CreateTestSubject();
+
+            testSubject.GetProjectTypes();
+
+            threadHandling.Received(1).ThrowIfNotOnUIThread();
         }
 
         [TestMethod]
@@ -169,7 +181,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.CFamily.VcxProject
             var projectSystemHelper = new Mock<IProjectSystemHelper>();
             projectSystemHelper.Setup(x => x.GetSolutionProjects()).Returns(projects);
 
-            return new VcxProjectTypeIndicator(projectSystemHelper.Object);
+            return new VcxProjectTypeIndicator(projectSystemHelper.Object, threadHandling);
         }
     }
 }
