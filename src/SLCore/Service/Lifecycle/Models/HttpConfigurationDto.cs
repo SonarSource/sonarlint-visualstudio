@@ -22,20 +22,8 @@ namespace SonarLint.VisualStudio.SLCore.Service.Lifecycle;
 
 public record HttpConfigurationDto(SslConfigurationDto sslConfiguration);
 
-// the following fields are left as defaults:
-
-// private final Duration connectTimeout;
-// private final Duration socketTimeout;
-// private final Duration connectionRequestTimeout;
-// private final Duration responseTimeout;
+// The following timeout fields are left as defaults: connect timeout, socket timeout, connection request timeout and response timeout.
 
 public record SslConfigurationDto;
 
-// the following fields are left as defaults:
-
-// private final Path trustStorePath;
-// private final String trustStorePassword;
-// private final String trustStoreType;
-// private final Path keyStorePath;
-// private final String keyStorePassword;
-// private final String keyStoreType;
+// The following fields are left as defaults: trust store path, trust store password, trust store type, key store path, key store password and key store type.
