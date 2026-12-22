@@ -27,6 +27,7 @@ using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Tagging;
 using Moq;
+using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Infrastructure.VS;
 using SonarLint.VisualStudio.IssueVisualization.Editor.LocationTagging;
 using SonarLint.VisualStudio.IssueVisualization.Editor.QuickActions;
@@ -47,7 +48,8 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.QuickAction
                 MefTestHelpers.CreateExport<IVsUIServiceOperation>(),
                 MefTestHelpers.CreateExport<IBufferTagAggregatorFactoryService>(),
                 MefTestHelpers.CreateExport<IIssueSelectionService>(),
-                MefTestHelpers.CreateExport<ILightBulbBroker>());
+                MefTestHelpers.CreateExport<ILightBulbBroker>(),
+                MefTestHelpers.CreateExport<IThreadHandling>());
         }
 
         [TestMethod]
@@ -57,9 +59,10 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.QuickAction
             var bufferTagAggregatorFactoryService = new Mock<IBufferTagAggregatorFactoryService>();
             var issueSelectionService = new Mock<IIssueSelectionService>();
             var lightBulbBroker = new Mock<ILightBulbBroker>();
+            var threadHandling = new Mock<IThreadHandling>();
 
             _ = new IssueLocationActionsSourceProvider(serviceOp.Object, bufferTagAggregatorFactoryService.Object,
-                issueSelectionService.Object, lightBulbBroker.Object);
+                issueSelectionService.Object, lightBulbBroker.Object, threadHandling.Object);
 
             // The MEF constructor should be free-threaded, which it will be if
             // it doesn't make any external calls.
@@ -67,6 +70,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.QuickAction
             bufferTagAggregatorFactoryService.Invocations.Should().BeEmpty();
             issueSelectionService.Invocations.Should().BeEmpty();
             lightBulbBroker.Invocations.Should().BeEmpty();
+            threadHandling.Invocations.Should().BeEmpty();
         }
 
         [TestMethod]
@@ -127,8 +131,9 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.QuickAction
             var selectionService = Mock.Of<IIssueSelectionService>();
             var serviceOp = CreateServiceOperation(Mock.Of<IVsUIShell>());
             var lightBulbBroker = Mock.Of<ILightBulbBroker>();
+            var threadHandling = Mock.Of<IThreadHandling>();
 
-            return new IssueLocationActionsSourceProvider(serviceOp, bufferTagAggregatorFactoryService.Object, selectionService, lightBulbBroker);
+            return new IssueLocationActionsSourceProvider(serviceOp, bufferTagAggregatorFactoryService.Object, selectionService, lightBulbBroker, threadHandling);
         }
     }
 }

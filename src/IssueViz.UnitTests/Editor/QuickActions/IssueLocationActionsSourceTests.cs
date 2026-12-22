@@ -34,6 +34,7 @@ using SonarLint.VisualStudio.IssueVisualization.Editor.QuickActions;
 using SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging;
 using SonarLint.VisualStudio.IssueVisualization.Models;
 using SonarLint.VisualStudio.IssueVisualization.Selection;
+using SonarLint.VisualStudio.TestInfrastructure;
 using static SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.Common.TaggerTestHelper;
 
 namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.QuickActions
@@ -355,7 +356,8 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.QuickAction
             ITagAggregator<IIssueLocationTag> issueLocationsTagAggregator,
             IIssueSelectionService selectionService = null,
             ILightBulbBroker lightBulbBroker = null,
-            ITextView textView = null)
+            ITextView textView = null,
+            IThreadHandling threadHandling = null)
         {
             textView ??= CreateWpfTextView();
             var vsUiShell = Substitute.For<IVsUIShell>();
@@ -375,8 +377,9 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.QuickAction
 
             selectionService ??= analysisIssueSelectionService;
             lightBulbBroker ??= Substitute.For<ILightBulbBroker>();
+            threadHandling ??= new NoOpThreadHandler();
 
-            return new IssueLocationActionsSource(lightBulbBroker, vsUiShell, bufferTagAggregatorFactoryService, textView, selectionService);
+            return new IssueLocationActionsSource(lightBulbBroker, vsUiShell, bufferTagAggregatorFactoryService, textView, selectionService, threadHandling);
         }
 
         private (IList<SuggestedActionSet> actionList, bool hasAction) GetSuggestedActions(IEnumerable<IAnalysisIssueVisualization> primaryIssues,

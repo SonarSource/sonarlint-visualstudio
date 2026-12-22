@@ -28,7 +28,7 @@ using Microsoft.VisualStudio.Shell.Interop;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Tagging;
-using SonarLint.VisualStudio.Infrastructure.VS;
+using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.IssueVisualization.Editor.LocationTagging;
 using SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging;
 using SonarLint.VisualStudio.IssueVisualization.Models;
@@ -44,18 +44,21 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.QuickActions
         private readonly IIssueSelectionService selectionService;
         private readonly ITagAggregator<IIssueLocationTag> issueLocationsTagAggregator;
         private readonly ITagAggregator<ISelectedIssueLocationTag> selectedIssueLocationsTagAggregator;
+        private readonly IThreadHandling threadHandling;
 
         public IssueLocationActionsSource(
             ILightBulbBroker lightBulbBroker,
             IVsUIShell vsUiShell,
             IBufferTagAggregatorFactoryService bufferTagAggregatorFactoryService,
             ITextView textView,
-            IIssueSelectionService selectionService)
+            IIssueSelectionService selectionService,
+            IThreadHandling threadHandling)
         {
             this.lightBulbBroker = lightBulbBroker;
             this.vsUiShell = vsUiShell;
             this.textView = textView;
             this.selectionService = selectionService;
+            this.threadHandling = threadHandling;
 
             issueLocationsTagAggregator = bufferTagAggregatorFactoryService.CreateTagAggregator<IIssueLocationTag>(textView.TextBuffer);
             issueLocationsTagAggregator.TagsChanged += TagAggregator_TagsChanged;
@@ -156,7 +159,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.QuickActions
         /// </summary>
         private void SelectionService_SelectedIssueChanged(object sender, EventArgs e)
         {
-            RunOnUIThread.Run(() => lightBulbBroker.DismissSession(textView));
+            threadHandling.RunOnUIThread(() => lightBulbBroker.DismissSession(textView));
 
             SuggestedActionsChanged?.Invoke(this, EventArgs.Empty);
         }

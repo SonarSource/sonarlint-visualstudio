@@ -46,7 +46,19 @@ namespace SonarLint.VisualStudio.Infrastructure.VS
 
         public void ThrowIfNotOnUIThread() => ThreadHelper.ThrowIfNotOnUIThread();
 
-        public async Task RunOnUIThreadAsync(Action op) => await VS.RunOnUIThread.RunAsync(op);
+        public async Task RunOnUIThreadAsync(Action op)
+        {
+            if (ThreadHelper.CheckAccess())
+            {
+                op();
+                return;
+            }
+            await ThreadHelper.JoinableTaskFactory.RunAsync(async () =>
+            {
+                await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+                op();
+            });
+        }
 
         public void RunOnUIThread(Action op)
         {
