@@ -19,12 +19,10 @@
  */
 
 using System.ComponentModel.Composition;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Input;
 using Microsoft.VisualStudio.PlatformUI;
-using Microsoft.VisualStudio.Threading;
 using SonarLint.VisualStudio.Core;
 
 namespace SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.ViewModels.Commands
@@ -38,14 +36,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.Vi
     internal class NavigateToRuleDescriptionCommand : DelegateCommand, INavigateToRuleDescriptionCommand
     {
         [ImportingConstructor]
-        [ExcludeFromCodeCoverage] // Only supplies the VS ThreadHelper.JoinableTaskFactory, which cannot be resolved outside Visual Studio
         public NavigateToRuleDescriptionCommand(IEducation educationService)
-            : this(educationService, Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory)
-        {
-        }
-
-        // For testing
-        internal NavigateToRuleDescriptionCommand(IEducation educationService, JoinableTaskFactory joinableTaskFactory)
             : base(parameter =>
                 {
                     var paramObject = parameter as NavigateToRuleDescriptionCommandParam;
@@ -56,8 +47,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.Vi
                 },
                 parameter => parameter is NavigateToRuleDescriptionCommandParam s &&
                              !string.IsNullOrEmpty(s.FullRuleKey) &&
-                             SonarCompositeRuleId.TryParse(s.FullRuleKey, out var _),
-                joinableTaskFactory)
+                             SonarCompositeRuleId.TryParse(s.FullRuleKey, out var _))
         {
         }
     }

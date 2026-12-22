@@ -20,7 +20,6 @@
 
 using FluentAssertions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Microsoft.VisualStudio.Threading;
 using Moq;
 using SonarLint.VisualStudio.IssueVisualization.Editor;
 using SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.ViewModels.Commands;
@@ -82,7 +81,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.IssueVisualization
 
         private NavigateToCodeLocationCommand CreateTestSubject(ILocationNavigator locationNavigator = null)
         {
-            return new NavigateToCodeLocationCommand(locationNavigator, new JoinableTaskContext().Factory);
+            return new NavigateToCodeLocationCommand(locationNavigator);
         }
     }
 }
