@@ -28,6 +28,8 @@ namespace SonarLint.VisualStudio.SLCore.UnitTests.Core;
 [TestClass]
 public class SLCoreJsonRpcTests
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
@@ -57,7 +59,7 @@ public class SLCoreJsonRpcTests
 
         testSubject.IsAlive.Should().BeTrue();
 
-        completionSource.TrySetCanceled();
+        completionSource.TrySetCanceled(TestContext.CancellationToken);
 
         testSubject.IsAlive.Should().BeFalse();
         clientMock.VerifyGet(x => x.Completion, Times.Exactly(2));
