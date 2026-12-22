@@ -188,6 +188,24 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis.UnitTests
             logger.AssertPartialOutputStringExists("not on UI thread");
         }
 
+        [TestMethod]
+        public void Dispose_NotOnUIThread_DoesNotThrowAndResetsState()
+        {
+            var testSubject = new StatusBarReanalysisProgressHandler(dummyStatusBar, logger, threadHandling);
+            ReportProgress(testSubject, JobRunnerProgress.RunnerState.Running, 0, 1000);
+            dummyStatusBar.ProgressCallCount.Should().Be(1);
+            threadHandling.When(x => x.ThrowIfNotOnUIThread()).Do(_ => throw new InvalidOperationException("not on UI thread"));
+
+            Action act = () => testSubject.Dispose();
+
+            act.Should().NotThrow();
+            dummyStatusBar.ProgressCallCount.Should().Be(1);
+            logger.AssertPartialOutputStringExists("not on UI thread");
+
+            act.Should().NotThrow();
+            dummyStatusBar.ProgressCallCount.Should().Be(1);
+        }
+
         private void ReportProgress(StatusBarReanalysisProgressHandler handler, JobRunnerProgress.RunnerState runnerState, int completedOperations, int totalOperations)
         {
             handler.Report(new JobRunnerProgress(runnerState, completedOperations, totalOperations));
