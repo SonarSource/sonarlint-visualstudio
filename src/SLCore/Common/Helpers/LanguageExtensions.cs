@@ -61,5 +61,5 @@ internal static class LanguageExtensions
         throw new ArgumentOutOfRangeException(nameof(language), language, null);
     }
 
-    public static string GetPluginKey(this Language language) => language.ConvertToCoreLanguage().PluginInfo?.Key;
+    public static string? GetPluginKey(this Language language) => language.ConvertToCoreLanguage().PluginInfo?.Key;
 }
