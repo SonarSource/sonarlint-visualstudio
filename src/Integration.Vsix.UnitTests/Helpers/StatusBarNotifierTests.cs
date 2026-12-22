@@ -18,7 +18,6 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
-using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 using SonarLint.VisualStudio.Core.Notifications;
 using SonarLint.VisualStudio.Infrastructure.VS;
@@ -27,16 +26,9 @@ using SonarLint.VisualStudio.Integration.Vsix.Helpers;
 namespace SonarLint.VisualStudio.Integration.UnitTests.Helpers
 {
     [TestClass]
-    [DoNotParallelize]
     public class StatusBarNotifierTests
     {
         private object statusIcon = (short)Microsoft.VisualStudio.Shell.Interop.Constants.SBAI_General;
-
-        [TestInitialize]
-        public void TestInitialize()
-        {
-            SonarLint.VisualStudio.TestInfrastructure.ThreadHelper.SetCurrentThreadAsUIThread();
-        }
 
         [TestMethod]
         public void MefCtor_CheckIsExported() =>
