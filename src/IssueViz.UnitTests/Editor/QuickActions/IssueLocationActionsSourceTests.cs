@@ -22,6 +22,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.Language.Intellisense;
 using Microsoft.VisualStudio.Shell.Interop;
 using Microsoft.VisualStudio.Text;
@@ -34,6 +35,7 @@ using SonarLint.VisualStudio.IssueVisualization.Editor.QuickActions;
 using SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging;
 using SonarLint.VisualStudio.IssueVisualization.Models;
 using SonarLint.VisualStudio.IssueVisualization.Selection;
+using SonarLint.VisualStudio.TestInfrastructure;
 using static SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.Common.TaggerTestHelper;
 
 namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.QuickActions
@@ -342,6 +344,38 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.QuickAction
 
         }
 
+        [TestMethod]
+        public async Task HasSuggestedActionsAsync_RunsOnBackgroundThread()
+        {
+            var threadHandling = Substitute.ForPartsOf<NoOpThreadHandler>();
+            var selectedIssueLocationsTagAggregator = Substitute.For<ITagAggregator<ISelectedIssueLocationTag>>();
+            var issueLocationsTagAggregator = Substitute.For<ITagAggregator<IIssueLocationTag>>();
+
+            issueLocationsTagAggregator.GetTags(Arg.Any<SnapshotSpan>()).Returns(Enumerable.Empty<IMappingTagSpan<IIssueLocationTag>>());
+            selectedIssueLocationsTagAggregator.GetTags(Arg.Any<SnapshotSpan>()).Returns(Enumerable.Empty<IMappingTagSpan<ISelectedIssueLocationTag>>());
+
+            var testSubject = CreateTestSubject(selectedIssueLocationsTagAggregator, issueLocationsTagAggregator, threadHandling: threadHandling);
+
+            (await testSubject.HasSuggestedActionsAsync(null, new SnapshotSpan(), CancellationToken.None)).Should().BeFalse();
+
+            await threadHandling.Received(1).RunOnBackgroundThread(Arg.Any<Func<Task<bool>>>());
+        }
+
+        [TestMethod]
+        public async Task HasSuggestedActionsAsync_Cancelled_DoesNotQueryTags()
+        {
+            var selectedIssueLocationsTagAggregator = Substitute.For<ITagAggregator<ISelectedIssueLocationTag>>();
+            var issueLocationsTagAggregator = Substitute.For<ITagAggregator<IIssueLocationTag>>();
+
+            var testSubject = CreateTestSubject(selectedIssueLocationsTagAggregator, issueLocationsTagAggregator);
+
+            Func<Task> act = () => testSubject.HasSuggestedActionsAsync(null, new SnapshotSpan(), new CancellationToken(true));
+
+            await act.Should().ThrowAsync<OperationCanceledException>();
+
+            issueLocationsTagAggregator.DidNotReceive().GetTags(Arg.Any<SnapshotSpan>());
+        }
+
         private static IAnalysisIssueVisualization CreateIssueViz(params IAnalysisIssueFlowVisualization[] flows)
         {
             var issueViz = Substitute.For<IAnalysisIssueVisualization>();
@@ -355,7 +389,8 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.QuickAction
             ITagAggregator<IIssueLocationTag> issueLocationsTagAggregator,
             IIssueSelectionService selectionService = null,
             ILightBulbBroker lightBulbBroker = null,
-            ITextView textView = null)
+            ITextView textView = null,
+            IThreadHandling threadHandling = null)
         {
             textView ??= CreateWpfTextView();
             var vsUiShell = Substitute.For<IVsUIShell>();
@@ -375,8 +410,9 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.QuickAction
 
             selectionService ??= analysisIssueSelectionService;
             lightBulbBroker ??= Substitute.For<ILightBulbBroker>();
+            threadHandling ??= new NoOpThreadHandler();
 
-            return new IssueLocationActionsSource(lightBulbBroker, vsUiShell, bufferTagAggregatorFactoryService, textView, selectionService);
+            return new IssueLocationActionsSource(lightBulbBroker, vsUiShell, bufferTagAggregatorFactoryService, textView, selectionService, threadHandling);
         }
 
         private (IList<SuggestedActionSet> actionList, bool hasAction) GetSuggestedActions(IEnumerable<IAnalysisIssueVisualization> primaryIssues,

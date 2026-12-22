@@ -19,6 +19,7 @@
  */
 
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace SonarLint.VisualStudio.Integration
@@ -37,7 +38,7 @@ namespace SonarLint.VisualStudio.Integration
                 }
                 catch (Exception)
                 {
-                    Task.Delay(delay).Wait();
+                    Thread.Sleep(delay);
                 }
             }
 

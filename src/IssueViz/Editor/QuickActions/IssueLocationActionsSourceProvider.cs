@@ -25,6 +25,7 @@ using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Tagging;
 using Microsoft.VisualStudio.Utilities;
+using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Infrastructure.VS;
 using SonarLint.VisualStudio.IssueVisualization.Selection;
 
@@ -39,17 +40,20 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.QuickActions
         private readonly IIssueSelectionService selectionService;
         private readonly ILightBulbBroker lightBulbBroker;
         private readonly IVsUIServiceOperation vsUIServiceOperation;
+        private readonly IThreadHandling threadHandling;
 
         [ImportingConstructor]
         public IssueLocationActionsSourceProvider(IVsUIServiceOperation vsUIServiceOperation,
             IBufferTagAggregatorFactoryService bufferTagAggregatorFactoryService,
             IIssueSelectionService selectionService,
-            ILightBulbBroker lightBulbBroker)
+            ILightBulbBroker lightBulbBroker,
+            IThreadHandling threadHandling)
         {
             this.bufferTagAggregatorFactoryService = bufferTagAggregatorFactoryService;
             this.selectionService = selectionService;
             this.lightBulbBroker = lightBulbBroker;
             this.vsUIServiceOperation = vsUIServiceOperation;
+            this.threadHandling = threadHandling;
         }
 
         public ISuggestedActionsSource CreateSuggestedActionsSource(ITextView textView, ITextBuffer textBuffer)
@@ -66,7 +70,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.QuickActions
                 return null;
             }
 
-            return new IssueLocationActionsSource(lightBulbBroker, shell, bufferTagAggregatorFactoryService, textView, selectionService);
+            return new IssueLocationActionsSource(lightBulbBroker, shell, bufferTagAggregatorFactoryService, textView, selectionService, threadHandling);
         }
     }
 }
