@@ -59,6 +59,10 @@ internal class SuppressionExclusionConfigGenerator : ISuppressionExclusionConfig
         {
             var ruleKeys = roslynAnalyzerAssemblyContentsLoader.GetAllSupportedRuleKeys();
             var configContent = BuildConfigContent(ruleKeys);
+            if (IsConfigUpToDate(configContent))
+            {
+                return;
+            }
             fileSystemService.Directory.CreateDirectory(Path.GetDirectoryName(ConfigFilePath));
             logger.LogVerbose(Resources.SuppressionExclusionConfigGenerator_WritingFile);
             fileSystemService.File.WriteAllText(ConfigFilePath, configContent);
@@ -69,9 +73,12 @@ internal class SuppressionExclusionConfigGenerator : ISuppressionExclusionConfig
         }
     }
 
+    private bool IsConfigUpToDate(string configContent) =>
+        fileSystemService.File.Exists(ConfigFilePath) && fileSystemService.File.ReadAllText(ConfigFilePath) == configContent;
+
     private static string BuildConfigContent(ImmutableHashSet<string> ruleKeys)
     {
-        var ruleKeysList = string.Join(",", ruleKeys);
+        var ruleKeysList = string.Join(",", ruleKeys.OrderBy(x => x, StringComparer.Ordinal));
 
         return $"""
                 is_global = true
