@@ -19,10 +19,8 @@
  */
 
 using System.ComponentModel.Composition;
-using System.Diagnostics.CodeAnalysis;
 using System.Windows.Input;
 using Microsoft.VisualStudio.PlatformUI;
-using Microsoft.VisualStudio.Threading;
 using SonarLint.VisualStudio.IssueVisualization.Helpers;
 
 namespace SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.ViewModels.Commands
@@ -36,15 +34,8 @@ namespace SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.Vi
     internal class NavigateToDocumentationCommand : DelegateCommand, INavigateToDocumentationCommand
     {
         [ImportingConstructor]
-        [ExcludeFromCodeCoverage] // Only supplies the VS ThreadHelper.JoinableTaskFactory, which cannot be resolved outside Visual Studio
         public NavigateToDocumentationCommand(IShowInBrowserService showInBrowserService)
-            : this(showInBrowserService, Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory)
-        {
-        }
-
-        // For testing
-        internal NavigateToDocumentationCommand(IShowInBrowserService showInBrowserService, JoinableTaskFactory joinableTaskFactory)
-            : base(parameter => showInBrowserService.ShowDocumentation(), parameter => true, joinableTaskFactory)
+            : base(parameter => showInBrowserService.ShowDocumentation())
         {
         }
     }

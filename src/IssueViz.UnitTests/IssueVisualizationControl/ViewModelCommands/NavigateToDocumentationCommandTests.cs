@@ -20,7 +20,6 @@
 
 using FluentAssertions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Microsoft.VisualStudio.Threading;
 using Moq;
 using SonarLint.VisualStudio.IssueVisualization.Helpers;
 using SonarLint.VisualStudio.IssueVisualization.IssueVisualizationControl.ViewModels.Commands;
@@ -62,7 +61,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.IssueVisualization
 
         private NavigateToDocumentationCommand CreateTestSubject(IShowInBrowserService browserService = null)
         {
-            return new NavigateToDocumentationCommand(browserService, new JoinableTaskContext().Factory);
+            return new NavigateToDocumentationCommand(browserService);
         }
     }
 }
