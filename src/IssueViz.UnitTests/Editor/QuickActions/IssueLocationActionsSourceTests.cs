@@ -358,7 +358,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.QuickAction
 
             (await testSubject.HasSuggestedActionsAsync(null, new SnapshotSpan(), CancellationToken.None)).Should().BeFalse();
 
-            threadHandling.Received(1).RunOnBackgroundThread(Arg.Any<Func<Task<bool>>>());
+            await threadHandling.Received(1).RunOnBackgroundThread(Arg.Any<Func<Task<bool>>>());
         }
 
         [TestMethod]
