@@ -88,17 +88,18 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
 
         private void Cleanup()
         {
-            if (pwdCookie != 0)
+            try
             {
-                try
+                threadHandling.ThrowIfNotOnUIThread();
+
+                if (pwdCookie != 0)
                 {
-                    threadHandling.ThrowIfNotOnUIThread();
                     statusBar.Progress(ref pwdCookie, 0, "", 0, 0);
                 }
-                finally
-                {
-                    pwdCookie = 0;
-                }
+            }
+            finally
+            {
+                pwdCookie = 0;
             }
         }
 
@@ -115,6 +116,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
                 {
                     try
                     {
+                        threadHandling.ThrowIfNotOnUIThread();
                         Cleanup();
                     }
                     catch (Exception ex) when (!ErrorHandler.IsCriticalException(ex))
@@ -128,8 +130,18 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
         // This code added to correctly implement the disposable pattern.
         public void Dispose()
         {
-            // Do not change this code. Put cleanup code in Dispose(bool disposing) above.
-            Dispose(true);
+            try
+            {
+                threadHandling.ThrowIfNotOnUIThread();
+
+                // Do not change this code. Put cleanup code in Dispose(bool disposing) above.
+                Dispose(true);
+            }
+            catch (Exception ex) when (!ErrorHandler.IsCriticalException(ex))
+            {
+                disposedValue = true;
+                logger?.WriteLine(AnalysisStrings.ReanalysisStatusBar_Error, ex.Message);
+            }
         }
 
         #endregion
