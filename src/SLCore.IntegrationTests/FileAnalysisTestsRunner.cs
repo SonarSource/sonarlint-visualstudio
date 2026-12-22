@@ -416,8 +416,8 @@ internal class VueIssuesFile : ITestingFile
 
     public List<TestIssue> ExpectedIssues =>
     [
-        new("css:S4658", new TextRangeDto(12, 41, 12, 43), CleanCodeAttribute.CLEAR, 0),
-        new("css:S4661", new TextRangeDto(12, 24, 12, 31), CleanCodeAttribute.LOGICAL, 0),
+        new("css:S4658", new TextRangeDto(12, 40, 12, 42), CleanCodeAttribute.CLEAR, 0),
+        new("css:S4661", new TextRangeDto(12, 23, 12, 30), CleanCodeAttribute.LOGICAL, 0),
     ];
 }
 
