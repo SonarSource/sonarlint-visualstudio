@@ -23,6 +23,7 @@ using System.Diagnostics;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 using SonarLint.VisualStudio.Core;
+using SonarLint.VisualStudio.Infrastructure.VS;
 
 using ErrorHandler = Microsoft.VisualStudio.ErrorHandler;
 
@@ -34,13 +35,15 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
     internal sealed class StatusBarReanalysisProgressHandler : IProgress<JobRunnerProgress>, IDisposable
     {
         private readonly ILogger logger;
+        private readonly IThreadHandling threadHandling;
 
         private readonly IVsStatusbar statusBar;
         private uint pwdCookie;
 
-        public StatusBarReanalysisProgressHandler(IVsStatusbar statusBar, ILogger logger)
+        public StatusBarReanalysisProgressHandler(IVsStatusbar statusBar, ILogger logger, IThreadHandling threadHandling = null)
         {
             this.logger = logger;
+            this.threadHandling = threadHandling ?? ThreadHandling.Instance;
 
             if (statusBar == null)
             {
@@ -54,7 +57,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
         {
             try
             {
-                ThreadHelper.ThrowIfNotOnUIThread();
+                threadHandling.ThrowIfNotOnUIThread();
 
                 if (value.CurrentState == JobRunnerProgress.RunnerState.Running)
                 {
@@ -75,7 +78,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
 
         private void UpdateStatusBar(int completed, int total)
         {
-            ThreadHelper.ThrowIfNotOnUIThread();
+            threadHandling.ThrowIfNotOnUIThread();
 
             if (!disposedValue)
             {
@@ -86,7 +89,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
 
         private void Cleanup()
         {
-            ThreadHelper.ThrowIfNotOnUIThread();
+            threadHandling.ThrowIfNotOnUIThread();
 
             if (pwdCookie != 0)
             {
@@ -106,7 +109,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
 
         private void Dispose(bool disposing)
         {
-            ThreadHelper.ThrowIfNotOnUIThread();
+            threadHandling.ThrowIfNotOnUIThread();
 
             if (!disposedValue)
             {
@@ -122,7 +125,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Analysis
         // This code added to correctly implement the disposable pattern.
         public void Dispose()
         {
-            ThreadHelper.ThrowIfNotOnUIThread();
+            threadHandling.ThrowIfNotOnUIThread();
 
             // Do not change this code. Put cleanup code in Dispose(bool disposing) above.
             Dispose(true);
