@@ -122,7 +122,9 @@ internal class BindingToConnectionMigration : IBindingToConnectionMigration
         }
     }
 
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
     private ServerConnection MigrateServerConnection(BoundSonarQubeProject legacyBoundProject)
+#pragma warning restore CS0618
     {
         var serverConnection = legacyBoundProject.FromBoundSonarQubeProject();
         serverConnection.Credentials = legacyBoundProject.Credentials;
@@ -142,7 +144,9 @@ internal class BindingToConnectionMigration : IBindingToConnectionMigration
         return null;
     }
 
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
     private void MigrateBinding(string bindingPath, BoundSonarQubeProject legacyBoundProject, ServerConnection serverConnection)
+#pragma warning restore CS0618
     {
         var boundServerProject = legacyBoundProject.FromBoundSonarQubeProject(bindingPath, serverConnection);
         solutionBindingRepository.Write(bindingPath, boundServerProject);

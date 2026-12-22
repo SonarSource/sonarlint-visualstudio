@@ -79,7 +79,9 @@ public class ObsoleteConfigurationProviderTests
         var legacyPathProvider = CreatePathProvider(null);
         var newPathProvider = CreatePathProvider("c:\\new");
 
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
         var expectedProject = new BoundSonarQubeProject();
+#pragma warning restore CS0618
         var reader = CreateRpo("c:\\new", expectedProject);
 
         var testSubject = CreateTestSubject(legacyPathProvider, newPathProvider, reader);
@@ -100,7 +102,9 @@ public class ObsoleteConfigurationProviderTests
         // Arrange
         var legacyPathProvider = CreatePathProvider("c:\\old");
 
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
         var expectedProject = new BoundSonarQubeProject();
+#pragma warning restore CS0618
         var reader = CreateRpo("c:\\old", expectedProject);
 
         var testSubject = CreateTestSubject(legacyPathProvider, null, reader);
@@ -123,8 +127,10 @@ public class ObsoleteConfigurationProviderTests
         var newPathProvider = CreatePathProvider("c:\\new");
 
         var repo = Substitute.For<ILegacySolutionBindingRepository>();
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
         repo.Read("c:\\legacy").Returns(null as BoundSonarQubeProject);
         repo.Read("c:\\new").Returns(null as BoundSonarQubeProject);
+#pragma warning restore CS0618
 
         var testSubject = CreateTestSubject(legacyPathProvider, newPathProvider, repo);
 
@@ -145,8 +151,10 @@ public class ObsoleteConfigurationProviderTests
         var newPathProvider = CreatePathProvider("c:\\new");
 
         var repo = Substitute.For<ILegacySolutionBindingRepository>();
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
         var expectedProject = new BoundSonarQubeProject();
         repo.Read("c:\\legacy").Returns(null as BoundSonarQubeProject);
+#pragma warning restore CS0618
         repo.Read("c:\\new").Returns(expectedProject);
 
         var testSubject = CreateTestSubject(legacyPathProvider, newPathProvider, repo);
@@ -171,8 +179,10 @@ public class ObsoleteConfigurationProviderTests
         var newPathProvider = CreatePathProvider("c:\\new");
 
         var reader = Substitute.For<ILegacySolutionBindingRepository>();
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
         var legacyProject = new BoundSonarQubeProject();
         var newProject = new BoundSonarQubeProject();
+#pragma warning restore CS0618
         reader.Read("c:\\legacy").Returns(legacyProject);
         reader.Read("c:\\new").Returns(newProject);
 
@@ -194,7 +204,9 @@ public class ObsoleteConfigurationProviderTests
         return provider.Object;
     }
 
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
     private static ILegacySolutionBindingRepository CreateRpo(string inputPath, BoundSonarQubeProject projectToReturn)
+#pragma warning restore CS0618
     {
         var repo = Substitute.For<ILegacySolutionBindingRepository>();
         repo.Read(inputPath).Returns(projectToReturn);

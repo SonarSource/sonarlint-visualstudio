@@ -35,7 +35,9 @@ namespace SonarLint.VisualStudio.ConnectedMode.Migration.Wizard
         /// </summary>
         event EventHandler MigrationWizardFinished;
 
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
         void StartMigrationWizard(BoundSonarQubeProject oldBinding);
+#pragma warning restore CS0618
     }
 
     [Export(typeof(IMigrationWizardController))]
@@ -65,7 +67,9 @@ namespace SonarLint.VisualStudio.ConnectedMode.Migration.Wizard
             this.logger = logger;
         }
 
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
         public void StartMigrationWizard(BoundSonarQubeProject oldBinding)
+#pragma warning restore CS0618
         {
             var migrationWizardWindow = new MigrationWizardWindow(oldBinding, connectedModeMigration, OnShowHelp, OnShowTfvcHelp, OnShowSharedBinding, IsUnderGit(), logger);
 

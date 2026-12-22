@@ -30,7 +30,9 @@ namespace SonarLint.VisualStudio.ConnectedMode.UnitTests.Migration
     [TestClass]
     public class MigrationCheckerTests
     {
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
         private static readonly BoundSonarQubeProject AnyBoundProject = new BoundSonarQubeProject(new Uri("http://localhost:9000"), "any-key", "any-name");
+#pragma warning restore CS0618
 
         [TestMethod]
         public void MefCtor_CheckIsExported()
@@ -66,7 +68,9 @@ namespace SonarLint.VisualStudio.ConnectedMode.UnitTests.Migration
             var testSubject = CreateTestSubject(Mock.Of<IActiveSolutionTracker>(), migrationPrompt.Object, configurationProvider.Object, obsoleteConfigurationProvider.Object);
             await testSubject.DisplayMigrationPromptIfMigrationIsNeededAsync();
 
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
             migrationPrompt.Verify(x => x.ShowAsync(It.IsAny<BoundSonarQubeProject>(), mode == SonarLintMode.Connected), expectBindingToBeCalled ? Times.Once : Times.Never);
+#pragma warning restore CS0618
         }
 
         [TestMethod]
@@ -96,7 +100,9 @@ namespace SonarLint.VisualStudio.ConnectedMode.UnitTests.Migration
             migrationPrompt.Invocations.Clear();
 
             activeSolutionTracker.Raise(x => x.ActiveSolutionChanged += null, new ActiveSolutionChangedEventArgs(true, "anysln"));
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
             migrationPrompt.Verify(x => x.ShowAsync(It.IsAny<BoundSonarQubeProject>(), false), Times.Once);
+#pragma warning restore CS0618
 
             activeSolutionTracker.Raise(x => x.ActiveSolutionChanged += null, new ActiveSolutionChangedEventArgs(false, null));
             migrationPrompt.Verify(x => x.Dispose(), Times.Once);
@@ -139,7 +145,9 @@ namespace SonarLint.VisualStudio.ConnectedMode.UnitTests.Migration
         {
             if (mode.HasValue)
             {
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
                 return new LegacyBindingConfiguration(new BoundSonarQubeProject(new Uri("http://localhost"), "test", ""), mode.Value, "");
+#pragma warning restore CS0618
             }
             return null;
         }
