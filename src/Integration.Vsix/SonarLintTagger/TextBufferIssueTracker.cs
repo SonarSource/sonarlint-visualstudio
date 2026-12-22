@@ -118,7 +118,10 @@ internal sealed class TextBufferIssueTracker : IFileState, ITagger<IErrorTag>
 
     public IEnumerable<ITagSpan<IErrorTag>> GetTags(NormalizedSnapshotSpanCollection spans) => [];
 
+#pragma warning disable CS0067
+    // The tagger interface requires the event, and this implementation always returns an empty tag set.
     public event EventHandler<SnapshotSpanEventArgs> TagsChanged;
+#pragma warning restore CS0067
 
     private void SafeOnFileActionOccurred(object sender, TextDocumentFileActionEventArgs e)
     {
