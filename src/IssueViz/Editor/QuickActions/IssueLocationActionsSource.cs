@@ -100,8 +100,11 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.QuickActions
 
         public Task<bool> HasSuggestedActionsAsync(ISuggestedActionCategorySet requestedActionCategories, SnapshotSpan range, CancellationToken cancellationToken)
         {
-            return Task.Factory.StartNew(() => IsOnIssueWithSecondaryLocations(range, out _) || IsOnSelectedVisualizationWithSecondaries(range),
-                cancellationToken);
+            return threadHandling.RunOnBackgroundThread(() =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                return Task.FromResult(IsOnIssueWithSecondaryLocations(range, out _) || IsOnSelectedVisualizationWithSecondaries(range));
+            });
         }
 
         private bool IsOnIssueWithSecondaryLocations(SnapshotSpan range, out IEnumerable<IAnalysisIssueVisualization> issuesWithSecondaryLocations)

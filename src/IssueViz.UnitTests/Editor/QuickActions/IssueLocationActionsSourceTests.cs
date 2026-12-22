@@ -22,6 +22,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.Language.Intellisense;
 using Microsoft.VisualStudio.Shell.Interop;
 using Microsoft.VisualStudio.Text;
@@ -341,6 +342,38 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.QuickAction
             actionSets.actionList.Should().BeEmpty();
             actionSets.hasAction.Should().Be(false);
 
+        }
+
+        [TestMethod]
+        public async Task HasSuggestedActionsAsync_RunsOnBackgroundThread()
+        {
+            var threadHandling = Substitute.ForPartsOf<NoOpThreadHandler>();
+            var selectedIssueLocationsTagAggregator = Substitute.For<ITagAggregator<ISelectedIssueLocationTag>>();
+            var issueLocationsTagAggregator = Substitute.For<ITagAggregator<IIssueLocationTag>>();
+
+            issueLocationsTagAggregator.GetTags(Arg.Any<SnapshotSpan>()).Returns(Enumerable.Empty<IMappingTagSpan<IIssueLocationTag>>());
+            selectedIssueLocationsTagAggregator.GetTags(Arg.Any<SnapshotSpan>()).Returns(Enumerable.Empty<IMappingTagSpan<ISelectedIssueLocationTag>>());
+
+            var testSubject = CreateTestSubject(selectedIssueLocationsTagAggregator, issueLocationsTagAggregator, threadHandling: threadHandling);
+
+            (await testSubject.HasSuggestedActionsAsync(null, new SnapshotSpan(), CancellationToken.None)).Should().BeFalse();
+
+            await threadHandling.Received(1).RunOnBackgroundThread(Arg.Any<Func<Task<bool>>>());
+        }
+
+        [TestMethod]
+        public async Task HasSuggestedActionsAsync_Cancelled_DoesNotQueryTags()
+        {
+            var selectedIssueLocationsTagAggregator = Substitute.For<ITagAggregator<ISelectedIssueLocationTag>>();
+            var issueLocationsTagAggregator = Substitute.For<ITagAggregator<IIssueLocationTag>>();
+
+            var testSubject = CreateTestSubject(selectedIssueLocationsTagAggregator, issueLocationsTagAggregator);
+
+            Func<Task> act = () => testSubject.HasSuggestedActionsAsync(null, new SnapshotSpan(), new CancellationToken(true));
+
+            await act.Should().ThrowAsync<OperationCanceledException>();
+
+            issueLocationsTagAggregator.DidNotReceive().GetTags(Arg.Any<SnapshotSpan>());
         }
 
         private static IAnalysisIssueVisualization CreateIssueViz(params IAnalysisIssueFlowVisualization[] flows)

@@ -54,7 +54,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.Helpers
         [TestMethod]
         public void MefCtor_CheckIsExported()
         {
-            MefTestHelpers.CheckTypeCanBeImported<IDEWindowService, IIDEWindowService>(
+            MefTestHelpers.CheckTypeCanBeImported<IdeWindowService, IIdeWindowService>(
                 MefTestHelpers.CreateExport<ILogger>());
         }
 
@@ -63,7 +63,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.Helpers
         {
             SetCurrentMainWindowHandleResponse(IntPtr.Zero);
 
-            var testSubject = new IDEWindowService(nativeMock.Object, processMock.Object, logger);
+            var testSubject = new IdeWindowService(nativeMock.Object, processMock.Object, logger);
 
             // Act
             testSubject.BringToFront();
@@ -74,7 +74,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.Helpers
         [TestMethod]
         public void BringToFront_GetWindowPlacementFails_IsStillBroughtToFront()
         {
-            var testSubject = new IDEWindowService(nativeMock.Object, processMock.Object, logger);
+            var testSubject = new IdeWindowService(nativeMock.Object, processMock.Object, logger);
 
             SetGetPlacementResponse(false, new WINDOWPLACEMENT());
 
@@ -89,7 +89,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.Helpers
         [TestMethod]
         public void BringToFront_NotMinimized_IsBroughtToFrontButNotRestored()
         {
-            var testSubject = new IDEWindowService(nativeMock.Object, processMock.Object, logger);
+            var testSubject = new IdeWindowService(nativeMock.Object, processMock.Object, logger);
 
             SetGetPlacementResponse(result: true, NotMinimized);
 
@@ -104,7 +104,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.Helpers
         [TestMethod]
         public void BringToFront_IsMinimized_IsRestoredAndBroughtToFront()
         {
-            var testSubject = new IDEWindowService(nativeMock.Object, processMock.Object, logger);
+            var testSubject = new IdeWindowService(nativeMock.Object, processMock.Object, logger);
 
             SetGetPlacementResponse(result: true, Minimized);
 
@@ -119,7 +119,7 @@ namespace SonarLint.VisualStudio.Integration.UnitTests.Helpers
         [TestMethod]
         public void BringToFront_NonCriticalExceptions_IsSuppressed()
         {
-            var testSubject = new IDEWindowService(nativeMock.Object, processMock.Object, logger);
+            var testSubject = new IdeWindowService(nativeMock.Object, processMock.Object, logger);
             nativeMock.Setup(x => x.SetForegroundWindow(ValidHandle))
                 .Throws(new InvalidOperationException("thrown from test code"));
 

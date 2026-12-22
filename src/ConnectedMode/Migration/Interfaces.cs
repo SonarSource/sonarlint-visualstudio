@@ -32,7 +32,9 @@ namespace SonarLint.VisualStudio.ConnectedMode.Migration
     /// </summary>
     internal interface IConnectedModeMigration
     {
+#pragma warning disable CS0618 // legacy binding type, kept for the migration
         Task MigrateAsync(BoundSonarQubeProject oldBinding, IProgress<MigrationProgress> progress, bool shareBinding, CancellationToken token);
+#pragma warning restore CS0618
     }
 
     /// <summary>

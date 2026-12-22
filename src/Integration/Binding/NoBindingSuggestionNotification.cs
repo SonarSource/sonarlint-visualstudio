@@ -35,7 +35,7 @@ namespace SonarLint.VisualStudio.Integration.Binding
         private const string NotificationId = "ConnectedModeSuggestionId";
         private readonly INotificationService notificationService;
         private readonly IActiveSolutionBoundTracker activeSolutionBoundTracker;
-        private readonly IIDEWindowService ideWindowService;
+        private readonly IIdeWindowService ideWindowService;
         private readonly IConnectedModeUIManager connectedModeUiManager;
         private readonly IBrowserService browserService;
 
@@ -43,7 +43,7 @@ namespace SonarLint.VisualStudio.Integration.Binding
         public NoBindingSuggestionNotification(
             INotificationService notificationService,
             IActiveSolutionBoundTracker activeSolutionBoundTracker,
-            IIDEWindowService ideWindowService,
+            IIdeWindowService ideWindowService,
             IConnectedModeUIManager connectedModeUiManager,
             IBrowserService browserService)
         {

@@ -80,7 +80,9 @@ namespace SonarLint.VisualStudio.Integration.Vsix.Native
     }
 
     [StructLayout(LayoutKind.Sequential)]
+#pragma warning disable S101 // "Rename struct to match Pascal case naming rules" - the name mirrors the Win32 WINDOWPLACEMENT structure
     public struct WINDOWPLACEMENT
+#pragma warning restore S101
     {
         public uint length;
         public uint flags;

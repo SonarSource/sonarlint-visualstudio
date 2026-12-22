@@ -133,6 +133,47 @@ public class SuppressionExclusionConfigGeneratorTests
     }
 
     [TestMethod]
+    public void GenerateConfiguration_WritesRuleKeysInOrdinalOrder()
+    {
+        roslynAnalyzerAssemblyContentsLoader.GetAllSupportedRuleKeys().Returns(ImmutableHashSet.Create("S5678", "S100", "S1234", "S2"));
+
+        CompleteInitialization();
+
+        fileSystemService.File.Received(1).WriteAllText(
+            ExpectedConfigFilePath,
+            Arg.Is<string>(content => content.Contains("dotnet_remove_unnecessary_suppression_exclusions = S100,S1234,S2,S5678")));
+    }
+
+    [TestMethod]
+    public void GenerateConfiguration_FileHasSameContent_DoesNotRewriteFile()
+    {
+        roslynAnalyzerAssemblyContentsLoader.GetAllSupportedRuleKeys().Returns(ImmutableHashSet.Create("S1234", "S5678"));
+        var existingContent = string.Empty;
+        fileSystemService.File.WriteAllText(ExpectedConfigFilePath, Arg.Do<string>(content => existingContent = content));
+        CompleteInitialization();
+        fileSystemService.File.Exists(ExpectedConfigFilePath).Returns(true);
+        fileSystemService.File.ReadAllText(ExpectedConfigFilePath).Returns(existingContent);
+        fileSystemService.File.ClearReceivedCalls();
+
+        testSubject.GenerateConfiguration();
+
+        fileSystemService.File.Received(1).ReadAllText(ExpectedConfigFilePath);
+        fileSystemService.File.DidNotReceiveWithAnyArgs().WriteAllText(default, default);
+    }
+
+    [TestMethod]
+    public void GenerateConfiguration_FileHasDifferentContent_RewritesFile()
+    {
+        roslynAnalyzerAssemblyContentsLoader.GetAllSupportedRuleKeys().Returns(ImmutableHashSet.Create("S1234"));
+        fileSystemService.File.Exists(ExpectedConfigFilePath).Returns(true);
+        fileSystemService.File.ReadAllText(ExpectedConfigFilePath).Returns("outdated content");
+
+        CompleteInitialization();
+
+        fileSystemService.File.Received(1).WriteAllText(ExpectedConfigFilePath, Arg.Is<string>(content => content.Contains("S1234")));
+    }
+
+    [TestMethod]
     public void GenerateConfiguration_NonCriticalException_CatchesAndLogs()
     {
         roslynAnalyzerAssemblyContentsLoader.GetAllSupportedRuleKeys().Throws(new InvalidOperationException("test error"));

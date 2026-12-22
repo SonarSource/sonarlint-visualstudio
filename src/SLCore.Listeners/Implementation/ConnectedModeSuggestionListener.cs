@@ -37,7 +37,7 @@ namespace SonarLint.VisualStudio.SLCore.Listeners.Implementation
         IActiveConfigScopeTracker activeConfigScopeTracker,
         IConnectedModeUIManager connectedModeUiManager,
         INoBindingSuggestionNotification noBindingSuggestionNotification,
-        IIDEWindowService ideWindowService,
+        IIdeWindowService ideWindowService,
         ILogger logger)
         : IConnectedModeSuggestionListener
     {

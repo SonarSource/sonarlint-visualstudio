@@ -131,9 +131,8 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.QuickAction
             var selectionService = Mock.Of<IIssueSelectionService>();
             var serviceOp = CreateServiceOperation(Mock.Of<IVsUIShell>());
             var lightBulbBroker = Mock.Of<ILightBulbBroker>();
-            var threadHandling = Mock.Of<IThreadHandling>();
 
-            return new IssueLocationActionsSourceProvider(serviceOp, bufferTagAggregatorFactoryService.Object, selectionService, lightBulbBroker, threadHandling);
+            return new IssueLocationActionsSourceProvider(serviceOp, bufferTagAggregatorFactoryService.Object, selectionService, lightBulbBroker, new NoOpThreadHandler());
         }
     }
 }
