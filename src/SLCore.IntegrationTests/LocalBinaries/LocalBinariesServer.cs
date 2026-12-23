@@ -41,22 +41,13 @@ internal sealed class LocalBinariesServer : IDisposable
 {
     private const string RepoxUrl = "https://repox.jfrog.io/artifactory/sonarsource";
 
+    // Only what SLCore downloads for these tests: the C# and VB.NET analyzers are bundled in the VSIX
     private static readonly Dictionary<string, string> GroupIdsByArtifactId = new()
     {
         { "sonar-cfamily-plugin", "com.sonarsource.cpp" },
-        { "sonar-csharp-plugin", "org.sonarsource.dotnet" },
-        { "sonar-go-plugin", "org.sonarsource.go" },
         { "sonar-html-plugin", "org.sonarsource.html" },
-        { "sonar-iac-plugin", "org.sonarsource.iac" },
         { "sonar-javascript-plugin-zip", "org.sonarsource.javascript" },
-        { "sonar-kotlin-plugin", "org.sonarsource.kotlin" },
-        { "sonar-php-plugin", "org.sonarsource.php" },
-        { "sonar-python-plugin", "org.sonarsource.python" },
-        { "sonar-ruby-plugin", "org.sonarsource.slang" },
-        { "sonar-text-plugin", "org.sonarsource.text" },
-        { "sonar-vbnet-plugin", "org.sonarsource.dotnet" },
-        { "sonar-xml-plugin", "org.sonarsource.xml" },
-        { "sonarlint-omnisharp-plugin-zip", "org.sonarsource.sonarlint.omnisharp" }
+        { "sonar-text-plugin", "org.sonarsource.text" }
     };
 
     private static readonly Regex VersionPattern = new(@"^\d+(\.\d+)*$", RegexOptions.None, TimeSpan.FromSeconds(1));
