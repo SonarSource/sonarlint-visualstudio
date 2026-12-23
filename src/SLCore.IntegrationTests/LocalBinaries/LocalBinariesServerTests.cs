@@ -101,7 +101,7 @@ public class LocalBinariesServerTests
     [TestMethod]
     public async Task InterruptedDownload_LeavesNothingInTheCache()
     {
-        repox.InterruptedFiles.Add($"{Repox}/org/sonarsource/text/sonar-text-plugin/1.2.3/sonar-text-plugin-1.2.3.jar", TestContext.CancellationToken);
+        repox.InterruptedFiles.Add($"{Repox}/org/sonarsource/text/sonar-text-plugin/1.2.3/sonar-text-plugin-1.2.3.jar");
 
         try
         {
