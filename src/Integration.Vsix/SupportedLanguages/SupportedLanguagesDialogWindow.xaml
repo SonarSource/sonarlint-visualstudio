@@ -10,9 +10,7 @@
         xmlns:integrationRes="clr-namespace:SonarLint.VisualStudio.Integration.Resources;assembly=SonarLint.VisualStudio.Integration"
         xmlns:wpf="clr-namespace:SonarLint.VisualStudio.Core.WPF;assembly=SonarLint.VisualStudio.Core"
         Title="{x:Static res:Strings.PluginStatuses_DialogTitle}"
-        ResizeMode="NoResize"
         Width="800"
-        Height="500"
         WindowStartupLocation="CenterOwner"
         x:Name="This"
         x:ClassModifier="internal">
@@ -188,25 +186,18 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0"
-                   Text="{x:Static res:Strings.PluginStatuses_DialogTitle}"
-                   FontSize="{DynamicResource {x:Static vsShell:VsFonts.Environment200PercentFontSizeKey}}"
-                   FontWeight="Bold"
-                   Foreground="{DynamicResource {x:Static vsShell:VsBrushes.CaptionTextKey}}"
-                   Margin="0,0,0,8" />
-
-        <TextBlock Grid.Row="1"
                    Text="{x:Static res:Strings.PluginStatuses_StandaloneDisclaimer}"
                    TextWrapping="Wrap"
+                   FontSize="{DynamicResource {x:Static vsShell:VsFonts.Environment111PercentFontSizeKey}}"
                    Foreground="{DynamicResource {x:Static vsShell:VsBrushes.GrayTextKey}}"
                    Margin="0,0,0,16" />
 
-        <Border Grid.Row="2" Visibility="{Binding IsBannerError, Converter={StaticResource TrueToVisibleConverter}}"
+        <Border Grid.Row="1" Visibility="{Binding IsBannerError, Converter={StaticResource TrueToVisibleConverter}}"
                 Style="{StaticResource BannerBorderError}">
                 <DockPanel>
                     <imaging:CrispImage DockPanel.Dock="Left" Moniker="{x:Static vsimagecatalog:KnownMonikers.StatusError}" Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,8,0" />
@@ -227,7 +218,7 @@
                 </DockPanel>
         </Border>
 
-        <Border Grid.Row="2"
+        <Border Grid.Row="1"
                 Visibility="{Binding IsBannerPromotion, Converter={StaticResource TrueToVisibleConverter}}"
                 Style="{StaticResource BannerBorder}">
             <DockPanel>
@@ -267,7 +258,7 @@
             </DockPanel>
         </Border>
 
-        <Border Grid.Row="3"
+        <Border Grid.Row="2"
                 BorderBrush="{DynamicResource {x:Static vsShell:VsBrushes.PanelBorderKey}}"
                 BorderThickness="1"
                 CornerRadius="4"
@@ -319,7 +310,7 @@
             </Grid>
         </Border>
 
-        <StackPanel Grid.Row="4"
+        <StackPanel Grid.Row="3"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
                     Margin="0,16,0,0">
