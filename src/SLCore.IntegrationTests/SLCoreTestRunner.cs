@@ -27,10 +27,12 @@ using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Binding;
 using SonarLint.VisualStudio.Core.Telemetry.Legacy;
 using SonarLint.VisualStudio.Core.UserRuleSettings;
+using SonarLint.VisualStudio.Core.VsInfo;
 using SonarLint.VisualStudio.Infrastructure.VS;
 using SonarLint.VisualStudio.Infrastructure.VS.Initialization;
 using SonarLint.VisualStudio.Integration;
 using SonarLint.VisualStudio.Integration.Service;
+using SonarLint.VisualStudio.Integration.SLCore;
 using SonarLint.VisualStudio.Integration.Vsix.Helpers;
 using SonarLint.VisualStudio.Integration.Vsix.SLCore;
 using SonarLint.VisualStudio.IssueVisualization.NewCode;
@@ -158,6 +160,12 @@ public sealed class SLCoreTestRunner : IDisposable
 
             await WaitForAnalyzerDownloads();
         }
+        catch
+        {
+            // The caller does not get the runner back when it fails to start, so nobody else would stop SLCore
+            slCoreHandler?.Dispose();
+            throw;
+        }
         finally
         {
             Environment.SetEnvironmentVariable("SONARLINT_LOG_RPC", null, EnvironmentVariableTarget.Process);
@@ -178,15 +186,10 @@ public sealed class SLCoreTestRunner : IDisposable
             new SLCoreLocator(vsixRootLocator, string.Empty, settings, new GlobalJreProvider(productionLogger), productionLogger, new FileSystem()),
             LocalBinariesServer.Shared.Url);
 
-        var constantsProvider = Substitute.For<ISLCoreConstantsProvider>();
-        constantsProvider.ClientConstants.Returns(new ClientConstantInfoDto("SLVS_Integration_Tests", $"SLVS_Integration_Tests/{VersionHelper.SonarLintVersion}"));
-        constantsProvider.BackendCapabilities.Returns([
-            BackendCapability.PROJECT_SYNCHRONIZATION,
-            BackendCapability.SECURITY_HOTSPOTS,
-            BackendCapability.FULL_SYNCHRONIZATION
-        ]);
-        constantsProvider.TelemetryConstants.Returns(new TelemetryClientConstantAttributesDto("slvs_integration_tests", "SLVS Integration Tests",
-            VersionHelper.SonarLintVersion, "17.0", new()));
+        var vsInfoProvider = Substitute.For<IVsInfoProvider>();
+        vsInfoProvider.Name.Returns("SLVS_Integration_Tests");
+        vsInfoProvider.Version.Returns((IVsVersion)null);
+        var constantsProvider = new NothingReportedConstantsProvider(new SLCoreConstantsProvider(new UserAgentProvider(vsInfoProvider), vsInfoProvider));
 
         // The production folders are shared with the extension installed on the machine
         var foldersProvider = Substitute.For<ISLCoreFoldersProvider>();
@@ -319,5 +322,18 @@ public sealed class SLCoreTestRunner : IDisposable
     private static void DeleteDirectoryForLongPaths(string dirToDelete)
     {
         Directory.Delete(@"\\?\" + dirToDelete, true);
+    }
+
+    /// <summary>
+    /// The production constants, without the capabilities that would report the test runs as usage or errors of the product.
+    /// </summary>
+    private sealed class NothingReportedConstantsProvider(ISLCoreConstantsProvider production) : ISLCoreConstantsProvider
+    {
+        public ClientConstantInfoDto ClientConstants => production.ClientConstants;
+
+        public HashSet<BackendCapability> BackendCapabilities =>
+            [..production.BackendCapabilities.Except([BackendCapability.TELEMETRY, BackendCapability.MONITORING])];
+
+        public TelemetryClientConstantAttributesDto TelemetryConstants => production.TelemetryConstants;
     }
 }
