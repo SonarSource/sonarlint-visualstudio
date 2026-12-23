@@ -18,8 +18,10 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+using System.Diagnostics;
 using System.IO;
 using System.IO.Abstractions;
+using System.Linq;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Binding;
 using SonarLint.VisualStudio.Core.ConfigurationScope;
@@ -31,10 +33,14 @@ using SonarLint.VisualStudio.SLCore.Analysis;
 using SonarLint.VisualStudio.SLCore.Configuration;
 using SonarLint.VisualStudio.SLCore.Core;
 using SonarLint.VisualStudio.SLCore.Core.Process;
+using SonarLint.VisualStudio.SLCore.IntegrationTests.LocalBinaries;
+using SonarLint.VisualStudio.SLCore.Listeners.Implementation.Http;
 using SonarLint.VisualStudio.SLCore.NodeJS;
 using SonarLint.VisualStudio.SLCore.Protocol;
 using SonarLint.VisualStudio.SLCore.Service.Connection.Models;
 using SonarLint.VisualStudio.SLCore.Service.Lifecycle.Models;
+using SonarLint.VisualStudio.SLCore.Service.Plugin;
+using SonarLint.VisualStudio.SLCore.Service.Plugin.Models;
 using SonarLint.VisualStudio.SLCore.Service.Rules.Models;
 using SonarLint.VisualStudio.SLCore.State;
 using SonarLint.VisualStudio.SLCore.Monitoring;
@@ -43,6 +49,7 @@ namespace SonarLint.VisualStudio.SLCore.IntegrationTests;
 
 public sealed class SLCoreTestRunner : IDisposable
 {
+    private static readonly TimeSpan AnalyzerDownloadTimeout = TimeSpan.FromMinutes(5);
     private readonly ILogger infrastructureLogger;
     private readonly List<ISLCoreListener> listenersToSetUp = new();
     private readonly ISLCoreProcessFactory slCoreTestProcessFactory;
@@ -68,6 +75,8 @@ public sealed class SLCoreTestRunner : IDisposable
         slCoreTestProcessFactory = new SLCoreProcessFactory(
             new SLCoreErrorLoggerFactory(slCoreStdErrorLogger, new NoOpThreadHandler()),
             Substitute.For<IMonitoringService>());
+
+        listenersToSetUp.Add(CreateHttpConfigurationListener());
     }
 
     public void AddListener(ISLCoreListener listener)
@@ -92,7 +101,9 @@ public sealed class SLCoreTestRunner : IDisposable
 
             var rootLocator = Substitute.For<IVsixRootLocator>();
             rootLocator.GetVsixRoot().Returns(DependencyLocator.SloopBasePath);
-            var slCoreLocator = new SLCoreLocator(rootLocator, string.Empty, Substitute.For<ISonarLintSettings>(), Substitute.For<IGlobalJreProvider>(), infrastructureLogger, Substitute.For<IFileSystem>());
+            var slCoreLocator = new LocalBinariesSLCoreLocator(
+                new SLCoreLocator(rootLocator, string.Empty, Substitute.For<ISonarLintSettings>(), Substitute.For<IGlobalJreProvider>(), infrastructureLogger, Substitute.For<IFileSystem>()),
+                LocalBinariesServer.Shared.Url);
 
             var sLCoreLanguageProvider = Substitute.For<ISLCoreLanguageProvider>();
             var constantsProvider = Substitute.For<ISLCoreConstantsProvider>();
@@ -112,9 +123,7 @@ public sealed class SLCoreTestRunner : IDisposable
             var connectionProvider = Substitute.For<IServerConnectionsProvider>();
             connectionProvider.GetServerConnections().Returns(new Dictionary<string, ServerConnectionConfigurationDtoBase>());
 
-            var jarProvider = Substitute.For<ISLCoreEmbeddedPluginProvider>();
-            jarProvider.ListJarFiles().Returns(DependencyLocator.AnalyzerPlugins);
-            jarProvider.ListDisabledPluginKeysForAnalysis().Returns(Language.CSharp.AdditionalPlugins.Concat(Language.VBNET.AdditionalPlugins).Select(x => x.Key).ToList());
+            var pluginProvider = CreateProductionPluginProvider();
 
             var compatibleNodeLocator = Substitute.For<INodeLocationProvider>();
             compatibleNodeLocator.Get().Returns((string)null);
@@ -136,7 +145,7 @@ public sealed class SLCoreTestRunner : IDisposable
                 sLCoreLanguageProvider,
                 foldersProvider,
                 connectionProvider,
-                jarProvider,
+                pluginProvider,
                 compatibleNodeLocator,
                 noOpActiveSolutionBoundTracker,
                 noOpConfigScopeUpdater,
@@ -148,6 +157,7 @@ public sealed class SLCoreTestRunner : IDisposable
                 new NoOpThreadHandler());
 
             await InitializeAndWaitForSloopLog(testLogger);
+            await WaitForAnalyzerDownloads();
         }
         finally
         {
@@ -170,6 +180,59 @@ public sealed class SLCoreTestRunner : IDisposable
         finally
         {
             slCoreLogger.LogMessageAdded -= eventHandler;
+        }
+    }
+
+    /// <summary>
+    /// SLCore asks for the proxy to use before each analyzer download, and the download fails if nobody answers.
+    /// </summary>
+    private HttpConfigurationListener CreateHttpConfigurationListener()
+    {
+        var noSystemProxy = Substitute.For<ISystemProxyDetector>();
+        noSystemProxy.GetProxyUri(Arg.Any<Uri>()).Returns(x => x.Arg<Uri>());
+        return new HttpConfigurationListener(infrastructureLogger,
+            Substitute.For<ICertificateChainValidator>(),
+            Substitute.For<ICertificateDtoConverter>(),
+            noSystemProxy,
+            Substitute.For<IServerCertificateInvalidNotification>());
+    }
+
+    /// <summary>
+    /// The plugins production hands over to SLCore, from a copy of the VSIX folder that holds them.
+    /// </summary>
+    private SLCoreEmbeddedPluginProvider CreateProductionPluginProvider()
+    {
+        var vsixRootLocator = Substitute.For<IVsixRootLocator>();
+        vsixRootLocator.GetVsixRoot().Returns(AppDomain.CurrentDomain.BaseDirectory);
+        var pluginProvider = new SLCoreEmbeddedPluginProvider(vsixRootLocator, infrastructureLogger, LanguageProvider.Instance);
+        pluginProvider.ListJarFiles().Should().NotBeEmpty("the bundled plugins are copied next to the tests when they are built");
+        return pluginProvider;
+    }
+
+    /// <summary>
+    /// SLCore reports that analysis is ready while it still downloads analyzers, so tests would run without them.
+    /// </summary>
+    private async Task WaitForAnalyzerDownloads()
+    {
+        SLCoreServiceProvider.TryGetTransientService(out IPluginSLCoreService pluginService).Should().BeTrue();
+        var stopwatch = Stopwatch.StartNew();
+        while (true)
+        {
+            var statuses = (await pluginService.GetPluginStatusesAsync(new GetPluginStatusesParams(null))).pluginStatuses;
+            var failed = statuses.Where(x => x.state == PluginStateDto.FAILED && x.source == ArtifactSourceDto.ON_DEMAND).Select(x => x.pluginName).ToList();
+            failed.Should().BeEmpty("the local binaries server should serve every analyzer, see its output");
+            var downloading = statuses.Where(x => x.state == PluginStateDto.DOWNLOADING).Select(x => x.pluginName).ToList();
+            if (downloading.Count == 0)
+            {
+                return;
+            }
+
+            if (stopwatch.Elapsed > AnalyzerDownloadTimeout)
+            {
+                throw new TimeoutException($"Analyzers still downloading: {string.Join(", ", downloading)}");
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(200));
         }
     }
 

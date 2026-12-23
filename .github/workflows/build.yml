@@ -225,9 +225,18 @@ jobs:
           if (-not (Test-Path -LiteralPath $compiler)) { throw "C++ compiler missing: $compiler" }
           "MSVC=$compiler" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
+      # The analyzers that the local binaries server of the SLCore integration tests downloads from Repox
+      - uses: SonarSource/gh-action_cache@v1
+        with:
+          path: ~\AppData\Local\SLVS_Test_Binaries
+          key: slcore-test-binaries-${{ hashFiles('src/EmbeddedSonarAnalyzer.props') }}
+          restore-keys: slcore-test-binaries-
+
       - name: Test with Coverage
         shell: bash
         env:
+          ARTIFACTORY_USER: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_USER }}
+          ARTIFACTORY_PASSWORD: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_ACCESS_TOKEN }}
           VSTEST_TESTHOST_SHUTDOWN_TIMEOUT: 30000
         run: |
           vstest.console.exe --EnableCodeCoverage --Settings:test.runsettings --Logger:trx --ResultsDirectory:"TestResults" 'src/**/bin/**/Sonar*.*Tests.dll'
