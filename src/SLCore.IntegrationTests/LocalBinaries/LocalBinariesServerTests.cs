@@ -37,6 +37,8 @@ public class LocalBinariesServerTests
     private LocalBinariesServer testSubject;
     private HttpClient client;
 
+    public TestContext TestContext { get; set; }
+
     [TestInitialize]
     public void TestInitialize()
     {
@@ -78,7 +80,7 @@ public class LocalBinariesServerTests
 
         (await client.GetStringAsync($"{baseUrl}/plugin/sonar-javascript-plugin-zip-1.2.3.jar")).Should().Be("plugin content");
         (await client.GetStringAsync($"{baseUrl}/resources/win-x64/node.exe.xz")).Should().Be("node content");
-        (await client.GetAsync($"{baseUrl}/resources/missing")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await client.GetAsync($"{baseUrl}/resources/missing", TestContext.CancellationToken)).StatusCode.Should().Be(HttpStatusCode.NotFound);
 
         repox.Requests.Should().HaveCount(1);
     }
@@ -90,7 +92,7 @@ public class LocalBinariesServerTests
     [DataRow("/Other/sonar-text-plugin/sonar-text-plugin-1.2.3.jar")]
     public async Task UnknownPath_NotFound(string path)
     {
-        var response = await client.GetAsync(testSubject.Url + path);
+        var response = await client.GetAsync(testSubject.Url + path, TestContext.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         repox.Requests.Should().BeEmpty();
@@ -99,11 +101,11 @@ public class LocalBinariesServerTests
     [TestMethod]
     public async Task InterruptedDownload_LeavesNothingInTheCache()
     {
-        repox.InterruptedFiles.Add($"{Repox}/org/sonarsource/text/sonar-text-plugin/1.2.3/sonar-text-plugin-1.2.3.jar");
+        repox.InterruptedFiles.Add($"{Repox}/org/sonarsource/text/sonar-text-plugin/1.2.3/sonar-text-plugin-1.2.3.jar", TestContext.CancellationToken);
 
         try
         {
-            await client.GetAsync($"{testSubject.Url}/Distribution/sonar-text-plugin/sonar-text-plugin-1.2.3.jar");
+            await client.GetAsync($"{testSubject.Url}/Distribution/sonar-text-plugin/sonar-text-plugin-1.2.3.jar", TestContext.CancellationToken);
         }
         catch (HttpRequestException)
         {
