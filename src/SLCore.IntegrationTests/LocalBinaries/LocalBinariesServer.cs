@@ -64,7 +64,7 @@ internal sealed class LocalBinariesServer : IDisposable
 
     private readonly HttpClient httpClient;
     private readonly string cacheDirectory;
-    private readonly HttpListener listener = new();
+    private readonly HttpListener listener;
     private readonly ConcurrentDictionary<string, SemaphoreSlim> downloadLocks = new();
 
     internal LocalBinariesServer(HttpClient httpClient, string cacheDirectory)
@@ -72,9 +72,7 @@ internal sealed class LocalBinariesServer : IDisposable
         this.httpClient = httpClient;
         this.cacheDirectory = cacheDirectory;
 
-        Url = $"http://{IPAddress.Loopback}:{FindFreePort()}";
-        listener.Prefixes.Add(Url + "/");
-        listener.Start();
+        (listener, Url) = StartListener();
         _ = Task.Run(AcceptRequestsAsync);
     }
 
@@ -107,6 +105,27 @@ internal sealed class LocalBinariesServer : IDisposable
         httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{user}:{password}")));
         var cacheDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SLVS_Test_Binaries");
         return new LocalBinariesServer(httpClient, cacheDirectory);
+    }
+
+    private static (HttpListener Listener, string Url) StartListener()
+    {
+        const int maxAttempts = 5;
+        for (var attempt = 1;; attempt++)
+        {
+            var url = $"http://{IPAddress.Loopback}:{FindFreePort()}";
+            var httpListener = new HttpListener();
+            httpListener.Prefixes.Add(url + "/");
+            try
+            {
+                httpListener.Start();
+                return (httpListener, url);
+            }
+            catch (HttpListenerException) when (attempt < maxAttempts)
+            {
+                // another process took the port after it was found free
+                httpListener.Close();
+            }
+        }
     }
 
     private static int FindFreePort()
@@ -229,12 +248,21 @@ internal sealed class LocalBinariesServer : IDisposable
             Directory.CreateDirectory(cacheDirectory);
             // written aside then renamed, so an interrupted run never leaves a partial file in the cache
             var temporaryFile = $"{file}.{Guid.NewGuid():N}.tmp";
-            using (var target = File.Create(temporaryFile))
+            try
             {
-                await download.Content.CopyToAsync(target);
+                using (var target = File.Create(temporaryFile))
+                {
+                    await download.Content.CopyToAsync(target);
+                }
+
+                File.Move(temporaryFile, file);
+            }
+            catch
+            {
+                File.Delete(temporaryFile);
+                throw;
             }
 
-            File.Move(temporaryFile, file);
             return file;
         }
         finally

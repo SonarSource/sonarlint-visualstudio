@@ -96,6 +96,24 @@ public class LocalBinariesServerTests
         repox.Requests.Should().BeEmpty();
     }
 
+    [TestMethod]
+    public async Task InterruptedDownload_LeavesNothingInTheCache()
+    {
+        repox.InterruptedFiles.Add($"{Repox}/org/sonarsource/text/sonar-text-plugin/1.2.3/sonar-text-plugin-1.2.3.jar");
+
+        try
+        {
+            await client.GetAsync($"{testSubject.Url}/Distribution/sonar-text-plugin/sonar-text-plugin-1.2.3.jar");
+        }
+        catch (HttpRequestException)
+        {
+            // the server drops the connection, what the client sees of it depends on the platform
+        }
+
+        repox.Requests.Should().HaveCount(1);
+        Directory.GetFiles(cacheDirectory).Should().BeEmpty();
+    }
+
     private static byte[] CreateZip(params (string Name, string Content)[] files)
     {
         using var stream = new MemoryStream();
@@ -115,15 +133,33 @@ public class LocalBinariesServerTests
     {
         public Dictionary<string, byte[]> Files { get; } = [];
 
+        public HashSet<string> InterruptedFiles { get; } = [];
+
         public List<string> Requests { get; } = [];
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var url = request.RequestUri.ToString();
             Requests.Add(url);
+            if (InterruptedFiles.Contains(url))
+            {
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new InterruptedContent() });
+            }
+
             return Task.FromResult(Files.TryGetValue(url, out var content)
                 ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(content) }
                 : new HttpResponseMessage(HttpStatusCode.NotFound));
+        }
+    }
+
+    private sealed class InterruptedContent : HttpContent
+    {
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext context) => throw new IOException("connection lost");
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
         }
     }
 }
