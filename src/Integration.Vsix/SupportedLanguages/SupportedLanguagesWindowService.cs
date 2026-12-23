@@ -47,7 +47,7 @@ internal class SupportedLanguagesWindowService(
         telemetryManager.SupportedLanguagesPanelOpened();
         var owner = Application.Current.MainWindow;
         // Follows the Visual Studio window, which also works when it is not on the primary screen
-        supportedLanguagesWindow.Height = Math.Max(MinDialogHeight, Math.Min(MaxDialogHeight, owner.ActualHeight * MaxOwnerHeightRatio));
+        supportedLanguagesWindow.Height = Math.Max(MinDialogHeight, Math.Min(MaxDialogHeight, (owner?.ActualHeight ?? 0) * MaxOwnerHeightRatio));
         supportedLanguagesWindow.ShowDialog(owner);
     }
 }
