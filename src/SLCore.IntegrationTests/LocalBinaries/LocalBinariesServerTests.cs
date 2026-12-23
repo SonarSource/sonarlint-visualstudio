@@ -110,7 +110,8 @@ public class LocalBinariesServerTests
             // the server drops the connection, what the client sees of it depends on the platform
         }
 
-        repox.Requests.Should().HaveCount(1);
+        // not a count: the .NET Framework client retries when the connection is dropped
+        repox.Requests.Should().NotBeEmpty();
         Directory.GetFiles(cacheDirectory).Should().BeEmpty();
     }
 
