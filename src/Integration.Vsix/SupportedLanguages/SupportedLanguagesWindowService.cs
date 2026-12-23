@@ -37,7 +37,7 @@ internal class SupportedLanguagesWindowService(
 {
     private const double MinDialogHeight = 600;
     private const double MaxDialogHeight = 900;
-    private const double MaxOwnerHeightRatio = 0.9;
+    private const double MaxOwnerHeightRatio = 0.75;
 
     [ExcludeFromCodeCoverage]
     public void Show()
