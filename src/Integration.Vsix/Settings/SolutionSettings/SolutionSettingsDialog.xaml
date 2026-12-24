@@ -4,8 +4,6 @@
     xmlns:res="clr-namespace:SonarLint.VisualStudio.Integration.Vsix.Resources"
     xmlns:vsShell="clr-namespace:Microsoft.VisualStudio.Shell;assembly=Microsoft.VisualStudio.Shell.15.0"
     Title="{x:Static res:Strings.SolutionSettingsDialog_Title}"
-    ResizeMode="NoResize"
-    SizeToContent="Height"
     WindowStartupLocation="CenterOwner"
     DataContext="{Binding RelativeSource={RelativeSource Mode=Self}, Path=ViewModel}"
     x:ClassModifier="internal">
@@ -33,7 +31,7 @@
             <TabItem x:Name="AnalysisPropertiesTab" Header="{x:Static res:Strings.SolutionSettingsDialog_TabAnalysisProperties}"/>
         </TabControl>
 
-        <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,2,0,0">
+        <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,2,0,0" TextWrapping="Wrap">
             <Run Text="{Binding Path=Description, Mode=OneWay}" />
             <Hyperlink NavigateUri="dummyUri" RequestNavigate="OpenFile">settings.json</Hyperlink>
         </TextBlock>
