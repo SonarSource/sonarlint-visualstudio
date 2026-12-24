@@ -120,6 +120,9 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
         savedSelection = enabledLanguagesService.EffectiveEnabledLanguages().ToHashSet();
         pendingSelection = savedSelection.ToHashSet();
 
+        // The dialog is sized to its content, so the rows must be there before it is shown
+        UpdatePlugins();
+
         pluginStatusesStore.PluginStatusesChanged += PluginStatusesStore_PluginStatusesChanged;
         serverConnectionsRepository.ConnectionChanged += ServerConnectionsRepository_ConnectionChanged;
         activeConfigScopeTracker.CurrentConfigurationScopeChanged += ActiveConfigScopeTracker_CurrentConfigurationScopeChanged;
