@@ -21,7 +21,6 @@
             <Style TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
                 <Setter Property="Margin" Value="5,0,0,5" />
                 <Setter Property="Padding" Value="5,3" />
-                <Setter Property="Width" Value="75" />
             </Style>
             <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
                 <Setter Property="RowHeaderWidth" Value="0" />
@@ -35,7 +34,6 @@
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderBrush"
                         Value="{DynamicResource {x:Static vsTheming:HeaderColors.SeparatorLineBrushKey}}" />
-                <Setter Property="Height" Value="400" />
                 <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
             </Style>
             <Style TargetType="DataGridRow" BasedOn="{StaticResource BaseDataGridRow}">
@@ -90,7 +88,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" >
+        <TextBlock Grid.Row="0" TextWrapping="Wrap">
             <Run Text="{x:Static res:Strings.AnalysisSettingsControl_Description}"/>
             <Hyperlink NavigateUri="{x:Static links:DocumentationLinks.AnalysisPropertiesUri}" RequestNavigate="OnRequestNavigate"> here</Hyperlink>
         </TextBlock>
