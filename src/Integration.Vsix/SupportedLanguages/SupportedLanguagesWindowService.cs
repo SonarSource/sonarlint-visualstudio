@@ -18,7 +18,6 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
-using System;
 using System.ComponentModel.Composition;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
@@ -35,19 +34,12 @@ internal class SupportedLanguagesWindowService(
     ISupportedLanguagesDialogViewModelFactory viewModelFactory,
     ITelemetryManager telemetryManager) : ISupportedLanguagesWindowService
 {
-    private const double MinDialogHeight = 600;
-    private const double MaxDialogHeight = 900;
-    private const double MaxOwnerHeightRatio = 0.75;
-
     [ExcludeFromCodeCoverage]
     public void Show()
     {
         using var viewModel = viewModelFactory.Create();
         var supportedLanguagesWindow = new SupportedLanguagesDialogWindow(viewModel);
         telemetryManager.SupportedLanguagesPanelOpened();
-        var owner = Application.Current.MainWindow;
-        // Follows the Visual Studio window, which also works when it is not on the primary screen
-        supportedLanguagesWindow.Height = Math.Max(MinDialogHeight, Math.Min(MaxDialogHeight, (owner?.ActualHeight ?? 0) * MaxOwnerHeightRatio));
-        supportedLanguagesWindow.ShowDialog(owner);
+        supportedLanguagesWindow.ShowDialog(Application.Current.MainWindow);
     }
 }

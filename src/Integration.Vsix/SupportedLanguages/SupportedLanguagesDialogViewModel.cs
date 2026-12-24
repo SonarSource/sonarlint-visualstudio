@@ -124,6 +124,8 @@ internal sealed class SupportedLanguagesDialogViewModel : ViewModelBase, IDispos
         serverConnectionsRepository.ConnectionChanged += ServerConnectionsRepository_ConnectionChanged;
         activeConfigScopeTracker.CurrentConfigurationScopeChanged += ActiveConfigScopeTracker_CurrentConfigurationScopeChanged;
 
+        // The dialog is sized to its content, so the rows must be there before it is shown
+        UpdatePlugins();
         UpdateFullStateAsync().Forget();
     }
 

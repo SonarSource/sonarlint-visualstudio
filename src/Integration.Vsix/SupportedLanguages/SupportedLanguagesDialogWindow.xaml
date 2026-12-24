@@ -11,6 +11,8 @@
         xmlns:wpf="clr-namespace:SonarLint.VisualStudio.Core.WPF;assembly=SonarLint.VisualStudio.Core"
         Title="{x:Static res:Strings.PluginStatuses_DialogTitle}"
         Width="800"
+        SizeToContent="Height"
+        MaxHeight="{x:Static SystemParameters.FullPrimaryScreenHeight}"
         WindowStartupLocation="CenterOwner"
         x:Name="This"
         x:ClassModifier="internal">
