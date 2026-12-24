@@ -291,15 +291,12 @@ public sealed class SLCoreTestRunner : IDisposable
         }
     }
 
-    public void Dispose()
-    {
-        var stoppedDuringTheTest = restartRequested;
-        slCoreHandler?.Dispose();
-        if (stoppedDuringTheTest)
-        {
-            throw new InvalidOperationException("SLCore stopped during the test, see the logs");
-        }
-    }
+    /// <summary>
+    /// To be called once a test is done with SLCore. Not part of <see cref="Dispose"/>, where it would hide the failure of a test.
+    /// </summary>
+    public void VerifySloopDidNotStop() => restartRequested.Should().BeFalse("SLCore should not stop during a test, see the logs");
+
+    public void Dispose() => slCoreHandler?.Dispose();
 
     private void SetUpLocalFolders()
     {

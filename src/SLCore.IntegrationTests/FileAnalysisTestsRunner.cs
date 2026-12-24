@@ -115,6 +115,7 @@ internal sealed class FileAnalysisTestsRunner : IDisposable
             var analysisRaisedIssues = await SetUpAnalysis(configScope, sendContent, compilationDatabasePath, testingFile);
             NotifyDidOpenFile(configScope, testingFile.GetFullPath());
             await ConcurrencyTestHelper.WaitForTaskWithTimeout(analysisRaisedIssues.Task, "analysis completion", AnalysisCompletionWaitTimeout);
+            slCoreTestRunner.VerifySloopDidNotStop();
             return analysisRaisedIssues.Task.Result.issuesByFileUri;
         }
         finally
@@ -135,6 +136,7 @@ internal sealed class FileAnalysisTestsRunner : IDisposable
             var analysisRaisedIssues = await SetUpAnalysis(configScope, sendContent: false, compilationDatabasePath, testingFiles.ToArray());
             NotifyDidUpdateFileSystem(configScope, testingFiles);
             await ConcurrencyTestHelper.WaitForTaskWithTimeout(analysisRaisedIssues.Task, "analysis completion", AnalysisCompletionWaitTimeout);
+            slCoreTestRunner.VerifySloopDidNotStop();
             return analysisRaisedIssues.Task.Result.issuesByFileUri;
         }
         finally

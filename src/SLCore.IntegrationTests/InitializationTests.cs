@@ -44,6 +44,7 @@ public class InitializationTests
             VerifyNoErrorsInLogs(infrastructureLogger);
             VerifyNoErrorsInLogs(slCoreStdErrorLogger);
             VerifyLogMessagesReceived(rpcLogger);
+            slCoreTestRunner.VerifySloopDidNotStop();
         }
     }
 
@@ -75,6 +76,7 @@ public class InitializationTests
             VerifyAnalysisReadinessReached(analysisListener, configScopeId);
             VerifyNoErrorsInLogs(infrastructureLogger);
             VerifyLogMessagesReceived(rpcLogger);
+            slCoreTestRunner.VerifySloopDidNotStop();
         }
     }
 

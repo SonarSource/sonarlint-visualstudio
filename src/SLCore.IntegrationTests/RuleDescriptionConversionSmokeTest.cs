@@ -73,6 +73,7 @@ public class RuleDescriptionConversionSmokeTest
                 "csharpsquid:S6932", // unsupported <dl> and <dt> tag https://sonarsource.atlassian.net/browse/SLVS-2274
                 "csharpsquid:S6966" // unsupported <dl> and <dt> tag https://sonarsource.atlassian.net/browse/SLVS-2274
             });
+        slCoreTestRunner.VerifySloopDidNotStop();
     }
 
     private static async Task<List<IRuleInfo>> GetAllRuleDescriptions(
