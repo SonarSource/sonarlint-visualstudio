@@ -26,7 +26,6 @@ namespace SonarLint.VisualStudio.SLCore.IntegrationTests;
 
 public class DependencyLocator // this might be reused in the product code in the future
 {
-    public static List<string> AnalyzerPlugins { get; private set; }
     public static string SloopBasePath { get; private set; }
 
     static DependencyLocator()
@@ -37,27 +36,6 @@ public class DependencyLocator // this might be reused in the product code in th
         dependencyProps.Load("EmbeddedSonarAnalyzer.props");
 
         EnsureSloopIsAvailable(localAppData, dependencyProps);
-        EnsurePluginsAreAvailable(localAppData, dependencyProps);
-    }
-
-    private static void EnsurePluginsAreAvailable(string localAppData, XmlDocument dependencyProps)
-    {
-        var jarDirectoryPath = Path.Combine(localAppData, "SLVS_Build_DownloadedJars");
-        var availablePluginJars = Directory.GetFiles(jarDirectoryPath);
-        var roslynAnalyzerVersion = GetDependencyVersion("EmbeddedSonarAnalyzerVersion", dependencyProps);
-        var cfamilyAnalyzerVersion = GetDependencyVersion("EmbeddedSonarCFamilyAnalyzerVersion", dependencyProps);
-        var jstsAnalyzerVersion = GetDependencyVersion("EmbeddedSonarJSAnalyzerVersion", dependencyProps);
-        var htmlAnalyzerVersion = GetDependencyVersion("EmbeddedSonarHtmlAnalyzerVersion", dependencyProps);
-        var secrestsAnalyzerVersion = GetDependencyVersion("EmbeddedSonarSecretsJarVersion", dependencyProps);
-        AnalyzerPlugins = new List<string>
-        {
-            GetAnalyzerPath("sonar-csharp-enterprise-plugin", roslynAnalyzerVersion, availablePluginJars),
-            GetAnalyzerPath("sonar-vbnet-enterprise-plugin", roslynAnalyzerVersion, availablePluginJars),
-            GetAnalyzerPath("sonar-cfamily-plugin", cfamilyAnalyzerVersion, availablePluginJars),
-            GetAnalyzerPath("sonar-javascript-plugin", jstsAnalyzerVersion, availablePluginJars),
-            GetAnalyzerPath("sonar-html-plugin", htmlAnalyzerVersion, availablePluginJars),
-            GetAnalyzerPath("sonar-text-plugin", secrestsAnalyzerVersion, availablePluginJars),
-        };
     }
 
     private static void EnsureSloopIsAvailable(string localAppData, XmlDocument dependencyProps)
@@ -72,16 +50,6 @@ public class DependencyLocator // this might be reused in the product code in th
         }
 
         SloopBasePath = sloopPath;
-    }
-
-    private static string GetAnalyzerPath(string analyzerFileName, string analyzerVersion, string[] analyzerJars)
-    {
-        var analyzerPath = analyzerJars.FirstOrDefault(x => Path.GetFileName(x) == $"{analyzerFileName}-{analyzerVersion}.jar");
-        if (analyzerPath == default)
-        {
-            throw new InvalidOperationException($"Can't locate {analyzerFileName} {analyzerVersion}");
-        }
-        return analyzerPath;
     }
 
     private static string GetDependencyVersion(string tagName, XmlDocument dependencyProps)

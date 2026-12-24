@@ -22,6 +22,9 @@
     <Reference Include="System.Xaml" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Presentation" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Net.Http" />
   </ItemGroup>
 
   <ItemGroup>
@@ -70,5 +73,14 @@
       <Link>TestParallelizationIntegrationTests.cs</Link>
     </Compile>
   </ItemGroup>
+
+  <!-- The plugins bundled in the VSIX, laid out like in the VSIX for the production code that lists them -->
+  <Target Name="CopyBundledPlugins" AfterTargets="Build">
+    <ItemGroup>
+      <BundledPlugins Include="..\Integration.Vsix\DownloadedJars\*.jar" />
+    </ItemGroup>
+    <RemoveDir Directories="$(OutDir)DownloadedJars" />
+    <Copy SourceFiles="@(BundledPlugins)" DestinationFolder="$(OutDir)DownloadedJars" />
+  </Target>
 
 </Project>

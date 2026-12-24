@@ -23,6 +23,7 @@ using System.Text;
 using NSubstitute.ClearExtensions;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Notifications;
+using SonarLint.VisualStudio.Core.UserRuleSettings;
 using SonarLint.VisualStudio.Infrastructure.VS;
 using SonarLint.VisualStudio.RoslynAnalyzerServer.Http;
 using SonarLint.VisualStudio.SLCore.Common.Helpers;
@@ -35,7 +36,6 @@ using SonarLint.VisualStudio.SLCore.Listeners.Implementation;
 using SonarLint.VisualStudio.SLCore.Listeners.Implementation.Analysis;
 using SonarLint.VisualStudio.SLCore.Service.Analysis;
 using SonarLint.VisualStudio.SLCore.Service.File;
-using SonarLint.VisualStudio.SLCore.Service.Rules;
 using SonarLint.VisualStudio.SLCore.Service.Rules.Models;
 using SonarLint.VisualStudio.SLCore.State;
 
@@ -62,16 +62,13 @@ internal sealed class FileAnalysisTestsRunner : IDisposable
     private readonly IGetFileExclusionsListener getFileExclusionsListener;
     private readonly IClientFileDtoFactory clientFileDtoFactory;
 
-    private FileAnalysisTestsRunner(string testClassName, Dictionary<string, StandaloneRuleConfigDto> initialRuleConfig = null)
+    private FileAnalysisTestsRunner(string testClassName, Dictionary<string, RuleConfig> initialRuleConfig = null)
     {
         var infrastructureLogger = new TestLogger();
         var slCoreStdErrorLogger = new TestLogger();
         slCoreTestRunner = new SLCoreTestRunner(infrastructureLogger, slCoreStdErrorLogger, testClassName);
 
-        activeConfigScopeTracker = new ActiveConfigScopeTracker(slCoreTestRunner.SLCoreServiceProvider,
-            new AsyncLockFactory(),
-            new NoOpThreadHandler(),
-            infrastructureLogger);
+        activeConfigScopeTracker = slCoreTestRunner.ActiveConfigScopeTracker;
 
         analysisListener = Substitute.For<IAnalysisListener>();
         getFileExclusionsListener = Substitute.For<IGetFileExclusionsListener>();
@@ -87,22 +84,17 @@ internal sealed class FileAnalysisTestsRunner : IDisposable
         slCoreTestRunner.AddListener(getFileExclusionsListener);
 
         clientFileDtoFactory = new ClientFileDtoFactory(infrastructureLogger);
-        slCoreTestRunner.MockInitialSlCoreRulesSettings(initialRuleConfig ?? []);
+        slCoreTestRunner.SetUserRules(initialRuleConfig ?? []);
     }
 
-    public static async Task<FileAnalysisTestsRunner> CreateInstance(string testClassName, Dictionary<string, StandaloneRuleConfigDto> initialRuleConfig = null)
+    public static async Task<FileAnalysisTestsRunner> CreateInstance(string testClassName, Dictionary<string, RuleConfig> initialRuleConfig = null)
     {
         var runner = new FileAnalysisTestsRunner(testClassName, initialRuleConfig);
         await runner.slCoreTestRunner.Start(runner.rpcLogger);
         return runner;
     }
 
-    public void SetRuleConfiguration(Dictionary<string, StandaloneRuleConfigDto> ruleConfig)
-    {
-        slCoreTestRunner.SLCoreServiceProvider.TryGetTransientService(out IRulesSLCoreService rulesCoreService)
-            .Should().BeTrue();
-        rulesCoreService.UpdateStandaloneRulesConfiguration(new UpdateStandaloneRulesConfigurationParams(ruleConfig));
-    }
+    public void SetRuleConfiguration(Dictionary<string, RuleConfig> ruleConfig) => slCoreTestRunner.UpdateUserRules(ruleConfig);
 
     public IGetFileExclusionsListener SetFileExclusionsInMockedListener(string configScopeId, IEnumerable<string> fileExclusions)
     {
@@ -123,6 +115,7 @@ internal sealed class FileAnalysisTestsRunner : IDisposable
             var analysisRaisedIssues = await SetUpAnalysis(configScope, sendContent, compilationDatabasePath, testingFile);
             NotifyDidOpenFile(configScope, testingFile.GetFullPath());
             await ConcurrencyTestHelper.WaitForTaskWithTimeout(analysisRaisedIssues.Task, "analysis completion", AnalysisCompletionWaitTimeout);
+            slCoreTestRunner.VerifySloopDidNotStop();
             return analysisRaisedIssues.Task.Result.issuesByFileUri;
         }
         finally
@@ -143,6 +136,7 @@ internal sealed class FileAnalysisTestsRunner : IDisposable
             var analysisRaisedIssues = await SetUpAnalysis(configScope, sendContent: false, compilationDatabasePath, testingFiles.ToArray());
             NotifyDidUpdateFileSystem(configScope, testingFiles);
             await ConcurrencyTestHelper.WaitForTaskWithTimeout(analysisRaisedIssues.Task, "analysis completion", AnalysisCompletionWaitTimeout);
+            slCoreTestRunner.VerifySloopDidNotStop();
             return analysisRaisedIssues.Task.Result.issuesByFileUri;
         }
         finally
@@ -278,7 +272,6 @@ internal sealed class FileAnalysisTestsRunner : IDisposable
 
     public void Dispose()
     {
-        activeConfigScopeTracker?.Dispose();
         slCoreTestRunner?.Dispose();
     }
 

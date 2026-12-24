@@ -25,7 +25,6 @@ using SonarLint.VisualStudio.Core.ConfigurationScope;
 using SonarLint.VisualStudio.Education.Layout.Logical;
 using SonarLint.VisualStudio.Education.Rule;
 using SonarLint.VisualStudio.Education.XamlGenerator;
-using SonarLint.VisualStudio.Infrastructure.VS;
 using SonarLint.VisualStudio.SLCore.Listeners.Implementation;
 using SonarLint.VisualStudio.SLCore.Service.Rules;
 using SonarLint.VisualStudio.SLCore.State;
@@ -51,7 +50,7 @@ public class RuleDescriptionConversionSmokeTest
         await slCoreTestRunner.Start(rpcLogger);
 
         var ruleHelpXamlBuilder = CreateRuleHelpXamlBuilder(out var translator, out var translatorWrapper);
-        var activeConfigScopeTracker = CreateActiveConfigScopeTracker(slCoreTestRunner, infrastructureLogger);
+        var activeConfigScopeTracker = slCoreTestRunner.ActiveConfigScopeTracker;
         var slCoreRuleMetaDataProvider = CreateSlCoreRuleMetaDataProvider(slCoreTestRunner, activeConfigScopeTracker, infrastructureLogger);
         activeConfigScopeTracker.SetCurrentConfigScope(configScope);
         slCoreTestRunner.SLCoreServiceProvider.TryGetTransientService(out IRulesSLCoreService rulesSlCoreService).Should().BeTrue();
@@ -74,6 +73,7 @@ public class RuleDescriptionConversionSmokeTest
                 "csharpsquid:S6932", // unsupported <dl> and <dt> tag https://sonarsource.atlassian.net/browse/SLVS-2274
                 "csharpsquid:S6966" // unsupported <dl> and <dt> tag https://sonarsource.atlassian.net/browse/SLVS-2274
             });
+        slCoreTestRunner.VerifySloopDidNotStop();
     }
 
     private static async Task<List<IRuleInfo>> GetAllRuleDescriptions(
@@ -165,12 +165,6 @@ public class RuleDescriptionConversionSmokeTest
             activeConfigScopeTracker,
             new RuleInfoConverter(),
             testLogger);
-
-    private static ActiveConfigScopeTracker CreateActiveConfigScopeTracker(SLCoreTestRunner slCoreTestRunner, TestLogger infrastructureLogger) =>
-        new(slCoreTestRunner.SLCoreServiceProvider,
-            new AsyncLockFactory(),
-            new NoOpThreadHandler(),
-            infrastructureLogger);
 
     private static RuleHelpXamlBuilder CreateRuleHelpXamlBuilder(out RuleHelpXamlTranslatorFactory.RuleHelpXamlTranslator translator, out IRuleHelpXamlTranslator translatorWrapper)
     {

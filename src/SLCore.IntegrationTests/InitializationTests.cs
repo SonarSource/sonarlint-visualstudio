@@ -19,7 +19,6 @@
  */
 
 using SonarLint.VisualStudio.Core.Notifications;
-using SonarLint.VisualStudio.Infrastructure.VS;
 using SonarLint.VisualStudio.SLCore.Listener.Analysis;
 using SonarLint.VisualStudio.SLCore.Listeners.Implementation;
 using SonarLint.VisualStudio.SLCore.State;
@@ -45,6 +44,7 @@ public class InitializationTests
             VerifyNoErrorsInLogs(infrastructureLogger);
             VerifyNoErrorsInLogs(slCoreStdErrorLogger);
             VerifyLogMessagesReceived(rpcLogger);
+            slCoreTestRunner.VerifySloopDidNotStop();
         }
     }
 
@@ -65,10 +65,7 @@ public class InitializationTests
             slCoreTestRunner.AddListener(analysisListener);
             await slCoreTestRunner.Start(rpcLogger);
 
-            var activeConfigScopeTracker = new ActiveConfigScopeTracker(slCoreTestRunner.SLCoreServiceProvider,
-                new AsyncLockFactory(),
-                new NoOpThreadHandler(),
-                new TestLogger());
+            var activeConfigScopeTracker = slCoreTestRunner.ActiveConfigScopeTracker;
 
             activeConfigScopeTracker.SetCurrentConfigScope(configScopeId);
 
@@ -79,6 +76,7 @@ public class InitializationTests
             VerifyAnalysisReadinessReached(analysisListener, configScopeId);
             VerifyNoErrorsInLogs(infrastructureLogger);
             VerifyLogMessagesReceived(rpcLogger);
+            slCoreTestRunner.VerifySloopDidNotStop();
         }
     }
 
