@@ -92,9 +92,9 @@ public class SupportedLanguagesDialogViewModelTests
     {
         threadHandling = Substitute.For<IThreadHandling>();
 
-        var subject = CreateViewModel();
+        var newTestSubject = CreateViewModel();
 
-        subject.LanguageRows.Should().NotBeEmpty();
+        newTestSubject.LanguageRows.Should().NotBeEmpty();
     }
 
     [TestMethod]
