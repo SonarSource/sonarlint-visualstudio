@@ -88,6 +88,16 @@ public class SupportedLanguagesDialogViewModelTests
     }
 
     [TestMethod]
+    public void Ctor_FillsRowsWithoutWaitingForTheAsynchronousUpdate()
+    {
+        threadHandling = Substitute.For<IThreadHandling>();
+
+        var newTestSubject = CreateViewModel();
+
+        newTestSubject.LanguageRows.Should().NotBeEmpty();
+    }
+
+    [TestMethod]
     public void Ctor_StoreReturnsEmpty_CollectionsAreEmpty()
     {
         pluginStatusesStore.GetAll().Returns(Array.Empty<PluginStatusDto>());
