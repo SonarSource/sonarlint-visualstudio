@@ -23,6 +23,7 @@ using System.Runtime.InteropServices;
 using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
+using Microsoft.VisualStudio.Threading;
 using SonarLint.VisualStudio.ConnectedMode;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Binding;
@@ -57,14 +58,15 @@ namespace SonarLint.VisualStudio.Integration.Vsix
 
         protected override Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
         {
-            JoinableTaskFactory.RunAsync(InitAsync);
+            JoinableTaskFactory.RunAsync(InitAsync).Task.Forget();
             return Task.CompletedTask;
         }
 
         private async Task InitAsync()
         {
             // Working on background thread...
-            Debug.Assert(!ThreadHelper.CheckAccess());
+            await TaskScheduler.Default;
+            ThreadHelper.ThrowIfOnUIThread();
 
             logger = await this.GetMefServiceAsync<ILogger>();
             logger.WriteLine(Strings.Notifications_Initializing);
@@ -92,6 +94,8 @@ namespace SonarLint.VisualStudio.Integration.Vsix
 
         private void PerformUIInitialisation()
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             notificationIcon = new NotificationIndicator { DataContext = notificationIndicatorViewModel };
 
             // The package is now loaded asynchronously, so a solution might have
@@ -105,12 +109,14 @@ namespace SonarLint.VisualStudio.Integration.Vsix
 
         private void OnSolutionBindingChanged(object sender, ActiveSolutionBindingEventArgs binding)
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             SafePerformOpOnUIThread(() => Refresh(binding.Configuration));
         }
 
         private void Refresh(BindingConfiguration bindingConfiguration)
         {
-            Debug.Assert(ThreadHelper.CheckAccess());
+            ThreadHelper.ThrowIfNotOnUIThread();
 
             if (bindingConfiguration.Mode != SonarLintMode.Standalone)
             {
@@ -141,7 +147,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix
 
         private void SafePerformOpOnUIThread(Action op)
         {
-            Debug.Assert(ThreadHelper.CheckAccess());
+            ThreadHelper.ThrowIfNotOnUIThread();
 
             try
             {

@@ -20,7 +20,6 @@
 
 using System;
 using System.ComponentModel.Composition;
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.Shell;
@@ -47,7 +46,19 @@ namespace SonarLint.VisualStudio.Infrastructure.VS
 
         public void ThrowIfNotOnUIThread() => ThreadHelper.ThrowIfNotOnUIThread();
 
-        public async Task RunOnUIThreadAsync(Action op) => await VS.RunOnUIThread.RunAsync(op);
+        public async Task RunOnUIThreadAsync(Action op)
+        {
+            if (ThreadHelper.CheckAccess())
+            {
+                op();
+                return;
+            }
+            await ThreadHelper.JoinableTaskFactory.RunAsync(async () =>
+            {
+                await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+                op();
+            });
+        }
 
         public void RunOnUIThread(Action op)
         {
@@ -62,7 +73,7 @@ namespace SonarLint.VisualStudio.Infrastructure.VS
                 op();
             });
 
-            Debug.Assert(!ThreadHelper.CheckAccess(), "Not expecting to be returning on the UI thread");
+            ThreadHelper.ThrowIfOnUIThread();
         }
 
         public async Task<T> RunOnBackgroundThread<T>(Func<Task<T>> asyncMethod)
