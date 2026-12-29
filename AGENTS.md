@@ -3,7 +3,6 @@
 SonarQube extension for Visual Studio providing code quality and security feedback directly in the IDE
 
 This file is an index, not a manual: keep it under 150 lines and read only the docs the task needs.
-Replace every `TODO(fill in)` with substance or a link; a placeholder counts as missing.
 
 ## This repository is public
 
