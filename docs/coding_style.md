@@ -1,4 +1,9 @@
-﻿# Coding Style
+---
+title: Coding style
+description: C# coding style for members, naming, multi-line statements, code structure and comments.
+---
+
+# Coding Style
 
 ## General
 
