@@ -65,8 +65,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix
         private async Task InitAsync()
         {
             // Working on background thread...
-            await TaskScheduler.Default;
-            ThreadHelper.ThrowIfOnUIThread();
+            Debug.Assert(!ThreadHelper.CheckAccess());
 
             logger = await this.GetMefServiceAsync<ILogger>();
             logger.WriteLine(Strings.Notifications_Initializing);
