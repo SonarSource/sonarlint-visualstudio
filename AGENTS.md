@@ -40,8 +40,7 @@ vstest.console.exe --Settings:test.runsettings "src/**/bin/**/Sonar*.*Tests.dll"
 
 ## Tests
 
-Integration tests are the default for behavior that goes through SLCore or Roslyn analysis; unit tests cover Visual Studio-facing
-code and pure logic; E2E only for what needs the installed extension. Read `docs/testing.md` before writing a test.
+Read `docs/testing.md` before writing or changing tests.
 
 ## Documentation
 
