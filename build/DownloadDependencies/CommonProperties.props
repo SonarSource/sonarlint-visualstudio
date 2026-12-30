@@ -22,43 +22,6 @@
     <SloopBinaryRemoteUrl>https://repox.jfrog.io/artifactory/sonarsource/org/sonarsource/sonarlint/core/sonarlint-backend-cli/$(EmbeddedSloopVersion)/$(SloopBinaryFileName)</SloopBinaryRemoteUrl>
   </PropertyGroup>
 
-  <!-- ************************************************************** -->
-  <!-- Information about the individual language plugins we need to download -->
-  <!-- ************************************************************** -->
-  <ItemGroup Label="PluginJars">
-    <PluginJars Include="CPP">
-      <JarName>sonar-cfamily-plugin-$(EmbeddedSonarCFamilyAnalyzerVersion).jar</JarName>
-      <URL>https://binaries.sonarsource.com/CommercialDistribution/sonar-cfamily-plugin/%(JarName)</URL>
-      <LanguageKey>cpp</LanguageKey>
-      <RepoKey>cpp</RepoKey>
-    </PluginJars>
-
-    <PluginJars Include="C">
-      <JarName>sonar-cfamily-plugin-$(EmbeddedSonarCFamilyAnalyzerVersion).jar</JarName>
-      <URL>https://binaries.sonarsource.com/CommercialDistribution/sonar-cfamily-plugin/%(JarName)</URL>
-      <LanguageKey>c</LanguageKey>
-      <RepoKey>c</RepoKey>
-    </PluginJars>
-  </ItemGroup>
-
-  <PropertyGroup>
-    <JavascriptPluginFileName>sonar-javascript-plugin-$(EmbeddedSonarJSAnalyzerVersion).jar</JavascriptPluginFileName>
-    <JavaScriptPluginDownloadPath>$(JarDownloadDir)\$(JavascriptPluginFileName)</JavaScriptPluginDownloadPath>
-    <JavascriptPluginRemoteUrl>https://repox.jfrog.io/artifactory/sonarsource/org/sonarsource/javascript/sonar-javascript-plugin/$(EmbeddedSonarJSAnalyzerVersion)/$(JavascriptPluginFileName)</JavascriptPluginRemoteUrl>
-  </PropertyGroup>
-
-  <PropertyGroup>
-    <HtmlPluginFileName>sonar-html-plugin-$(EmbeddedSonarHtmlAnalyzerVersion).jar</HtmlPluginFileName>
-    <HtmlPluginDownloadPath>$(JarDownloadDir)\$(HtmlPluginFileName)</HtmlPluginDownloadPath>
-    <HtmlPluginRemoteUrl>https://repox.jfrog.io/artifactory/sonarsource/org/sonarsource/html/sonar-html-plugin/$(EmbeddedSonarHtmlAnalyzerVersion)/$(HtmlPluginFileName)</HtmlPluginRemoteUrl>
-  </PropertyGroup>
-
-  <PropertyGroup>
-    <SonarTextPluginFileName>sonar-text-plugin-$(EmbeddedSonarSecretsJarVersion).jar</SonarTextPluginFileName>
-    <SonarTextPluginDownloadPath>$(JarDownloadDir)\$(SonarTextPluginFileName)</SonarTextPluginDownloadPath>
-    <SonarTextPluginRemoteUrl>https://repox.jfrog.io/artifactory/sonarsource/org/sonarsource/text/sonar-text-plugin/$(EmbeddedSonarSecretsJarVersion)/$(SonarTextPluginFileName)</SonarTextPluginRemoteUrl>
-  </PropertyGroup>
-
   <PropertyGroup>
     <SonarSqvsRoslynPluginFileName>sonarqube-ide-visualstudio-roslyn-plugin-$(EmbeddedSonarSqvsRoslynJarVersion).jar</SonarSqvsRoslynPluginFileName>
     <SonarSqvsRoslynPluginDownloadPath>$(JarDownloadDir)\$(SonarSqvsRoslynPluginFileName)</SonarSqvsRoslynPluginDownloadPath>

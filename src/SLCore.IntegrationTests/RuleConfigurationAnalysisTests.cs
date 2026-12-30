@@ -18,8 +18,8 @@
  * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+using SonarLint.VisualStudio.Core.UserRuleSettings;
 using SonarLint.VisualStudio.SLCore.Common.Models;
-using SonarLint.VisualStudio.SLCore.Service.Rules.Models;
 
 namespace SonarLint.VisualStudio.SLCore.IntegrationTests;
 
@@ -146,8 +146,8 @@ public class RuleConfigurationAnalysisTests
         issuesByFileUri[new FileUri(FileAnalysisTestsRunner.HtmlIssues.GetFullPath())].Should().HaveCount(FileAnalysisTestsRunner.HtmlIssues.ExpectedIssues.Count - multipleIssuesRule.issuesCount);
     }
 
-    private static Dictionary<string, StandaloneRuleConfigDto> CreateActiveCtorParamRuleConfig(int threshold) =>
-        new() { { OneIssueRuleWithParamFile.CtorParamRuleId, new StandaloneRuleConfigDto(isActive: true, new() { { OneIssueRuleWithParamFile.CtorParamName, threshold.ToString() } }) } };
+    private static Dictionary<string, RuleConfig> CreateActiveCtorParamRuleConfig(int threshold) =>
+        new() { { OneIssueRuleWithParamFile.CtorParamRuleId, new RuleConfig(RuleLevel.On, new() { { OneIssueRuleWithParamFile.CtorParamName, threshold.ToString() } }) } };
 
-    private static Dictionary<string, StandaloneRuleConfigDto> CreateInactiveRuleConfig(string ruleId) => new() { { ruleId, new StandaloneRuleConfigDto(isActive: false, []) } };
+    private static Dictionary<string, RuleConfig> CreateInactiveRuleConfig(string ruleId) => new() { { ruleId, new RuleConfig(RuleLevel.Off) } };
 }
