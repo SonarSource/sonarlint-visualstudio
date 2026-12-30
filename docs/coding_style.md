@@ -5,6 +5,9 @@ description: C# coding style for members, naming, multi-line statements, code st
 
 # Coding Style
 
+This guide complements the SonarSource
+[code style](https://github.com/SonarSource/sonar-developer-toolset#code-style).
+
 ## General
 
 When contributing to the project, and if otherwise not mentioned in this document, our coding conventions
@@ -194,7 +197,7 @@ Variable name `testSubject` is recommended in unit tests that really test a sing
 * Comments on the same line with code are acceptable for short lines of code and short comments.
 * Documentation comments for abstract methods and their implementations should be placed only on the abstract method, to avoid duplication. _When reading the implementation, the IDE offers the tooling to peek in the base class and read the method comment._
 
-## ToDo
+## ToDo comments
 
 * `ToDo` can be used to mark part of the code that will need to be updated at a later time. It can be used to
 track updates that should be done at some point, but that either cannot be done at that moment, or can be fixed later.

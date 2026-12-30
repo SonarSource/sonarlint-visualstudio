@@ -20,4 +20,4 @@ feedback on this idea.
 ## Pull Request (PR)
 
 To submit a contribution, create a pull request for this repository. Please make sure that you follow our
-[code style](https://github.com/SonarSource/sonar-developer-toolset#code-style)
+[code style](./docs/coding_style.md)
