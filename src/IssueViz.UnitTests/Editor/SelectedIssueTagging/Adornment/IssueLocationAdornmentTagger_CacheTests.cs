@@ -19,6 +19,7 @@
  */
 
 using System;
+using System.Collections.Generic;
 using System.Windows.Controls;
 using FluentAssertions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -26,6 +27,7 @@ using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Formatting;
 using Moq;
+using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.TestInfrastructure;
 using SonarLint.VisualStudio.IssueVisualization.Models;
 using static SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging.Adornment.IssueLocationAdornmentTagger;
@@ -49,7 +51,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.SelectedIss
         [TestMethod]
         public void CreateOrUpdate_DoesNotExist_ReturnsNewAdornment()
         {
-            var testSubject = new CachingAdornmentFactory(ValidTextView);
+            var testSubject = new CachingAdornmentFactory(ValidTextView, new NoOpThreadHandler());
             var newLocViz1 = CreateLocationViz();
             var newLocViz2 = CreateLocationViz();
 
@@ -70,7 +72,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.SelectedIss
         [TestMethod]
         public void CreateOrUpdate_Exists_ReturnsExistingAdornment()
         {
-            var testSubject = new CachingAdornmentFactory(ValidTextView);
+            var testSubject = new CachingAdornmentFactory(ValidTextView, new NoOpThreadHandler());
             var locViz1 = CreateLocationViz();
             var locViz2 = CreateLocationViz();
 
@@ -92,7 +94,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.SelectedIss
             var lineSource1 = CreateFormattedLineSource(12d);
             var lineSource2 = CreateFormattedLineSource(18d);
             var textView = CreateWpfTextView(ValidSnapshot, lineSource1);
-            var testSubject = new CachingAdornmentFactory(textView);
+            var testSubject = new CachingAdornmentFactory(textView, new NoOpThreadHandler());
 
             var locViz = CreateLocationViz();
 
@@ -110,7 +112,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.SelectedIss
         [TestMethod]
         public void Refresh_EmptyCache_NoError()
         {
-            var testSubject = new CachingAdornmentFactory(ValidTextView);
+            var testSubject = new CachingAdornmentFactory(ValidTextView, new NoOpThreadHandler());
 
             Action act = () => testSubject.Refresh(new[] { ValidLocViz });
             act.Should().NotThrow();
@@ -119,7 +121,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.SelectedIss
         [TestMethod]
         public void Refresh_NoCurrentLocations_CacheCleared()
         {
-            var testSubject = new CachingAdornmentFactory(ValidTextView);
+            var testSubject = new CachingAdornmentFactory(ValidTextView, new NoOpThreadHandler());
             testSubject.CreateOrUpdate(CreateLocationViz());
             testSubject.CreateOrUpdate(CreateLocationViz());
             testSubject.CreateOrUpdate(CreateLocationViz());
@@ -132,7 +134,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.SelectedIss
         [TestMethod]
         public void Refresh_AllCachedLocationsAreCurrent_NoAdormentsRemoved()
         {
-            var testSubject = new CachingAdornmentFactory(ValidTextView);
+            var testSubject = new CachingAdornmentFactory(ValidTextView, new NoOpThreadHandler());
 
             var locViz1 = CreateLocationViz();
             var locViz2 = CreateLocationViz();
@@ -150,7 +152,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.SelectedIss
         [TestMethod]
         public void Refresh_NotAllCachedLocationsAreCurrent_ExpectedAdornmentsRemoved()
         {
-            var testSubject = new CachingAdornmentFactory(ValidTextView);
+            var testSubject = new CachingAdornmentFactory(ValidTextView, new NoOpThreadHandler());
 
             var locViz1 = CreateLocationViz();
             var locViz2 = CreateLocationViz();
@@ -169,6 +171,48 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.SelectedIss
             var newLocViz = CreateLocationViz();
             testSubject.Refresh(new[] { newLocViz });
             testSubject.CachedAdornments.Should().BeEmpty();
+        }
+
+        [TestMethod]
+        public void CreateOrUpdate_RunOnUIThread()
+        {
+            var calls = new List<string>();
+
+            var threadHandling = new Mock<IThreadHandling>();
+            threadHandling.Setup(x => x.RunOnUIThread(It.IsAny<Action>()))
+                .Callback<Action>(op =>
+                {
+                    calls.Add("switch to UI thread");
+                    op();
+                });
+
+            var testSubject = new CachingAdornmentFactory(ValidTextView, threadHandling.Object);
+
+            testSubject.CreateOrUpdate(CreateLocationViz());
+
+            threadHandling.Verify(x => x.RunOnUIThread(It.IsAny<Action>()), Times.Once);
+            calls.Should().ContainInOrder("switch to UI thread");
+        }
+
+        [TestMethod]
+        public void Refresh_RunOnUIThread()
+        {
+            var calls = new List<string>();
+
+            var threadHandling = new Mock<IThreadHandling>();
+            threadHandling.Setup(x => x.RunOnUIThread(It.IsAny<Action>()))
+                .Callback<Action>(op =>
+                {
+                    calls.Add("switch to UI thread");
+                    op();
+                });
+
+            var testSubject = new CachingAdornmentFactory(ValidTextView, threadHandling.Object);
+
+            testSubject.Refresh(Array.Empty<IAnalysisIssueLocationVisualization>());
+
+            threadHandling.Verify(x => x.RunOnUIThread(It.IsAny<Action>()), Times.Once);
+            calls.Should().ContainInOrder("switch to UI thread");
         }
 
         private static void ChangedMockedLineSource(IWpfTextView textView, IFormattedLineSource newLineSource)

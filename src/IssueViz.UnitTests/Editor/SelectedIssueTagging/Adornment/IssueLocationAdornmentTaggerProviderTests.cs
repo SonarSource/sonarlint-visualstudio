@@ -22,6 +22,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Tagging;
 using Moq;
+using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.TestInfrastructure;
 using SonarLint.VisualStudio.IssueVisualization.Editor;
 using SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging;
@@ -38,7 +39,8 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.SelectedIss
         {
             MefTestHelpers.CheckTypeCanBeImported<IssueLocationAdornmentTaggerProvider, IViewTaggerProvider>(
                 MefTestHelpers.CreateExport<ITaggableBufferIndicator>(),
-                MefTestHelpers.CreateExport<IBufferTagAggregatorFactoryService>());
+                MefTestHelpers.CreateExport<IBufferTagAggregatorFactoryService>(),
+                MefTestHelpers.CreateExport<IThreadHandling>());
         }
 
         internal override IViewTaggerProvider CreateTestSubject(ITaggableBufferIndicator taggableBufferIndicator)
@@ -47,7 +49,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.SelectedIss
             aggregatorMock.Setup(x => x.CreateTagAggregator<ISelectedIssueLocationTag>(It.IsAny<ITextBuffer>()))
                 .Returns(Mock.Of<ITagAggregator<ISelectedIssueLocationTag>>());
 
-            return new IssueLocationAdornmentTaggerProvider(aggregatorMock.Object, taggableBufferIndicator);
+            return new IssueLocationAdornmentTaggerProvider(aggregatorMock.Object, taggableBufferIndicator, new NoOpThreadHandler());
         }
     }
 }

@@ -26,6 +26,7 @@ using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Tagging;
 using Moq;
+using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.TestInfrastructure;
 using SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging;
 using SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging.Adornment;
@@ -52,7 +53,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.SelectedIss
             aggregatorMock.SetupAdd(x => x.BatchedTagsChanged += (sender, args) => { });
 
             // Act
-            var testSubject = new IssueLocationAdornmentTagger(aggregatorMock.Object, ValidTextView);
+            var testSubject = new IssueLocationAdornmentTagger(aggregatorMock.Object, ValidTextView, new NoOpThreadHandler());
 
             var expectedCallCount = Times.Exactly(2); // once for our class, once for the base class
             aggregatorMock.VerifyAdd(x => x.BatchedTagsChanged += It.IsAny<EventHandler<BatchedTagsChangedEventArgs>>(), expectedCallCount);
@@ -64,7 +65,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.SelectedIss
             var aggregatorMock = new Mock<ITagAggregator<ISelectedIssueLocationTag>>();
             aggregatorMock.SetupRemove(x => x.BatchedTagsChanged -= (sender, args) => { });
 
-            var testSubject = new IssueLocationAdornmentTagger(aggregatorMock.Object, ValidTextView);
+            var testSubject = new IssueLocationAdornmentTagger(aggregatorMock.Object, ValidTextView, new NoOpThreadHandler());
 
             // Act
             testSubject.Dispose();
@@ -112,7 +113,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.SelectedIss
             var aggregator = CreateSelectedIssueAggregator();
             var viewMock = CreateWpfTextView(snapshot);
 
-            var testSubject = new IssueLocationAdornmentTagger(aggregator, viewMock);
+            var testSubject = new IssueLocationAdornmentTagger(aggregator, viewMock, new NoOpThreadHandler());
 
             // Act
             testSubject.GetTags(inputSpans)
@@ -131,7 +132,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor.SelectedIss
 
             var viewMock = CreateWpfTextView(snapshot);
 
-            var testSubject = new IssueLocationAdornmentTagger(aggregator, viewMock);
+            var testSubject = new IssueLocationAdornmentTagger(aggregator, viewMock, new NoOpThreadHandler());
 
             // Act
             var actual = testSubject.GetTags(inputSpans).ToArray();

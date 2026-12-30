@@ -20,8 +20,8 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Text.Editor;
+using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.IssueVisualization.Models;
 
 namespace SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging.Adornment
@@ -42,43 +42,51 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging.
         internal class CachingAdornmentFactory : ICachingAdornmentFactory
         {
             private readonly IWpfTextView wpfTextView;
+            private readonly IThreadHandling threadHandling;
             private readonly IDictionary<IAnalysisIssueLocationVisualization, IssueLocationAdornment> locVizToAdornmentMap;
 
             internal /* for testing */ IReadOnlyCollection<IssueLocationAdornment> CachedAdornments => locVizToAdornmentMap.Values.ToList();
 
-            public CachingAdornmentFactory(IWpfTextView view)
+            public CachingAdornmentFactory(IWpfTextView view, IThreadHandling threadHandling)
             {
                 wpfTextView = view;
+                this.threadHandling = threadHandling;
                 locVizToAdornmentMap = new Dictionary<IAnalysisIssueLocationVisualization, IssueLocationAdornment>();
             }
 
             public IssueLocationAdornment CreateOrUpdate(IAnalysisIssueLocationVisualization locationViz)
             {
-                // As long as the cache is always accessed on the same thread we don't need to worry
-                // about synchronising access to it. Currently VS is always running this code on the
-                // main thread. The check is to detect if this behaviour changes.
-                ThreadHelper.ThrowIfNotOnUIThread();
+                // The cache is always accessed on the UI thread to avoid needing synchronisation.
+                IssueLocationAdornment result = null;
 
-                if (locVizToAdornmentMap.TryGetValue(locationViz, out var existingAdornment))
+                threadHandling.RunOnUIThread(() =>
                 {
-                    existingAdornment.Update(wpfTextView.FormattedLineSource);
-                    return existingAdornment;
-                }
+                    if (locVizToAdornmentMap.TryGetValue(locationViz, out var existingAdornment))
+                    {
+                        existingAdornment.Update(wpfTextView.FormattedLineSource);
+                        result = existingAdornment;
+                        return;
+                    }
 
-                var newAdornment = CreateAdornment(locationViz);
-                locVizToAdornmentMap[locationViz] = newAdornment;
-                return newAdornment;
+                    var newAdornment = CreateAdornment(locationViz);
+                    locVizToAdornmentMap[locationViz] = newAdornment;
+                    result = newAdornment;
+                });
+
+                return result;
             }
 
             public void Refresh(IEnumerable<IAnalysisIssueLocationVisualization> currentLocations)
             {
-                ThreadHelper.ThrowIfNotOnUIThread();
-
-                var unused = locVizToAdornmentMap.Keys.Except(currentLocations).ToArray();
-                foreach (var item in unused)
+                // The cache is always accessed on the UI thread to avoid needing synchronisation.
+                threadHandling.RunOnUIThread(() =>
                 {
-                    locVizToAdornmentMap.Remove(item);
-                }
+                    var unused = locVizToAdornmentMap.Keys.Except(currentLocations).ToArray();
+                    foreach (var item in unused)
+                    {
+                        locVizToAdornmentMap.Remove(item);
+                    }
+                });
             }
 
             private IssueLocationAdornment CreateAdornment(IAnalysisIssueLocationVisualization locationViz)

@@ -22,6 +22,7 @@ using System.Linq;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Tagging;
+using SonarLint.VisualStudio.Core;
 
 namespace SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging.Adornment
 {
@@ -31,8 +32,8 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging.
         private readonly ICachingAdornmentFactory adornmentCache;
         private readonly ITagAggregator<ISelectedIssueLocationTag> tagAggregator;
 
-        public IssueLocationAdornmentTagger(ITagAggregator<ISelectedIssueLocationTag> tagAggregator, IWpfTextView textView)
-            : this(tagAggregator, textView, new CachingAdornmentFactory(textView))
+        public IssueLocationAdornmentTagger(ITagAggregator<ISelectedIssueLocationTag> tagAggregator, IWpfTextView textView, IThreadHandling threadHandling)
+            : this(tagAggregator, textView, new CachingAdornmentFactory(textView, threadHandling))
         {
         }
 
