@@ -20,6 +20,7 @@
 
 using System;
 using System.ComponentModel.Composition;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.Shell;
@@ -73,7 +74,7 @@ namespace SonarLint.VisualStudio.Infrastructure.VS
                 op();
             });
 
-            ThreadHelper.ThrowIfOnUIThread();
+            Debug.Assert(!ThreadHelper.CheckAccess(), "Not expecting to be returning on the UI thread");
         }
 
         public async Task<T> RunOnBackgroundThread<T>(Func<Task<T>> asyncMethod)

@@ -50,7 +50,7 @@ internal class VsBrowserService : IBrowserService
         }
         catch (Exception ex) when (!ErrorHandler.IsCriticalException(ex))
         {
-            logger.WriteLine(Resources.FailedToOpenBrowser, url, ex.Message);
+            logger.WriteLine(Resources.FailedToOpenBrowser, ex.Message);
         }
     }
 }

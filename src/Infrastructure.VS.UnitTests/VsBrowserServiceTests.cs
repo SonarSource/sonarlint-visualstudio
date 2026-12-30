@@ -66,7 +66,7 @@ public class VsBrowserServiceTests
         var act = () => testSubject.Navigate(Url);
 
         act.Should().NotThrow();
-        logger.Received(1).WriteLine(Resources.FailedToOpenBrowser, Url, "no default browser");
+        logger.Received(1).WriteLine(Resources.FailedToOpenBrowser, "no default browser");
     }
 
     [TestMethod]
