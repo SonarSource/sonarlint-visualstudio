@@ -70,6 +70,20 @@ public class VsBrowserServiceTests
     }
 
     [TestMethod]
+    public void Navigate_NonCriticalException_UrlContainsUserInfo_LogsRedactedUrl()
+    {
+        const string url = "https://user:secret@localhost:9000/account/security";
+        const string redactedUrl = "https://localhost:9000/account/security";
+        openBrowser.When(x => x.Invoke(url)).Do(_ => throw new InvalidOperationException("no default browser"));
+
+        var act = () => testSubject.Navigate(url);
+
+        act.Should().NotThrow();
+        openBrowser.Received(1).Invoke(url);
+        logger.Received(1).WriteLine(Resources.FailedToOpenBrowser, redactedUrl, "no default browser");
+    }
+
+    [TestMethod]
     public void Navigate_CriticalException_Throws()
     {
         openBrowser.When(x => x.Invoke(Url)).Do(_ => throw new StackOverflowException());

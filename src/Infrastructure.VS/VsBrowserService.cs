@@ -50,7 +50,12 @@ internal class VsBrowserService : IBrowserService
         }
         catch (Exception ex) when (!ErrorHandler.IsCriticalException(ex))
         {
-            logger.WriteLine(Resources.FailedToOpenBrowser, url, ex.Message);
+            logger.WriteLine(Resources.FailedToOpenBrowser, RedactUserInfo(url), ex.Message);
         }
     }
+
+    private static string RedactUserInfo(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && !string.IsNullOrEmpty(uri.UserInfo)
+            ? new UriBuilder(uri) { UserName = string.Empty, Password = string.Empty }.Uri.ToString()
+            : url;
 }
