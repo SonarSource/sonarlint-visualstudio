@@ -44,16 +44,13 @@ namespace SonarLint.VisualStudio.Integration.Vsix
 
         protected async override System.Threading.Tasks.Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
         {
-            ThreadHelper.ThrowIfOnUIThread();
-
             await base.InitializeAsync(cancellationToken, progress);
-            await JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
-            await InitOnUIThreadAsync();
+            await InitOnUIThreadAsync(cancellationToken);
         }
 
-        private async System.Threading.Tasks.Task InitOnUIThreadAsync()
+        private async System.Threading.Tasks.Task InitOnUIThreadAsync(CancellationToken cancellationToken)
         {
-            await JoinableTaskFactory.SwitchToMainThreadAsync();
+            await JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
 
             ILogger logger = null;
 
