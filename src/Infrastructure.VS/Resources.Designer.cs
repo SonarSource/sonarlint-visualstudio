@@ -78,6 +78,15 @@ namespace SonarLint.VisualStudio.Infrastructure.VS {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Failed to open {0} in the browser, error: {1}.
+        /// </summary>
+        internal static string FailedToOpenBrowser {
+            get {
+                return ResourceManager.GetString("FailedToOpenBrowser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Initialization complete.
         /// </summary>
         internal static string InitializationProcessor_Finish {

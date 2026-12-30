@@ -22,15 +22,35 @@ using System.ComponentModel.Composition;
 using Microsoft.VisualStudio.Shell;
 using SonarLint.VisualStudio.Core;
 
-namespace SonarLint.VisualStudio.Infrastructure.VS
+namespace SonarLint.VisualStudio.Infrastructure.VS;
+
+[Export(typeof(IBrowserService))]
+[PartCreationPolicy(CreationPolicy.Shared)]
+internal class VsBrowserService : IBrowserService
 {
-    [Export(typeof(IBrowserService))]
-    [PartCreationPolicy(CreationPolicy.Shared)]
-    internal class VsBrowserService : IBrowserService
+    private readonly ILogger logger;
+    private readonly Action<string> openBrowser;
+
+    [ImportingConstructor]
+    public VsBrowserService(ILogger logger) : this(logger, VsShellUtilities.OpenSystemBrowser)
     {
-        public void Navigate(string url)
+    }
+
+    internal VsBrowserService(ILogger logger, Action<string> openBrowser)
+    {
+        this.logger = logger.ForContext(nameof(VsBrowserService));
+        this.openBrowser = openBrowser;
+    }
+
+    public void Navigate(string url)
+    {
+        try
         {
-            VsShellUtilities.OpenSystemBrowser(url);
+            openBrowser(url);
+        }
+        catch (Exception ex) when (!ErrorHandler.IsCriticalException(ex))
+        {
+            logger.WriteLine(Resources.FailedToOpenBrowser, url, ex.Message);
         }
     }
 }
