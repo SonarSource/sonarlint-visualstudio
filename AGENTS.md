@@ -25,6 +25,9 @@ SonarQube for Visual Studio, the extension for Visual Studio 2022 and 2026: prod
 in `build/`, E2E tests in `tests/e2e/`. The analyzers and the SLCore backend (SonarSource/sonarlint-core) are not here: the build
 downloads the versions pinned in `src/EmbeddedSonarAnalyzer.props`.
 
+The Roslyn plugin of `SonarSource/sonarqube-ide-visualstudio-roslyn` requests and cancels analyses through the HTTP server in
+`src/RoslynAnalyzerServer`: both repositories must agree on that protocol.
+
 ## Commands
 
 Windows only, with Visual Studio's `msbuild.exe` and `vstest.console.exe` on the `PATH`. Package restore reads the variables
