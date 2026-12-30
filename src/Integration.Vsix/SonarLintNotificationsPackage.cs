@@ -23,10 +23,12 @@ using System.Runtime.InteropServices;
 using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
+using Microsoft.VisualStudio.Threading;
 using SonarLint.VisualStudio.ConnectedMode;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Binding;
 using SonarLint.VisualStudio.Core.SmartNotification;
+using SonarLint.VisualStudio.Infrastructure.VS;
 using SonarLint.VisualStudio.Integration.MefServices;
 using SonarLint.VisualStudio.Integration.Notifications;
 using SonarLint.VisualStudio.Integration.Vsix.Resources;
@@ -57,7 +59,7 @@ namespace SonarLint.VisualStudio.Integration.Vsix
 
         protected override Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
         {
-            JoinableTaskFactory.RunAsync(InitAsync);
+            JoinableTaskFactory.RunAsync(InitAsync).Task.Forget();
             return Task.CompletedTask;
         }
 
@@ -110,8 +112,6 @@ namespace SonarLint.VisualStudio.Integration.Vsix
 
         private void Refresh(BindingConfiguration bindingConfiguration)
         {
-            Debug.Assert(ThreadHelper.CheckAccess());
-
             if (bindingConfiguration.Mode != SonarLintMode.Standalone)
             {
                 logger.WriteLine(Strings.Notifications_Connected);
@@ -139,18 +139,17 @@ namespace SonarLint.VisualStudio.Integration.Vsix
             disposed = true;
         }
 
-        private void SafePerformOpOnUIThread(Action op)
-        {
-            Debug.Assert(ThreadHelper.CheckAccess());
-
-            try
+        private void SafePerformOpOnUIThread(Action op) =>
+            ThreadHandling.Instance.RunOnUIThread(() =>
             {
-                op();
-            }
-            catch (Exception ex) when (!ErrorHandler.IsCriticalException(ex))
-            {
-                logger.WriteLine(Strings.Notifications_ERROR, ex.Message);
-            }
-        }
+                try
+                {
+                    op();
+                }
+                catch (Exception ex) when (!ErrorHandler.IsCriticalException(ex))
+                {
+                    logger.WriteLine(Strings.Notifications_ERROR, ex.Message);
+                }
+            });
     }
 }

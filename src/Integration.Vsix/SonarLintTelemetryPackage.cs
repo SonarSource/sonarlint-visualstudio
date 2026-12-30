@@ -19,7 +19,6 @@
  */
 
 using System;
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -45,16 +44,13 @@ namespace SonarLint.VisualStudio.Integration.Vsix
 
         protected async override System.Threading.Tasks.Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
         {
-            Debug.Assert(!ThreadHelper.CheckAccess(), "Not expecting the package to be initialized on the UI thread");
-
             await base.InitializeAsync(cancellationToken, progress);
-            await JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
-            await InitOnUIThreadAsync();
+            await InitOnUIThreadAsync(cancellationToken);
         }
 
-        private async System.Threading.Tasks.Task InitOnUIThreadAsync()
+        private async System.Threading.Tasks.Task InitOnUIThreadAsync(CancellationToken cancellationToken)
         {
-            Debug.Assert(ThreadHelper.CheckAccess(), "Expecting to be on the UI thread");
+            await JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
 
             ILogger logger = null;
 

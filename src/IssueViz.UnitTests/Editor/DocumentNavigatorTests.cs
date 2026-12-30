@@ -28,6 +28,7 @@ using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Operations;
 using Microsoft.VisualStudio.Text.Outlining;
 using Moq;
+using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.TestInfrastructure;
 using SonarLint.VisualStudio.IssueVisualization.Editor;
 using ThreadHelper = SonarLint.VisualStudio.TestInfrastructure.ThreadHelper;
@@ -67,7 +68,8 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor
             testSubject = new DocumentNavigator(Mock.Of<IServiceProvider>(),
                 Mock.Of<IVsEditorAdaptersFactoryService>(),
                 outliningManagerServiceMock.Object,
-                editorOperationsFactoryMock.Object);
+                editorOperationsFactoryMock.Object,
+                new NoOpThreadHandler());
         }
 
         [TestMethod]
@@ -77,7 +79,8 @@ namespace SonarLint.VisualStudio.IssueVisualization.UnitTests.Editor
                 MefTestHelpers.CreateExport<SVsServiceProvider>(),
                 MefTestHelpers.CreateExport<IVsEditorAdaptersFactoryService>(),
                 MefTestHelpers.CreateExport<IOutliningManagerService>(),
-                MefTestHelpers.CreateExport<IEditorOperationsFactoryService>());
+                MefTestHelpers.CreateExport<IEditorOperationsFactoryService>(),
+                MefTestHelpers.CreateExport<IThreadHandling>());
         }
 
         [TestMethod]

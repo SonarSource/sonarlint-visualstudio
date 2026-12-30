@@ -28,7 +28,6 @@ using SonarLint.VisualStudio.Core.SmartNotification;
 using SonarLint.VisualStudio.Core.SystemAbstractions;
 using SonarLint.VisualStudio.Core.WPF;
 using SonarLint.VisualStudio.Infrastructure.VS;
-using SonarLint.VisualStudio.Integration.WPF;
 
 namespace SonarLint.VisualStudio.Integration.Notifications;
 
@@ -81,8 +80,8 @@ public sealed class NotificationIndicatorViewModel : ViewModelBase, INotificatio
         text = BuildToolTipText();
 
         autocloseTimer.Elapsed += OnAutocloseTimerElapsed;
-        ClearUnreadEventsCommand = new RelayCommand(() => HasUnreadEvents = false);
-        ClearNotificationsCommand = new RelayCommand(ClearNotifications);
+        ClearUnreadEventsCommand = new DelegateCommand(() => HasUnreadEvents = false);
+        ClearNotificationsCommand = new DelegateCommand(ClearNotifications);
 
         NavigateToNotification = new DelegateCommand(parameter =>
         {

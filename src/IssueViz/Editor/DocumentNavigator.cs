@@ -27,7 +27,7 @@ using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Operations;
 using Microsoft.VisualStudio.Text.Outlining;
 using Microsoft.VisualStudio.TextManager.Interop;
-using SonarLint.VisualStudio.Infrastructure.VS;
+using SonarLint.VisualStudio.Core;
 
 namespace SonarLint.VisualStudio.IssueVisualization.Editor
 {
@@ -45,17 +45,20 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor
         private readonly IVsEditorAdaptersFactoryService editorAdaptersFactory;
         private readonly IOutliningManagerService outliningManagerService;
         private readonly IEditorOperationsFactoryService editorOperationsFactory;
+        private readonly IThreadHandling threadHandling;
 
         [ImportingConstructor]
         public DocumentNavigator([Import(typeof(SVsServiceProvider))] IServiceProvider serviceProvider,
             IVsEditorAdaptersFactoryService editorAdaptersFactory,
             IOutliningManagerService outliningManagerService,
-            IEditorOperationsFactoryService editorOperationsFactory)
+            IEditorOperationsFactoryService editorOperationsFactory,
+            IThreadHandling threadHandling)
         {
             this.serviceProvider = serviceProvider;
             this.editorAdaptersFactory = editorAdaptersFactory;
             this.outliningManagerService = outliningManagerService;
             this.editorOperationsFactory = editorOperationsFactory;
+            this.threadHandling = threadHandling;
         }
 
         public ITextView Open(string filePath)
@@ -68,7 +71,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor
 
         public void Navigate(ITextView textView, SnapshotSpan snapshotSpan)
         {
-            RunOnUIThread.Run(() =>
+            threadHandling.RunOnUIThread(() =>
             {
                 ExpandSpan(textView, snapshotSpan);
 

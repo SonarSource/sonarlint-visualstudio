@@ -24,6 +24,7 @@ using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Tagging;
 using Microsoft.VisualStudio.Utilities;
+using SonarLint.VisualStudio.Core;
 
 namespace SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging.Adornment
 {
@@ -35,13 +36,16 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging.
     {
         private readonly IBufferTagAggregatorFactoryService bufferTagAggregatorFactoryService;
         private readonly ITaggableBufferIndicator taggableBufferIndicator;
+        private readonly IThreadHandling threadHandling;
 
         [ImportingConstructor]
         public IssueLocationAdornmentTaggerProvider(IBufferTagAggregatorFactoryService bufferTagAggregatorFactoryService,
-            ITaggableBufferIndicator taggableBufferIndicator)
+            ITaggableBufferIndicator taggableBufferIndicator,
+            IThreadHandling threadHandling)
         {
             this.bufferTagAggregatorFactoryService = bufferTagAggregatorFactoryService;
             this.taggableBufferIndicator = taggableBufferIndicator;
+            this.threadHandling = threadHandling;
         }
 
         public ITagger<T> CreateTagger<T>(ITextView textView, ITextBuffer buffer) where T : ITag
@@ -73,7 +77,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging.
         private IssueLocationAdornmentTagger Create(IWpfTextView textView)
         {
             var aggregator = bufferTagAggregatorFactoryService.CreateTagAggregator<ISelectedIssueLocationTag>(textView.TextBuffer);
-            return new IssueLocationAdornmentTagger(aggregator, textView);
+            return new IssueLocationAdornmentTagger(aggregator, textView, threadHandling);
         }
     }
 }

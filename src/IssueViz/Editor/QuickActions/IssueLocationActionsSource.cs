@@ -29,7 +29,6 @@ using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Tagging;
 using SonarLint.VisualStudio.Core;
-using SonarLint.VisualStudio.Infrastructure.VS;
 using SonarLint.VisualStudio.IssueVisualization.Editor.LocationTagging;
 using SonarLint.VisualStudio.IssueVisualization.Editor.SelectedIssueTagging;
 using SonarLint.VisualStudio.IssueVisualization.Models;
@@ -163,7 +162,7 @@ namespace SonarLint.VisualStudio.IssueVisualization.Editor.QuickActions
         /// </summary>
         private void SelectionService_SelectedIssueChanged(object sender, EventArgs e)
         {
-            RunOnUIThread.Run(() => lightBulbBroker.DismissSession(textView));
+            threadHandling.RunOnUIThread(() => lightBulbBroker.DismissSession(textView));
 
             SuggestedActionsChanged?.Invoke(this, EventArgs.Empty);
         }
