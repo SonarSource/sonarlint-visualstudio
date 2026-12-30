@@ -21,6 +21,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using Microsoft.VisualStudio.PlatformUI;
+using Microsoft.VisualStudio.Shell;
 using SonarLint.VisualStudio.ConnectedMode;
 using SonarLint.VisualStudio.Core;
 using SonarLint.VisualStudio.Core.Binding;
@@ -80,8 +81,8 @@ public sealed class NotificationIndicatorViewModel : ViewModelBase, INotificatio
         text = BuildToolTipText();
 
         autocloseTimer.Elapsed += OnAutocloseTimerElapsed;
-        ClearUnreadEventsCommand = new DelegateCommand(() => HasUnreadEvents = false);
-        ClearNotificationsCommand = new DelegateCommand(ClearNotifications);
+        ClearUnreadEventsCommand = new DelegateCommand(() => HasUnreadEvents = false, null, ThreadHelper.JoinableTaskFactory);
+        ClearNotificationsCommand = new DelegateCommand(ClearNotifications, null, ThreadHelper.JoinableTaskFactory);
 
         NavigateToNotification = new DelegateCommand(parameter =>
         {
